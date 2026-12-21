@@ -36,26 +36,65 @@ input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;pa
 .score{font-size:56px;font-weight:700;color:var(--accent);line-height:1.1}
 .dl a{display:block;margin:8px 0;color:var(--accent);font-weight:600}footer{padding:32px 0;color:#9a9a9a;font-size:14px;background:var(--dark)}
 @media(max-width:560px){.btn.ghost{margin:10px 0 0}}
+
+/* tech layer */
+body{background:#fff}
+header{position:sticky;top:0;z-index:5;background:rgba(17,17,17,.92);backdrop-filter:blur(8px);border-bottom:1px solid #2a2a2a}
+header .wrap{display:flex;align-items:center;justify-content:space-between}
+header nav{display:flex;gap:22px;align-items:center;font-size:14px}header nav a{color:#bdbdbd;text-decoration:none}header nav a:hover{color:#fff}
+header nav .cta{background:var(--accent);color:#fff;padding:8px 14px;font-weight:600}
+.hero-band{background:#0d0d0d;color:#fff;position:relative;overflow:hidden;border-bottom:1px solid #2a2a2a}
+.hero-band:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#1f1f1f 1px,transparent 1px),linear-gradient(90deg,#1f1f1f 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(180deg,#000 30%,transparent)}
+.hero-band:after{content:'';position:absolute;width:520px;height:520px;right:-120px;top:-160px;background:radial-gradient(closest-side,rgba(215,25,32,.35),transparent);pointer-events:none}
+.hero{position:relative;z-index:1;padding:72px 20px 64px}.hero .lead{color:#b5b5b5}.hero .tag{color:#e0e0e0;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:1px;text-transform:uppercase;border:1px solid #333;padding:6px 10px}
+.hero .btn.ghost{background:transparent;color:#fff;border-color:#555}.hero .btn.ghost:hover{border-color:#fff;background:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:28px;border-top:1px solid #2a2a2a}.stats div{padding:14px 28px 0 0;white-space:nowrap}.stats div+div{padding-left:20px;border-left:1px solid #2a2a2a}
+.stats b{display:block;font:700 22px ui-monospace,Menlo,monospace;color:#fff}.stats small{color:#8a8a8a;font-size:13px}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.win{background:#141414;border:1px solid #2e2e2e;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(215,25,32,.15);font-size:13px}
+.win-bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #2a2a2a;background:#1a1a1a}.win-bar i{width:9px;height:9px;background:#3a3a3a;display:inline-block}.win-bar i:first-child{background:var(--accent)}
+.win-bar span{margin-left:8px;color:#8a8a8a;font:12px ui-monospace,Menlo,monospace}
+.win-body{padding:16px}.win-foot{padding:8px 16px;border-top:1px solid #2a2a2a;color:#666;font:11px ui-monospace,Menlo,monospace}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #2a2a2a;margin-bottom:14px}.kpis div{padding:10px 12px}.kpis div+div{border-left:1px solid #2a2a2a}
+.kpis small,.so small,.opts small{display:block;color:#8a8a8a;font-size:11.5px}.kpis b{font:700 18px ui-monospace,Menlo,monospace;color:#fff}.red{color:#ff4a50!important}
+.tbl{width:100%;border-collapse:collapse;color:#ddd}.tbl th{text-align:left;font:600 11px ui-monospace,Menlo,monospace;color:#777;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid #2a2a2a}
+.tbl td{padding:8px;border-bottom:1px solid #222}.tbl .r{text-align:right}.tbl tr:first-child td{background:rgba(215,25,32,.08)}
+.chip{display:inline-block;font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;border:1px solid #3a3a3a;color:#aaa}
+.chip.red{background:var(--accent);border-color:var(--accent);color:#fff}.chip.warn{border-color:#ff4a50;color:#ff4a50}.chip.ok{border-color:#3a3a3a;color:#ddd}
+.so{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.so b{color:#fff;font-size:16px}
+.meter{height:6px;background:#2a2a2a;margin:-4px 0 14px}.meter i{display:block;height:100%;background:#fff}
+.opt{border:1px solid #2e2e2e;padding:9px 10px;margin-top:6px;color:#ddd}.opt span{display:inline-block;width:20px;color:#777}.opt.sel{border-color:var(--accent);background:rgba(215,25,32,.1)}.opt.sel span{color:#ff4a50}
+.eyebrow{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:1px;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}.split .art{background:var(--bg);border:1px solid var(--line);padding:24px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}.flow div{padding:20px}.flow div+div{border-left:1px solid var(--ink)}.flow b{display:block;font:700 12px ui-monospace,Menlo,monospace;color:var(--accent);margin-bottom:6px}.flow div:nth-child(2){background:var(--ink);color:#fff}.flow div:nth-child(2) p{color:#bdbdbd}.flow p{margin:4px 0 0;color:var(--muted);font-size:15px}
+@media(max-width:760px){.split,.flow{grid-template-columns:1fr}.flow div+div{border-left:0;border-top:1px solid var(--ink)}header nav a:not(.cta){display:none}.stats{flex-wrap:wrap}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>TH<span>8</span></b></div></header>
+<header><div class="wrap"><b>TH<span>8</span></b><nav><a href="#pain">ปัญหา</a><a href="#how">ทำงานอย่างไร</a><a href="#free">ของฟรี</a><a class="cta" href="#check">ประเมินฟรี</a></nav></div></header>
 
-<div class="hero wrap"><div class="hero-grid"><div>
+<div class="hero-band"><div class="hero wrap"><div class="hero-grid"><div>
   <span class="tag">{{TAG}}</span>
   <h1>{{H1}}</h1>
   <p class="lead">{{LEAD}}</p>
   <a class="btn" href="#check">ประเมินความพร้อมฟรี 2 นาที</a><a class="btn ghost" href="#check">รับ {{PRIMARY_NAME}} ฟรี</a>
+  <div class="stats"><div><b>2 นาที</b><small>ประเมิน 6 ด้าน</small></div><div><b>3</b><small>Excel template ฟรี</small></div><div><b>0</b><small>ไม่ต้องเปลี่ยนระบบบัญชี</small></div></div>
 </div>{{HERO}}</div>
-</div>
+</div></div>
 
-<section class="alt"><div class="wrap">
-  <h2>ปัญหาที่เราได้ยินบ่อย</h2>
+<section class="alt" id="pain"><div class="wrap">
+  <div class="eyebrow">// 01 ปัญหา</div><h2>ปัญหาที่เราได้ยินบ่อย</h2>
   <div class="grid">{{PAINS}}</div>
 </div></section>
 
-<section><div class="wrap">
-  <h2>รับฟรีหลังทำแบบประเมิน</h2>
+<section id="how"><div class="wrap split"><div>
+  <div class="eyebrow">// 02 ทำงานอย่างไร</div><h2>TH8 เป็นชั้นงานปฏิบัติการ ไม่ใช่ ERP ตัวใหม่</h2>
+  <p style="color:var(--muted)">ระบบบัญชีเดิมยังเก็บธุรกรรมเหมือนเดิม TH8 เพิ่มกติกา การอนุมัติ และหน้าจอที่ทีมคลังและทีมขายใช้ทุกวัน</p></div>
+  <div class="art">{{ART}}</div></div>
+  <div class="wrap" style="margin-top:32px"><div class="flow"><div><b>01 นำเข้า</b>Excel / ระบบเดิม<p>ย้ายข้อมูลสินค้า ล็อต และลูกค้าในวันเดียว</p></div><div><b>02 TH8 layer</b>กติกา · อนุมัติ · ATP · FEFO<p>ตั้งกติกาเองได้ ไม่ต้องแก้โค้ด</p></div><div><b>03 แกนบัญชี</b>PEAK / FlowAccount / ERP<p>ธุรกรรมลงบัญชีผ่านกติกาเท่านั้น</p></div></div></div>
+</section>
+<section id="free"><div class="wrap">
+  <div class="eyebrow">// 03 ของฟรี</div><h2>รับฟรีหลังทำแบบประเมิน</h2>
   <div class="grid">
     <div class="cell"><span class="num">A</span>{{I_SHEET}}<h3>{{PRIMARY_NAME}}</h3><p>{{PRIMARY_DESC}}</p></div>
     <div class="cell"><span class="num">B</span>{{I_STACK}}<h3>อีก 2 template</h3><ul>{{OTHERS}}</ul></div>
@@ -64,7 +103,7 @@ input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;pa
 </div></section>
 
 <section class="alt" id="check"><div class="wrap">
-  <h2>ประเมินความพร้อมระบบหลังบ้าน</h2>
+  <div class="eyebrow">// 04 ประเมิน</div><h2>ประเมินความพร้อมระบบหลังบ้าน</h2>
   <p style="margin:-8px 0 20px;color:var(--muted)">กดตอบทีละข้อ ใช้เวลาประมาณ 2 นาที</p>
   <div class="tf" id="tf"><div class="tf-bar"><i id="bar"></i></div><div id="stage"></div></div>
 </div></section>

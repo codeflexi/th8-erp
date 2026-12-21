@@ -1,6 +1,7 @@
 import json, html, sys
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from icons import ICONS, HERO
+from mocks import MOCK
 OUT = sys.argv[1]
 
 QUIZ = [
@@ -51,7 +52,7 @@ for key, n in NICHES.items():
     page = TPL
     for k,v in {"TITLE":e(n["title"]),"TAG":e(n["tag"]),"H1":e(n["h1"]),"LEAD":e(n["lead"]),"PAINS":pains,
                 "PRIMARY_NAME":e(n["primary_name"]),"PRIMARY_DESC":e(n["primary_desc"]),"OTHERS":others,
-                "QUIZ":quiz,"OFFER":e(n["offer"]),"NICHE":key,"HERO":HERO[key],"I_SHEET":ICONS["sheet"],"I_STACK":ICONS["stack"],"I_GAUGE":ICONS["gauge"],
+                "QUIZ":quiz,"OFFER":e(n["offer"]),"NICHE":key,"HERO":MOCK[key],"ART":HERO[key],"I_SHEET":ICONS["sheet"],"I_STACK":ICONS["stack"],"I_GAUGE":ICONS["gauge"],
                 "TEMPLATES":json.dumps([f for f,_ in ALL_T], ensure_ascii=False)}.items():
         page = page.replace("{{"+k+"}}", v)
     assert "{{" not in page
