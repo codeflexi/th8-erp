@@ -36,26 +36,73 @@ input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;pa
 .score{font-size:56px;font-weight:700;color:var(--accent);line-height:1.1}
 .dl a{display:block;margin:8px 0;color:var(--accent);font-weight:600}footer{padding:32px 0;color:#9a9a9a;font-size:14px;background:var(--dark)}
 @media(max-width:560px){.btn.ghost{margin:10px 0 0}}
+
+/* tech layer */
+body{background:#fff}
+header{position:sticky;top:0;z-index:5;background:rgba(17,17,17,.92);backdrop-filter:blur(8px);border-bottom:1px solid #2a2a2a}
+header .wrap{display:flex;align-items:center;justify-content:space-between}
+header nav{display:flex;gap:22px;align-items:center;font-size:14px}header nav a{color:#bdbdbd;text-decoration:none}header nav a:hover{color:#fff}
+header nav .cta{background:var(--accent);color:#fff;padding:8px 14px;font-weight:600}
+.hero-band{background:#0d0d0d;color:#fff;position:relative;overflow:hidden;border-bottom:1px solid #2a2a2a}
+.hero-band:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#1f1f1f 1px,transparent 1px),linear-gradient(90deg,#1f1f1f 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(180deg,#000 30%,transparent)}
+.hero-band:after{content:'';position:absolute;width:520px;height:520px;right:-120px;top:-160px;background:radial-gradient(closest-side,rgba(215,25,32,.35),transparent);pointer-events:none}
+.hero{position:relative;z-index:1;padding:72px 20px 64px}.hero .lead{color:#b5b5b5}.hero .tag{color:#e0e0e0;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:1px;text-transform:uppercase;border:1px solid #333;padding:6px 10px}
+.hero .btn.ghost{background:transparent;color:#fff;border-color:#555}.hero .btn.ghost:hover{border-color:#fff;background:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:28px;border-top:1px solid #2a2a2a}.stats div{padding:14px 28px 0 0;white-space:nowrap}.stats div+div{padding-left:20px;border-left:1px solid #2a2a2a}
+.stats b{display:block;font:700 22px ui-monospace,Menlo,monospace;color:#fff}.stats small{color:#8a8a8a;font-size:13px}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.win{background:#141414;border:1px solid #2e2e2e;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(215,25,32,.15);font-size:13px}
+.win-bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #2a2a2a;background:#1a1a1a}.win-bar i{width:9px;height:9px;background:#3a3a3a;display:inline-block}.win-bar i:first-child{background:var(--accent)}
+.win-bar span{margin-left:8px;color:#8a8a8a;font:12px ui-monospace,Menlo,monospace}
+.win-body{padding:16px}.win-foot{padding:8px 16px;border-top:1px solid #2a2a2a;color:#666;font:11px ui-monospace,Menlo,monospace}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #2a2a2a;margin-bottom:14px}.kpis div{padding:10px 12px}.kpis div+div{border-left:1px solid #2a2a2a}
+.kpis small,.so small,.opts small{display:block;color:#8a8a8a;font-size:11.5px}.kpis b{font:700 18px ui-monospace,Menlo,monospace;color:#fff}.red{color:#ff4a50!important}
+.tbl{width:100%;border-collapse:collapse;color:#ddd}.tbl th{text-align:left;font:600 11px ui-monospace,Menlo,monospace;color:#777;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid #2a2a2a}
+.tbl td{padding:8px;border-bottom:1px solid #222}.tbl .r{text-align:right}.tbl tr:first-child td{background:rgba(215,25,32,.08)}
+.chip{display:inline-block;font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;border:1px solid #3a3a3a;color:#aaa}
+.chip.red{background:var(--accent);border-color:var(--accent);color:#fff}.chip.warn{border-color:#ff4a50;color:#ff4a50}.chip.ok{border-color:#3a3a3a;color:#ddd}
+.so{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.so b{color:#fff;font-size:16px}
+.meter{height:6px;background:#2a2a2a;margin:-4px 0 14px}.meter i{display:block;height:100%;background:#fff}
+.opt{border:1px solid #2e2e2e;padding:9px 10px;margin-top:6px;color:#ddd}.opt span{display:inline-block;width:20px;color:#777}.opt.sel{border-color:var(--accent);background:rgba(215,25,32,.1)}.opt.sel span{color:#ff4a50}
+.eyebrow{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:1px;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}.split .art{background:var(--bg);border:1px solid var(--line);padding:24px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}.flow div{padding:20px}.flow div+div{border-left:1px solid var(--ink)}.flow b{display:block;font:700 12px ui-monospace,Menlo,monospace;color:var(--accent);margin-bottom:6px}.flow div:nth-child(2){background:var(--ink);color:#fff}.flow div:nth-child(2) p{color:#bdbdbd}.flow p{margin:4px 0 0;color:var(--muted);font-size:15px}
+@media(max-width:760px){.split,.flow{grid-template-columns:1fr}.flow div+div{border-left:0;border-top:1px solid var(--ink)}header nav a:not(.cta){display:none}.stats{flex-wrap:wrap}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>TH<span>8</span></b></div></header>
+<header><div class="wrap"><b>TH<span>8</span></b><nav><a href="#pain">ปัญหา</a><a href="#how">ทำงานอย่างไร</a><a href="#free">ของฟรี</a><a class="cta" href="#check">ประเมินฟรี</a></nav></div></header>
 
-<div class="hero wrap"><div class="hero-grid"><div>
+<div class="hero-band"><div class="hero wrap"><div class="hero-grid"><div>
   <span class="tag">สำหรับธุรกิจซื้อมาขายไปที่มีสต็อกและใช้ PEAK หรือ FlowAccount</span>
   <h1>บัญชีไม่ต้องเปลี่ยน แค่เพิ่มชั้นคุมสต็อกและออเดอร์</h1>
   <p class="lead">โปรแกรมบัญชีออนไลน์ทำบัญชีและภาษีได้ดี แต่ไม่ได้ออกแบบมาตอบว่าส่งได้กี่ชิ้น ของขาดแล้วทำอะไร หรือใครอนุมัติส่วนลด TH8 วางชั้นงานปฏิบัติการต่อบนระบบที่คุณใช้อยู่</p>
   <a class="btn" href="#check">ประเมินความพร้อมฟรี 2 นาที</a><a class="btn ghost" href="#check">รับ Template ATP และของขาด ฟรี</a>
-</div><svg class="hero-art" viewBox="0 0 380 260" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="2.25"><path d="M24 40h120v150H24z"/><path d="M36 40v150"/><path d="M50 70h80M50 90h80M50 110h80M50 130h80M50 150h50"/></g><text x="50" y="62" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#111">บัญชี</text><path d="M144 115h70" stroke="#d71920" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M206 108l9 7-9 7" fill="none" stroke="#d71920" stroke-width="2.5"/><rect x="150" y="128" width="58" height="22" fill="#d71920"/><text x="179" y="143" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#fff">TH8</text><path d="M220 226h140" stroke="#111" stroke-width="3"/><rect x="228" y="150" width="62" height="76" fill="#e9e9e9" stroke="#111" stroke-width="2.25"/><path d="M251.0 150v14h16v-14" fill="none" stroke="#111" stroke-width="1.5"/><g style="display:none"><rect x="228.0" y="186" width="62" height="30" fill="#fff" stroke="#111" stroke-width="1.75"/><text x="234.0" y="198" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" font-weight="700" fill="#111">LOT </text><text x="234.0" y="210" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" fill="#111">EXP </text></g><rect x="296" y="160" width="58" height="66" fill="#e9e9e9" stroke="#111" stroke-width="2.25"/><path d="M317.0 160v14h16v-14" fill="none" stroke="#111" stroke-width="1.5"/><g style="display:none"><rect x="294.0" y="186" width="62" height="30" fill="#fff" stroke="#111" stroke-width="1.75"/><text x="300.0" y="198" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" font-weight="700" fill="#111">LOT </text><text x="300.0" y="210" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" fill="#111">EXP </text></g><rect x="244" y="84" width="92" height="66" fill="#e9e9e9" stroke="#111" stroke-width="2.25"/><path d="M282.0 84v14h16v-14" fill="none" stroke="#111" stroke-width="1.5"/><g><rect x="259.0" y="110" width="62" height="30" fill="#fff" stroke="#111" stroke-width="1.75"/><text x="265.0" y="122" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" font-weight="700" fill="#111">LOT C2201</text><text x="265.0" y="134" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" fill="#111">EXP —</text></g><text x="228" y="250" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" fill="#111">สต็อก · ออเดอร์ · จัดซื้อ</text></svg></div>
-</div>
+  <div class="stats"><div><b>2 นาที</b><small>ประเมิน 6 ด้าน</small></div><div><b>3</b><small>Excel template ฟรี</small></div><div><b>0</b><small>ไม่ต้องเปลี่ยนระบบบัญชี</small></div></div>
+</div><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>th8 · ออเดอร์ / ATP</span></div>
+<div class="win-body"><div class="so"><div><small>ใบสั่งขาย</small><b class="m">SO-24-0412</b></div><div><span class="chip ok">PEAK sync ✓</span></div></div>
+<div class="kpis"><div><small>ลูกค้าสั่ง</small><b>120</b></div><div><small>ยืนยันได้ (ATP)</small><b>80</b></div><div><small>ขาด</small><b class="red">40</b></div></div>
+<div class="meter"><i style="width:66.7%"></i></div>
+<div class="opts"><small>เลือกวิธีจัดการของขาด · ต้องอนุมัติโดยผู้จัดการขาย</small>
+<div class="opt sel"><span class="m">A</span> แบ่งส่ง 80 วันนี้ + 40 เมื่อ PO-118 เข้า (3 ม.ค.)</div>
+<div class="opt"><span class="m">B</span> โอนจากคลังบางนา 40 ชิ้น</div>
+<div class="opt"><span class="m">C</span> สร้างใบขอซื้อเพิ่ม</div></div></div>
+<div class="win-foot">ตัวอย่างหน้าจอ ข้อมูลสมมติ</div></div></div>
+</div></div>
 
-<section class="alt"><div class="wrap">
-  <h2>ปัญหาที่เราได้ยินบ่อย</h2>
+<section class="alt" id="pain"><div class="wrap">
+  <div class="eyebrow">// 01 ปัญหา</div><h2>ปัญหาที่เราได้ยินบ่อย</h2>
   <div class="grid"><div class="cell"><span class="num">01</span><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 50h20V38H8zM8 38h20V26H8zM36 50h20V38H36z"/><path d="M14 44h8M42 44h8M14 32h8"/><path d="M4 54h56"/></g><path d="M38 22h16M38 28h16M50 16 42 34" stroke="#d71920" stroke-width="2.25" fill="none"/></svg><h3>สต็อกในระบบไม่ตรงของจริง</h3><p>ต้องนับใหม่ทุกเดือน และทีมขายไม่กล้าเชื่อตัวเลขในระบบ</p></div><div class="cell"><span class="num">02</span><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 16h22v28H8z" transform="rotate(-8 19 30)"/><path d="M34 12h22v28H34z" transform="rotate(6 45 26)"/><path d="M20 30h24v26H20z" fill="#fff"/><path d="M26 38h12M26 44h12M26 50h7"/></g><circle cx="44" cy="30" r="3" fill="#d71920"/></svg><h3>ข้อมูลกระจายหลายไฟล์</h3><p>ออเดอร์อยู่ LINE สต็อกอยู่ Excel บัญชีอยู่ PEAK กว่าจะรวมได้ก็สายไป</p></div><div class="cell"><span class="num">03</span><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 8v48h50"/><path d="M14 20l9 6 8-3 9 12 8 4 6 9"/></g><path d="M8 38h50" stroke="#d71920" stroke-width="2" stroke-dasharray="4 3"/></svg><h3>ไม่รู้ว่าควรสั่งซื้อเมื่อไร</h3><p>สั่งตามความรู้สึก บางตัวล้น บางตัวขาด</p></div></div>
 </div></section>
 
-<section><div class="wrap">
-  <h2>รับฟรีหลังทำแบบประเมิน</h2>
+<section id="how"><div class="wrap split"><div>
+  <div class="eyebrow">// 02 ทำงานอย่างไร</div><h2>TH8 เป็นชั้นงานปฏิบัติการ ไม่ใช่ ERP ตัวใหม่</h2>
+  <p style="color:var(--muted)">ระบบบัญชีเดิมยังเก็บธุรกรรมเหมือนเดิม TH8 เพิ่มกติกา การอนุมัติ และหน้าจอที่ทีมคลังและทีมขายใช้ทุกวัน</p></div>
+  <div class="art"><svg class="hero-art" viewBox="0 0 380 260" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="2.25"><path d="M24 40h120v150H24z"/><path d="M36 40v150"/><path d="M50 70h80M50 90h80M50 110h80M50 130h80M50 150h50"/></g><text x="50" y="62" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#111">บัญชี</text><path d="M144 115h70" stroke="#d71920" stroke-width="2.5" stroke-dasharray="6 4"/><path d="M206 108l9 7-9 7" fill="none" stroke="#d71920" stroke-width="2.5"/><rect x="150" y="128" width="58" height="22" fill="#d71920"/><text x="179" y="143" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" font-weight="700" fill="#fff">TH8</text><path d="M220 226h140" stroke="#111" stroke-width="3"/><rect x="228" y="150" width="62" height="76" fill="#e9e9e9" stroke="#111" stroke-width="2.25"/><path d="M251.0 150v14h16v-14" fill="none" stroke="#111" stroke-width="1.5"/><g style="display:none"><rect x="228.0" y="186" width="62" height="30" fill="#fff" stroke="#111" stroke-width="1.75"/><text x="234.0" y="198" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" font-weight="700" fill="#111">LOT </text><text x="234.0" y="210" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" fill="#111">EXP </text></g><rect x="296" y="160" width="58" height="66" fill="#e9e9e9" stroke="#111" stroke-width="2.25"/><path d="M317.0 160v14h16v-14" fill="none" stroke="#111" stroke-width="1.5"/><g style="display:none"><rect x="294.0" y="186" width="62" height="30" fill="#fff" stroke="#111" stroke-width="1.75"/><text x="300.0" y="198" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" font-weight="700" fill="#111">LOT </text><text x="300.0" y="210" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" fill="#111">EXP </text></g><rect x="244" y="84" width="92" height="66" fill="#e9e9e9" stroke="#111" stroke-width="2.25"/><path d="M282.0 84v14h16v-14" fill="none" stroke="#111" stroke-width="1.5"/><g><rect x="259.0" y="110" width="62" height="30" fill="#fff" stroke="#111" stroke-width="1.75"/><text x="265.0" y="122" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" font-weight="700" fill="#111">LOT C2201</text><text x="265.0" y="134" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="8.5" fill="#111">EXP —</text></g><text x="228" y="250" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="10" fill="#111">สต็อก · ออเดอร์ · จัดซื้อ</text></svg></div></div>
+  <div class="wrap" style="margin-top:32px"><div class="flow"><div><b>01 นำเข้า</b>Excel / ระบบเดิม<p>ย้ายข้อมูลสินค้า ล็อต และลูกค้าในวันเดียว</p></div><div><b>02 TH8 layer</b>กติกา · อนุมัติ · ATP · FEFO<p>ตั้งกติกาเองได้ ไม่ต้องแก้โค้ด</p></div><div><b>03 แกนบัญชี</b>PEAK / FlowAccount / ERP<p>ธุรกรรมลงบัญชีผ่านกติกาเท่านั้น</p></div></div></div>
+</section>
+<section id="free"><div class="wrap">
+  <div class="eyebrow">// 03 ของฟรี</div><h2>รับฟรีหลังทำแบบประเมิน</h2>
   <div class="grid">
     <div class="cell"><span class="num">A</span><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter"><path d="M8 10h48v44H8z"/><path d="M8 32h48M8 43h48M24 22v32M40 22v32"/></g><path d="M8 10h48v12H8z" fill="#d71920"/></svg><h3>Template ATP และของขาด</h3><p>ดูว่ายืนยันออเดอร์ได้เท่าไรจากสต็อกและ PO ที่กำลังเข้า และสรุปของขาดราย SKU</p></div>
     <div class="cell"><span class="num">B</span><svg class="ico" viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#111" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter"><path d="M16 8h36v40H16z"/><path d="M10 14v40h36"/><path d="M24 18h20M24 26h20M24 34h12"/></g><path d="M24 34h12" stroke="#d71920" stroke-width="2.25"/></svg><h3>อีก 2 template</h3><ul><li>Lot/FEFO</li><li>Safety stock และจุดสั่งซื้อ</li></ul></div>
@@ -64,7 +111,7 @@ input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;pa
 </div></section>
 
 <section class="alt" id="check"><div class="wrap">
-  <h2>ประเมินความพร้อมระบบหลังบ้าน</h2>
+  <div class="eyebrow">// 04 ประเมิน</div><h2>ประเมินความพร้อมระบบหลังบ้าน</h2>
   <p style="margin:-8px 0 20px;color:var(--muted)">กดตอบทีละข้อ ใช้เวลาประมาณ 2 นาที</p>
   <div class="tf" id="tf"><div class="tf-bar"><i id="bar"></i></div><div id="stage"></div></div>
 </div></section>
