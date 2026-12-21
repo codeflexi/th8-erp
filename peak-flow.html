@@ -124,6 +124,9 @@ header nav .cta{border-radius:10px}
 .fb{display:inline-flex;align-items:center;gap:6px}header nav .fb{color:#bdbdbd;border:1px solid #333;border-radius:999px;padding:6px 12px}header nav .fb:hover{color:#fff;border-color:#fff}
 .fb-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:9px 16px;border-radius:999px;background:#1877F2;color:#fff!important;text-decoration:none;font-weight:600;font-size:14px}.fb-btn:hover{filter:brightness(1.08)}
 @media(max-width:760px){header nav .fb span{display:none}header nav .fb{display:inline-flex!important;padding:7px}}
+.tf-field{max-width:520px;margin-bottom:14px}.tf-field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}.tf-field input{width:100%;font:inherit;font-size:17px!important;margin-bottom:0!important;border:1px solid #cfcfcf!important;border-radius:12px!important;padding:12px 14px!important;background:#fafafa;outline:none}.tf-field input:focus{border-color:var(--accent)!important;box-shadow:0 0 0 4px rgba(200,55,58,.12)}html{scroll-padding-top:90px}
+.tf-err{font-size:13px;color:var(--accent);min-height:0;margin-top:6px}.tf-err:empty{display:none}.tf-err a{color:var(--accent);font-weight:700}
+.tf-field.bad input{border-color:var(--accent)!important;background:#fff7f7!important}
 </style>
 </head>
 <body>
@@ -196,6 +199,25 @@ const STEPS = [
   { id: 'system', kind: 'choice', q: 'ตอนนี้ใช้ระบบอะไรเป็นหลัก', opts: [['Excel'], ['PEAK'], ['FlowAccount'], ['Express / WINSpeed / Business Plus'], ['อื่น ๆ']] },
   { id: 'contact', kind: 'contact', q: 'ส่ง template ไปที่ไหนดี' },
 ];
+// เบอร์ไทย: มือถือ 10 หลัก 06/08/09, เบอร์บ้าน 9 หลัก 02-05/07; รับ +66 / 66 / 0
+function thPhone(raw) {
+  let d = String(raw || '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+66')) d = '0' + d.slice(3); else if (d.startsWith('66') && d.length >= 11) d = '0' + d.slice(2);
+  d = d.replace(/\D/g, '');
+  if (d.startsWith('00')) return null;
+  let type = null;
+  if (/^0[689]\d{8}$/.test(d)) type = 'mobile';
+  else if (/^0[2-57]\d{7}$/.test(d)) type = 'landline';
+  if (!type) return null;
+  const display = type === 'mobile' ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`
+    : d.startsWith('02') ? `02-${d.slice(2, 5)}-${d.slice(5)}` : `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+  return { local: d, e164: '+66' + d.slice(1), display, type };
+}
+const EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
+const EMAIL_FIX = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.co.th': 'gmail.com',
+  'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'hotmai.com': 'hotmail.com',
+  'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'icloud.con': 'icloud.com' };
+function emailTypo(v) { const [u, dom] = v.split('@'); return EMAIL_FIX[dom] ? `${u}@${EMAIL_FIX[dom]}` : null; }
 const params = new URLSearchParams(location.search);
 const ans = {}; let cur = 0;
 const stage = document.getElementById('stage'), bar = document.getElementById('bar');
@@ -219,21 +241,55 @@ function render() {
     });
     box.appendChild(wrap);
   } else {
-    const company = el('input'); company.type = 'text'; company.placeholder = 'ชื่อบริษัท / ร้าน'; company.value = ans.company || '';
-    const contact = el('input'); contact.type = 'text'; contact.placeholder = 'LINE ID หรือเบอร์โทร'; contact.value = ans.contact || '';
+    const field = (name, label, ph, opts = {}) => {
+      const w = el('div', 'tf-field'); const l = el('label', null, label); const i = el('input');
+      i.type = opts.type || 'text'; i.name = name; i.placeholder = ph; i.value = ans[name] || '';
+      if (opts.inputmode) i.inputMode = opts.inputmode; if (opts.autocomplete) i.autocomplete = opts.autocomplete;
+      const m = el('div', 'tf-err'); l.htmlFor = i.id = 'f-' + name; w.append(l, i, m); box.appendChild(w); return { i, m, w };
+    };
+    const company = field('company', 'ชื่อบริษัท / ร้าน *', 'เช่น บริษัท สุขภาพดี เทรดดิ้ง จำกัด', { autocomplete: 'organization' });
+    const phone = field('phone', 'เบอร์โทร *', '08X-XXX-XXXX', { type: 'tel', inputmode: 'tel', autocomplete: 'tel' });
+    const email = field('email', 'อีเมล (ถ้ามี)', 'name@company.co.th', { type: 'email', inputmode: 'email', autocomplete: 'email' });
+    const line = field('line', 'LINE ID (ถ้ามี)', '@yourline');
     const lab = el('label', 'tf-check'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = ans.call === 'yes';
     lab.append(cb, document.createTextNode(' สนใจคุย 30 นาทีเรื่อง pilot (ไม่มีค่าใช้จ่าย)'));
-    const err = el('div', 'tf-hint');
-    box.append(company, contact, lab, err);
+    box.appendChild(lab);
+    const setErr = (f, msg) => { f.m.replaceChildren(); if (typeof msg === 'string') f.m.textContent = msg; else if (msg) f.m.appendChild(msg); f.w.classList.toggle('bad', !!msg); };
+    const checkCompany = () => { const v = company.i.value.trim(); setErr(company, v.length >= 2 ? '' : 'กรอกชื่อบริษัทหรือร้านก่อนนะครับ'); return v.length >= 2; };
+    const checkPhone = () => {
+      const p = thPhone(phone.i.value);
+      if (!phone.i.value.trim()) { setErr(phone, 'กรอกเบอร์โทรก่อนนะครับ'); return false; }
+      if (!p) { setErr(phone, 'เบอร์ไม่ถูกต้อง ใช้เบอร์มือถือ 10 หลัก (06/08/09) หรือเบอร์บ้าน 9 หลัก เช่น 02-123-4567'); return false; }
+      phone.i.value = p.display; setErr(phone, ''); return true;
+    };
+    const checkEmail = () => {
+      const v = email.i.value.trim().toLowerCase(); email.i.value = v;
+      if (!v) { setErr(email, ''); return true; }
+      if (!EMAIL_RE.test(v)) { setErr(email, 'รูปแบบอีเมลไม่ถูกต้อง เช่น name@company.co.th'); return false; }
+      const fix = emailTypo(v);
+      if (fix) {
+        const msg = el('span', null, 'หมายถึง '); const a = el('a', null, fix); a.href = '#';
+        a.addEventListener('click', e => { e.preventDefault(); email.i.value = fix; setErr(email, ''); });
+        msg.append(a, document.createTextNode(' หรือเปล่าครับ')); setErr(email, msg); email.w.classList.remove('bad'); return true;
+      }
+      setErr(email, ''); return true;
+    };
+    company.i.addEventListener('blur', () => { if (company.i.value) checkCompany(); });
+    phone.i.addEventListener('blur', () => { if (phone.i.value) checkPhone(); });
+    phone.i.addEventListener('input', () => { phone.i.value = phone.i.value.replace(/[^\d+\-\s()]/g, ''); if (phone.w.classList.contains('bad') && thPhone(phone.i.value)) setErr(phone, ''); });
+    email.i.addEventListener('blur', checkEmail);
     const go = () => {
-      ans.company = company.value.trim(); ans.contact = contact.value.trim(); ans.call = cb.checked ? 'yes' : '';
-      if (!ans.company || !ans.contact) { err.textContent = 'กรอกชื่อบริษัทและช่องทางติดต่อก่อนนะครับ'; return; }
+      const ok = [checkCompany(), checkPhone(), checkEmail()];
+      if (ok.includes(false)) { const bad = box.querySelector('.tf-field.bad input'); if (bad) bad.focus(); return; }
+      const p = thPhone(phone.i.value);
+      ans.company = company.i.value.trim(); ans.phone = p.local; ans.phone_e164 = p.e164; ans.phone_type = p.type;
+      ans.email = email.i.value.trim(); ans.line = line.i.value.trim(); ans.call = cb.checked ? 'yes' : '';
       submit();
     };
-    [company, contact].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
+    [company.i, phone.i, email.i, line.i].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
     const nav = el('div', 'tf-nav'); const btn = el('button', 'btn', 'ดูคะแนนและรับ template'); btn.type = 'button';
     btn.addEventListener('click', go); nav.appendChild(btn); box.appendChild(nav);
-    setTimeout(() => company.focus(), 50);
+    setTimeout(() => company.i.focus(), 50);
   }
   if (cur > 0) {
     const back = el('button', 'tf-back', '← ย้อนกลับ'); back.type = 'button';
