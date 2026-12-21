@@ -1,4 +1,5 @@
 import json, html, sys, re
+FOUNDER = "ผู้ก่อตั้ง TH8"  # ชื่อและตำแหน่งที่แสดงบนเว็บ
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from icons import ICONS, HERO
 from mocks import MOCK
@@ -52,7 +53,7 @@ for key, n in NICHES.items():
     page = TPL
     for k,v in {"TITLE":e(n["title"]),"TAG":e(n["tag"]),"H1":e(n["h1"]),"LEAD":e(n["lead"]),"PAINS":pains,
                 "PRIMARY_NAME":e(n["primary_name"]),"PRIMARY_DESC":e(n["primary_desc"]),"OTHERS":others,
-                "QUIZ":quiz,"OFFER":e(n["offer"]),"NICHE":key,"HERO":MOCK[key],"ART":HERO[key],"I_SHEET":ICONS["sheet"],"I_STACK":ICONS["stack"],"I_GAUGE":ICONS["gauge"],
+                "QUIZ":quiz,"OFFER":e(n["offer"]),"NICHE":key,"FOUNDER":e(FOUNDER),"FOUNDER_IMG":{"lot-fefo":"founder-tablet.webp","peak-flow":"founder-hand.webp"}[key],"HERO":MOCK[key],"ART":HERO[key],"I_SHEET":ICONS["sheet"],"I_STACK":ICONS["stack"],"I_GAUGE":ICONS["gauge"],
                 "TEMPLATES":json.dumps([f for f,_ in ALL_T], ensure_ascii=False)}.items():
         page = page.replace("{{"+k+"}}", v)
     assert "{{" not in page
@@ -65,7 +66,7 @@ css = re.search(r'<style>(.*?)</style>', src, re.S).group(1)
 logo = re.search(r'(<svg class="logo".*?</svg>)', src, re.S).group(1)
 footer = re.search(r'(<footer>.*?</footer>)', src, re.S).group(1)
 home = open(os.path.join(HERE,'home.html'),encoding='utf-8').read()
-for k,v in {"CSS":css,"LOGO":logo,"FOOTER":footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
+for k,v in {"CSS":css,"FOUNDER":html.escape(FOUNDER),"LOGO":logo,"FOOTER":footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
     home = home.replace("{{"+k+"}}", v)
 assert "{{" not in home
 open(f"{OUT}/index.html","w",encoding="utf-8").write(home)

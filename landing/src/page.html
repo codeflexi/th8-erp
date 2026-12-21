@@ -127,6 +127,18 @@ header nav .cta{border-radius:10px}
 .tf-field{max-width:520px;margin-bottom:14px}.tf-field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}.tf-field input{width:100%;font:inherit;font-size:17px!important;margin-bottom:0!important;border:1px solid #cfcfcf!important;border-radius:12px!important;padding:12px 14px!important;background:#fafafa;outline:none}.tf-field input:focus{border-color:var(--accent)!important;box-shadow:0 0 0 4px rgba(200,55,58,.12)}html{scroll-padding-top:90px}
 .tf-err{font-size:13px;color:var(--accent);min-height:0;margin-top:6px}.tf-err:empty{display:none}.tf-err a{color:var(--accent);font-weight:700}
 .tf-field.bad input{border-color:var(--accent)!important;background:#fff7f7!important}
+
+.founder{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.founder>*{min-width:0}
+.f-art{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:360px}
+.f-art:before{content:'';position:absolute;inset:auto 6% 0 6%;height:78%;border-radius:28px;background:radial-gradient(120% 90% at 50% 100%,rgba(200,55,58,.9),rgba(200,55,58,.35) 55%,rgba(200,55,58,0) 75%),#151515;box-shadow:0 30px 60px -24px rgba(0,0,0,.55)}
+.f-art img{position:relative;width:min(100%,380px);height:auto;display:block;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.f-name{display:inline-flex;align-items:center;gap:10px;margin:18px 0 22px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-weight:600;background:#fff;box-shadow:var(--sh)}
+.f-name:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
+section.dark .f-name{background:#1a1a1a;border-color:#2e2e2e;color:#fff;box-shadow:none}
+section.dark .f-art:before{background:radial-gradient(120% 90% at 50% 100%,rgba(200,55,58,.85),rgba(200,55,58,.25) 55%,rgba(200,55,58,0) 75%),#1b1b1b}
+.founder .fb-btn{margin:0 0 0 6px;padding:13px 18px;vertical-align:top}
+@media(max-width:760px){.founder{grid-template-columns:1fr;gap:20px}.f-art{min-height:0}.f-art img{width:min(80%,320px)}}
 </style>
 </head>
 <body>
@@ -168,10 +180,12 @@ header nav .cta{border-radius:10px}
   <div class="tf" id="tf"><div class="tf-bar"><i id="bar"></i></div><div id="stage"></div></div>
 </div></section>
 
-<section class="dark"><div class="wrap">
-  <h2>รับ pilot จำนวนจำกัด</h2>
+<section class="dark" id="pilot"><div class="wrap founder">
+  <div class="f-art"><img src="img/{{FOUNDER_IMG}}" alt="{{FOUNDER}}" width="360" loading="lazy"></div>
+  <div><div class="eyebrow">// 05 pilot</div><h2>รับ pilot จำนวนจำกัด คุยกับผู้ก่อตั้งโดยตรง</h2>
   <p class="lead">{{OFFER}}</p>
-  <a class="btn" href="#check">ทำแบบประเมินแล้วติ๊กสนใจคุย</a>
+  <div class="f-name">{{FOUNDER}}</div><br>
+  <a class="btn" href="#check">ทำแบบประเมินแล้วติ๊กสนใจคุย</a></div>
 </div></section>
 
 <footer><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><b style="color:#fff">TH<span style="color:var(--accent)">8</span></b> · AI ที่วัดผลได้ สำหรับองค์กรไทย<br>เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย</div><div>th8.ai<br>ข้อมูลที่กรอกใช้เพื่อส่ง template และติดต่อกลับเท่านั้น<br><a class="fb-btn" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg>ติดตามเพจ TH8 บน Facebook</a></div></div></footer>
