@@ -1,5 +1,5 @@
 import json, html, sys, re
-FOUNDER = "ผู้ก่อตั้ง TH8"  # ชื่อและตำแหน่งที่แสดงบนเว็บ
+FOUNDER = "นัฐพงษ์ มหามาตร · ผู้ก่อตั้ง TH8"  # ชื่อและตำแหน่งที่แสดงบนเว็บ
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from icons import ICONS, HERO
 from mocks import MOCK
