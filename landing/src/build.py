@@ -1,4 +1,4 @@
-import json, html, sys
+import json, html, sys, re
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from icons import ICONS, HERO
 from mocks import MOCK
@@ -58,3 +58,15 @@ for key, n in NICHES.items():
     assert "{{" not in page
     open(f"{OUT}/{key}.html","w",encoding="utf-8").write(page)
     print("wrote", key)
+
+# ---- home page (index.html), shares CSS, logo and footer with the landing pages
+src = open(os.path.join(HERE,'page.html'),encoding='utf-8').read()
+css = re.search(r'<style>(.*?)</style>', src, re.S).group(1)
+logo = re.search(r'(<svg class="logo".*?</svg>)', src, re.S).group(1)
+footer = re.search(r'(<footer>.*?</footer>)', src, re.S).group(1)
+home = open(os.path.join(HERE,'home.html'),encoding='utf-8').read()
+for k,v in {"CSS":css,"LOGO":logo,"FOOTER":footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
+    home = home.replace("{{"+k+"}}", v)
+assert "{{" not in home
+open(f"{OUT}/index.html","w",encoding="utf-8").write(home)
+print("wrote index")
