@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{LEAD}}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111111;--muted:#5f6368;--line:#e2e2e2;--bg:#f4f4f4;--accent:#d71920;--accent-d:#a8121a;--accent2:#fdecec;--dark:#111111}
+*{box-sizing:border-box}body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);line-height:1.65;background:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{padding:16px 0;background:var(--dark);color:#fff}header b{font-size:22px;letter-spacing:1px}header b span{color:var(--accent)}
+.hero{padding:56px 20px 40px}.tag{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:600}.tag:before{content:'';width:10px;height:10px;background:var(--accent)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.3;margin:16px 0}.lead{font-size:18px;color:var(--muted);max-width:720px}
+.btn{display:inline-block;background:var(--accent);transition:background .15s;color:#fff;border:0;border-radius:0;padding:14px 24px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--accent);border:2px solid var(--accent)}.hero .btn{margin:0 8px 10px 0}
+section{padding:40px 0}section.alt{background:var(--bg)}.btn:hover{background:var(--accent-d)}.btn.ghost:hover{background:var(--accent2)}section.dark{background:var(--dark);color:#fff}section.dark .lead{color:#c9c9c9}h2{font-size:26px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border-top:2px solid var(--ink)}.cell{padding:22px 22px 26px 0;position:relative}.cell+.cell{padding-left:22px;border-left:1px solid #cfcfcf}.cell h3{margin:12px 0 6px;font-size:18px}.cell p{margin:0;color:var(--muted)}.cell ul{margin:0;padding-left:18px;color:var(--muted)}.num{position:absolute;top:18px;right:0;font:700 13px ui-monospace,Menlo,monospace;color:#9a9a9a}.ico{width:56px;height:56px;display:block}.hero-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center}.hero-art{width:100%;height:auto;display:block}@media(max-width:760px){.hero-grid{grid-template-columns:1fr}.cell+.cell{padding-left:0;border-left:0;border-top:1px solid #cfcfcf}}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;padding:12px;border:1px solid #c9ced8;border-radius:8px;font:inherit}
+.hidden{display:none}
+.tf{background:#fff;border:2px solid var(--ink);min-height:420px;padding:28px 28px 24px;position:relative}
+.tf-bar{height:4px;background:var(--line);overflow:hidden;margin-bottom:28px}.tf-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.tf-step{animation:up .25s ease}@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.tf-n{color:var(--accent);font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.5px}.tf-q{font-size:clamp(20px,3vw,26px);font-weight:600;margin:6px 0 22px;line-height:1.45}
+.tf-opts{display:grid;gap:10px;max-width:520px}
+.tf-opt{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;font-size:17px;padding:14px 16px;border:1.5px solid #cfcfcf;border-radius:0;background:#fff;color:var(--ink);cursor:pointer;transition:border-color .12s,background .12s}
+.tf-opt:hover{border-color:var(--ink)}.tf-opt.sel{border-color:var(--accent);background:var(--accent2)}
+.tf-opt kbd{font:inherit;font-size:13px;font-weight:700;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #cfcfcf;border-radius:0;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.tf-opt.sel kbd{background:var(--accent);border-color:var(--accent);color:#fff}
+.tf input[type=text]{font:inherit;font-size:20px;border:0;border-bottom:2px solid #cfcfcf;border-radius:0;padding:10px 2px;width:100%;max-width:520px;outline:none;margin-bottom:18px}
+.tf input[type=text]:focus{border-bottom-color:var(--accent)}
+.tf-nav{display:flex;gap:10px;align-items:center;margin-top:24px}.tf-back{background:none;border:0;font:inherit;color:var(--muted);cursor:pointer;padding:8px}
+.tf-hint{font-size:13px;color:var(--muted)}.tf-check{display:flex;gap:8px;align-items:center;margin:4px 0 8px;cursor:pointer}
+.score{font-size:56px;font-weight:700;color:var(--accent);line-height:1.1}
+.dl a{display:block;margin:8px 0;color:var(--accent);font-weight:600}footer{padding:32px 0;color:#9a9a9a;font-size:14px;background:var(--dark)}
+@media(max-width:560px){.btn.ghost{margin:10px 0 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>TH<span>8</span></b></div></header>
+
+<div class="hero wrap"><div class="hero-grid"><div>
+  <span class="tag">{{TAG}}</span>
+  <h1>{{H1}}</h1>
+  <p class="lead">{{LEAD}}</p>
+  <a class="btn" href="#check">ประเมินความพร้อมฟรี 2 นาที</a><a class="btn ghost" href="#check">รับ {{PRIMARY_NAME}} ฟรี</a>
+</div>{{HERO}}</div>
+</div>
+
+<section class="alt"><div class="wrap">
+  <h2>ปัญหาที่เราได้ยินบ่อย</h2>
+  <div class="grid">{{PAINS}}</div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>รับฟรีหลังทำแบบประเมิน</h2>
+  <div class="grid">
+    <div class="cell"><span class="num">A</span>{{I_SHEET}}<h3>{{PRIMARY_NAME}}</h3><p>{{PRIMARY_DESC}}</p></div>
+    <div class="cell"><span class="num">B</span>{{I_STACK}}<h3>อีก 2 template</h3><ul>{{OTHERS}}</ul></div>
+    <div class="cell"><span class="num">C</span>{{I_GAUGE}}<h3>คะแนนความพร้อม 6 ด้าน</h3><p>รู้ว่าธุรกิจอยู่ระดับไหน และควรแก้เรื่องอะไรก่อน</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="check"><div class="wrap">
+  <h2>ประเมินความพร้อมระบบหลังบ้าน</h2>
+  <p style="margin:-8px 0 20px;color:var(--muted)">กดตอบทีละข้อ ใช้เวลาประมาณ 2 นาที</p>
+  <div class="tf" id="tf"><div class="tf-bar"><i id="bar"></i></div><div id="stage"></div></div>
+</div></section>
+
+<section class="dark"><div class="wrap">
+  <h2>รับ pilot จำนวนจำกัด</h2>
+  <p class="lead">{{OFFER}}</p>
+  <a class="btn" href="#check">ทำแบบประเมินแล้วติ๊กสนใจคุย</a>
+</div></section>
+
+<footer><div class="wrap">TH8 · ข้อมูลที่กรอกใช้เพื่อส่ง template และติดต่อกลับเท่านั้น</div></footer>
+
+<script>
+// ตั้งค่า: ใส่ URL ของ Google Apps Script web app หรือ Formspree เพื่อเก็บ lead (ว่าง = เก็บในเบราว์เซอร์เพื่อทดสอบ)
+const FORM_ENDPOINT = '';
+const TEMPLATE_DIR = 'templates/';
+const NICHE = '{{NICHE}}';
+const TEMPLATES = {{TEMPLATES}};
+const QUIZ = {{QUIZ}};
+const YN = [['ใช่', 2], ['บางส่วน', 1], ['ยังไม่ได้', 0]];
+const STEPS = [
+  ...QUIZ.map((x, i) => ({ id: 'q' + i, kind: 'choice', dim: x.dim, q: x.q, opts: YN })),
+  { id: 'business', kind: 'choice', q: 'ธุรกิจของคุณเป็นแบบไหน', opts: [['ผู้จัดจำหน่าย / ค้าส่ง'], ['ผู้ผลิต'], ['ค้าปลีก / ออนไลน์'], ['อื่น ๆ']] },
+  { id: 'staff', kind: 'choice', q: 'มีพนักงานประมาณกี่คน', opts: [['น้อยกว่า 20'], ['20–50'], ['51–200'], ['มากกว่า 200']] },
+  { id: 'system', kind: 'choice', q: 'ตอนนี้ใช้ระบบอะไรเป็นหลัก', opts: [['Excel'], ['PEAK'], ['FlowAccount'], ['Express / WINSpeed / Business Plus'], ['อื่น ๆ']] },
+  { id: 'contact', kind: 'contact', q: 'ส่ง template ไปที่ไหนดี' },
+];
+const params = new URLSearchParams(location.search);
+const ans = {}; let cur = 0;
+const stage = document.getElementById('stage'), bar = document.getElementById('bar');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function render() {
+  const s = STEPS[cur];
+  bar.style.width = (cur / STEPS.length * 100) + '%';
+  stage.replaceChildren();
+  const box = el('div', 'tf-step');
+  box.appendChild(el('div', 'tf-n', `${cur + 1} / ${STEPS.length}` + (s.dim ? ` · ${s.dim}` : '')));
+  box.appendChild(el('div', 'tf-q', s.q));
+  if (s.kind === 'choice') {
+    const wrap = el('div', 'tf-opts');
+    s.opts.forEach((o, i) => {
+      const b = el('button', 'tf-opt'); b.type = 'button';
+      if (ans[s.id] === o[0]) b.classList.add('sel');
+      b.append(el('kbd', null, String.fromCharCode(65 + i)), document.createTextNode(o[0]));
+      b.addEventListener('click', () => pick(s, o[0], b));
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+  } else {
+    const company = el('input'); company.type = 'text'; company.placeholder = 'ชื่อบริษัท / ร้าน'; company.value = ans.company || '';
+    const contact = el('input'); contact.type = 'text'; contact.placeholder = 'LINE ID หรือเบอร์โทร'; contact.value = ans.contact || '';
+    const lab = el('label', 'tf-check'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = ans.call === 'yes';
+    lab.append(cb, document.createTextNode(' สนใจคุย 30 นาทีเรื่อง pilot (ไม่มีค่าใช้จ่าย)'));
+    const err = el('div', 'tf-hint');
+    box.append(company, contact, lab, err);
+    const go = () => {
+      ans.company = company.value.trim(); ans.contact = contact.value.trim(); ans.call = cb.checked ? 'yes' : '';
+      if (!ans.company || !ans.contact) { err.textContent = 'กรอกชื่อบริษัทและช่องทางติดต่อก่อนนะครับ'; return; }
+      submit();
+    };
+    [company, contact].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
+    const nav = el('div', 'tf-nav'); const btn = el('button', 'btn', 'ดูคะแนนและรับ template'); btn.type = 'button';
+    btn.addEventListener('click', go); nav.appendChild(btn); box.appendChild(nav);
+    setTimeout(() => company.focus(), 50);
+  }
+  if (cur > 0) {
+    const back = el('button', 'tf-back', '← ย้อนกลับ'); back.type = 'button';
+    back.addEventListener('click', () => { cur--; render(); });
+    let nav = box.querySelector('.tf-nav'); if (!nav) { nav = el('div', 'tf-nav'); box.appendChild(nav); }
+    nav.prepend(back);
+  }
+  if (s.kind === 'choice') box.appendChild(el('div', 'tf-hint', 'กดปุ่ม A, B, C บนคีย์บอร์ดก็ได้'));
+  stage.appendChild(box);
+}
+function pick(s, v, b) {
+  ans[s.id] = v;
+  b.parentNode.querySelectorAll('.tf-opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+  setTimeout(() => { cur++; render(); }, 260);
+}
+document.addEventListener('keydown', e => {
+  const s = STEPS[cur]; if (!s || s.kind !== 'choice' || e.target.tagName === 'INPUT') return;
+  const i = e.key.toUpperCase().charCodeAt(0) - 65;
+  if (e.key.length === 1 && i >= 0 && i < s.opts.length) stage.querySelectorAll('.tf-opt').item(i).click();
+});
+
+async function submit() {
+  let score = 0; const dims = [];
+  QUIZ.forEach((x, i) => { const v = (YN.find(y => y[0] === ans['q' + i]) || [0, 0])[1]; score += v; dims.push([x.dim, v]); });
+  const max = QUIZ.length * 2;
+  const weakest = dims.slice().sort((a, b) => a[1] - b[1])[0][0];
+  const r = score / max;
+  const level = r >= 0.85 ? 'ระดับ 4: พร้อมขยาย ระบบหลังบ้านแข็งแรงแล้ว'
+    : r >= 0.6 ? 'ระดับ 3: เริ่มเป็นระบบ แต่ยังพึ่ง Excel ในจุดสำคัญ'
+    : r >= 0.35 ? 'ระดับ 2: งานพึ่งคนเก่ง ถ้าคนหายงานสะดุด'
+    : 'ระดับ 1: ข้อมูลกระจาย ตัดสินใจจากความรู้สึก';
+  const lead = Object.assign({}, ans, { score, max, level, weakest, niche: NICHE, ts: new Date().toISOString(),
+    utm_source: params.get('utm_source') || '', utm_medium: params.get('utm_medium') || '',
+    utm_campaign: params.get('utm_campaign') || '', utm_content: params.get('utm_content') || '' });
+  try {
+    if (FORM_ENDPOINT) {
+      await fetch(FORM_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(lead) });
+    } else {
+      const all = JSON.parse(localStorage.getItem('th8_leads') || '[]'); all.push(lead);
+      localStorage.setItem('th8_leads', JSON.stringify(all));
+    }
+  } catch (e) { console.log('lead not sent', e); }
+  if (window.fbq) fbq('track', 'Lead');
+  if (window.gtag) gtag('event', 'generate_lead', { niche: NICHE, score });
+  bar.style.width = '100%';
+  stage.replaceChildren();
+  const box = el('div', 'tf-step');
+  box.append(el('div', 'tf-n', 'คะแนนของคุณ'));
+  const sc = el('div', 'score', `${score}/${max}`); box.appendChild(sc);
+  box.append(el('p', null, level), el('p', null, 'ด้านที่ควรเริ่มแก้ก่อน: ' + weakest));
+  box.lastChild.style.color = 'var(--muted)'; box.children[2].style.fontWeight = '600';
+  const dl = el('div', 'dl');
+  TEMPLATES.forEach(f => { const a = el('a', null, 'ดาวน์โหลด ' + f); a.href = TEMPLATE_DIR + encodeURIComponent(f); a.download = f; dl.appendChild(a); });
+  box.appendChild(dl);
+  if (ans.call === 'yes') box.appendChild(el('p', null, 'ทีม TH8 จะติดต่อกลับเพื่อนัดคุยภายใน 2 วันทำการ'));
+  stage.appendChild(box);
+}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+import json, html, sys
+import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
+from icons import ICONS, HERO
+OUT = sys.argv[1]
+
+QUIZ = [
+ ("ข้อมูลหลัก", "รหัสสินค้า ราคา และข้อมูลลูกค้าอยู่ที่เดียว ทุกคนใช้ชุดเดียวกัน"),
+ ("สต็อกและ lot", "ตามได้ว่าสินค้าล็อตไหนส่งให้ลูกค้ารายใด และหมดอายุเมื่อไร"),
+ ("ขายและยืนยันของ", "ตอบลูกค้าได้ทันทีว่าส่งได้กี่ชิ้นและวันไหน"),
+ ("จัดซื้อ", "มีจุดสั่งซื้อหรือ safety stock ที่คำนวณจากยอดขายจริง"),
+ ("การอนุมัติ", "ส่วนลด เครดิต และใบสั่งซื้อเกินวงเงิน มีผู้อนุมัติและบันทึกไว้"),
+ ("บัญชีและรายงาน", "ปิดงวดสต็อกกับบัญชีได้ตรงกันโดยไม่ต้องแก้ใน Excel"),
+]
+
+NICHES = {
+ "lot-fefo": dict(
+   title="ลดของหมดอายุ ตามล็อตย้อนกลับได้ใน 5 นาที | TH8",
+   tag="สำหรับผู้จัดจำหน่ายอาหาร เครื่องสำอาง อาหารเสริม และเวชภัณฑ์",
+   h1="ของหมดอายุในคลังคือเงินที่หายไปเงียบ ๆ",
+   lead="TH8 ช่วยผู้จัดจำหน่ายที่มีพนักงาน 20–200 คน หยิบของตาม FEFO ตามล็อตย้อนกลับเมื่อต้องเรียกคืน และรู้ว่ายืนยันกับลูกค้าได้เท่าไร โดยไม่ต้องเปลี่ยนโปรแกรมบัญชีทั้งระบบ",
+   icons=["expired","recall","shortage"],
+   pains=[("ของหมดอายุค้างคลัง","หยิบผิดล็อต ของล็อตเก่าค้างจนหมดอายุ ต้องตัดขาดทุนทุกไตรมาส"),
+          ("Recall แล้วหาไม่เจอ","ลูกค้าหรือ อย. ถามว่าล็อตนี้ส่งไปที่ไหน ต้องไล่ Excel หลายไฟล์"),
+          ("รับออเดอร์แล้วของไม่พอ","ยืนยันลูกค้าไปแล้วค่อยรู้ว่าของขาด ต้องโทรขอโทษและแบ่งส่ง")],
+   primary="TH8-02-Lot-FEFO.xlsx", primary_name="Template Lot/FEFO",
+   primary_desc="บันทึกล็อตและวันหมดอายุ แนะนำล็อตที่ควรหยิบก่อน และสรุปมูลค่าใกล้หมดอายุ",
+   offer="Pilot สำหรับผู้จัดจำหน่าย 3 รายแรก: ติดตั้ง lot/FEFO, ATP และการอนุมัติบน ERP แบบ open source พร้อมวัดมูลค่าของหมดอายุก่อนและหลัง",
+ ),
+ "peak-flow": dict(
+   title="ใช้ PEAK หรือ FlowAccount อยู่ แต่สต็อกเริ่มคุมไม่อยู่? | TH8",
+   tag="สำหรับธุรกิจซื้อมาขายไปที่มีสต็อกและใช้ PEAK หรือ FlowAccount",
+   h1="บัญชีไม่ต้องเปลี่ยน แค่เพิ่มชั้นคุมสต็อกและออเดอร์",
+   lead="โปรแกรมบัญชีออนไลน์ทำบัญชีและภาษีได้ดี แต่ไม่ได้ออกแบบมาตอบว่าส่งได้กี่ชิ้น ของขาดแล้วทำอะไร หรือใครอนุมัติส่วนลด TH8 วางชั้นงานปฏิบัติการต่อบนระบบที่คุณใช้อยู่",
+   icons=["mismatch","scattered","reorder"],
+   pains=[("สต็อกในระบบไม่ตรงของจริง","ต้องนับใหม่ทุกเดือน และทีมขายไม่กล้าเชื่อตัวเลขในระบบ"),
+          ("ข้อมูลกระจายหลายไฟล์","ออเดอร์อยู่ LINE สต็อกอยู่ Excel บัญชีอยู่ PEAK กว่าจะรวมได้ก็สายไป"),
+          ("ไม่รู้ว่าควรสั่งซื้อเมื่อไร","สั่งตามความรู้สึก บางตัวล้น บางตัวขาด")],
+   primary="TH8-01-ATP-ของขาด.xlsx", primary_name="Template ATP และของขาด",
+   primary_desc="ดูว่ายืนยันออเดอร์ได้เท่าไรจากสต็อกและ PO ที่กำลังเข้า และสรุปของขาดราย SKU",
+   offer="Pilot สำหรับ 3 รายแรก: เชื่อมสต็อก ออเดอร์ และการสั่งซื้อเข้ากับ PEAK หรือ FlowAccount ที่ใช้อยู่ พร้อมวัด fill rate ก่อนและหลัง",
+ ),
+}
+ALL_T = [("TH8-01-ATP-ของขาด.xlsx","ATP และของขาด"),("TH8-02-Lot-FEFO.xlsx","Lot/FEFO"),("TH8-03-Safety-Stock-จุดสั่งซื้อ.xlsx","Safety stock และจุดสั่งซื้อ")]
+
+TPL = open(os.path.join(HERE,'page.html'), encoding='utf-8').read()
+e = html.escape
+for key, n in NICHES.items():
+    pains = "".join(f'<div class="cell"><span class="num">0{i+1}</span>{ICONS[ic]}<h3>{e(a)}</h3><p>{e(b)}</p></div>' for i,((a,b),ic) in enumerate(zip(n["pains"],n["icons"])))
+    quiz = json.dumps([{"dim":d,"q":q} for d,q in QUIZ], ensure_ascii=False)
+    others = "".join(f'<li>{e(nm)}</li>' for f,nm in ALL_T if f != n["primary"])
+    page = TPL
+    for k,v in {"TITLE":e(n["title"]),"TAG":e(n["tag"]),"H1":e(n["h1"]),"LEAD":e(n["lead"]),"PAINS":pains,
+                "PRIMARY_NAME":e(n["primary_name"]),"PRIMARY_DESC":e(n["primary_desc"]),"OTHERS":others,
+                "QUIZ":quiz,"OFFER":e(n["offer"]),"NICHE":key,"HERO":HERO[key],"I_SHEET":ICONS["sheet"],"I_STACK":ICONS["stack"],"I_GAUGE":ICONS["gauge"],
+                "TEMPLATES":json.dumps([f for f,_ in ALL_T], ensure_ascii=False)}.items():
+        page = page.replace("{{"+k+"}}", v)
+    assert "{{" not in page
+    open(f"{OUT}/{key}.html","w",encoding="utf-8").write(page)
+    print("wrote", key)
