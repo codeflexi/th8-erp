@@ -121,11 +121,14 @@ header nav .cta{border-radius:10px}
 .cta-band{border:0!important;border-radius:24px;background:linear-gradient(135deg,#151515 0%,#0d0d0d 60%,#2a0f10 100%);color:#fff;box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
 .cta-band p{color:#bdbdbd!important}
 @media(max-width:640px){.grid,.flow,.sol{grid-template-columns:1fr}}
+.fb{display:inline-flex;align-items:center;gap:6px}header nav .fb{color:#bdbdbd;border:1px solid #333;border-radius:999px;padding:6px 12px}header nav .fb:hover{color:#fff;border-color:#fff}
+.fb-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:9px 16px;border-radius:999px;background:#1877F2;color:#fff!important;text-decoration:none;font-weight:600;font-size:14px}.fb-btn:hover{filter:brightness(1.08)}
+@media(max-width:760px){header nav .fb span{display:none}header nav .fb{display:inline-flex!important;padding:7px}}
 </style>
 </head>
 <body>
 <header><div class="wrap"><a class="brand" href="./"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#C8373A"/><path d="M31 21 L40 33 Q50 31.5 60 33 L69 21 L71 60 Q70 76 50 85 Q30 76 29 60 Z" fill="#111"/><circle cx="41.6" cy="53" r="8" fill="#fff"/><circle cx="58.4" cy="53" r="8" fill="#fff"/><circle cx="41.6" cy="53" r="5" fill="#111"/><circle cx="58.4" cy="53" r="5" fill="#111"/><circle cx="41.6" cy="53" r="3.4" fill="#C8373A"/><circle cx="58.4" cy="53" r="3.4" fill="#C8373A"/><path d="M47.5 65 L52.5 65 L50 69.5 Z" fill="#fff"/></svg>
-<b>TH<span>8</span></b><em>AI ที่วัดผลได้</em></a><nav><a href="#pain">ปัญหา</a><a href="#how">ทำงานอย่างไร</a><a href="#free">ของฟรี</a><a class="cta" href="#check">ประเมินฟรี</a></nav></div></header>
+<b>TH<span>8</span></b><em>AI ที่วัดผลได้</em></a><nav><a href="#pain">ปัญหา</a><a href="#how">ทำงานอย่างไร</a><a href="#free">ของฟรี</a><a class="fb" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener" aria-label="Facebook TH8"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg><span>Facebook</span></a><a class="cta" href="#check">ประเมินฟรี</a></nav></div></header>
 
 <div class="hero-band"><div class="hero wrap"><div class="hero-grid"><div>
   <span class="tag">สำหรับธุรกิจซื้อมาขายไปที่มีสต็อกและใช้ PEAK หรือ FlowAccount</span>
@@ -176,7 +179,7 @@ header nav .cta{border-radius:10px}
   <a class="btn" href="#check">ทำแบบประเมินแล้วติ๊กสนใจคุย</a>
 </div></section>
 
-<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><b style="color:#fff">TH<span style="color:var(--accent)">8</span></b> · AI ที่วัดผลได้ สำหรับองค์กรไทย<br>เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย</div><div>th8.ai · <a href="https://www.facebook.com/th8ai.th/" style="color:#bdbdbd">Facebook</a><br>ข้อมูลที่กรอกใช้เพื่อส่ง template และติดต่อกลับเท่านั้น</div></div></footer>
+<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><b style="color:#fff">TH<span style="color:var(--accent)">8</span></b> · AI ที่วัดผลได้ สำหรับองค์กรไทย<br>เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย</div><div>th8.ai<br>ข้อมูลที่กรอกใช้เพื่อส่ง template และติดต่อกลับเท่านั้น<br><a class="fb-btn" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg>ติดตามเพจ TH8 บน Facebook</a></div></div></footer>
 
 <script>
 // ตั้งค่า: ใส่ URL ของ Google Apps Script web app หรือ Formspree เพื่อเก็บ lead (ว่าง = เก็บในเบราว์เซอร์เพื่อทดสอบ)
@@ -286,6 +289,7 @@ async function submit() {
   TEMPLATES.forEach(f => { const a = el('a', null, 'ดาวน์โหลด ' + f); a.href = TEMPLATE_DIR + encodeURIComponent(f); a.download = f; dl.appendChild(a); });
   box.appendChild(dl);
   if (ans.call === 'yes') box.appendChild(el('p', null, 'ทีม TH8 จะติดต่อกลับเพื่อนัดคุยภายใน 2 วันทำการ'));
+  const fb = el('a', 'fb-btn', 'ติดตามเพจ TH8 บน Facebook'); fb.href = 'https://www.facebook.com/th8ai.th/'; fb.target = '_blank'; fb.rel = 'noopener'; box.appendChild(fb);
   stage.appendChild(box);
 }
 render();
