@@ -1,6 +1,6 @@
 # Hand-built line icons, 64x64, black stroke + one red accent. Warehouse-label motif.
 S = 'fill="none" stroke="#111" stroke-width="2.25" stroke-linecap="square" stroke-linejoin="miter"'
-R = '#d71920'
+R = '#C8373A'
 def svg(body, vb="0 0 64 64", cls="ico"):
     return f'<svg class="{cls}" viewBox="{vb}" aria-hidden="true">{body}</svg>'
 ICONS = {

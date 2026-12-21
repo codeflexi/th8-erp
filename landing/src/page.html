@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{TITLE}}</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <meta name="description" content="{{LEAD}}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#111111;--muted:#5f6368;--line:#e2e2e2;--bg:#f4f4f4;--accent:#d71920;--accent-d:#a8121a;--accent2:#fdecec;--dark:#111111}
+:root{--ink:#111111;--muted:#5f6368;--line:#e2e2e2;--bg:#f4f4f4;--accent:#C8373A;--accent-d:#A12A2D;--accent2:#fdecec;--dark:#111111}
 *{box-sizing:border-box}body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);line-height:1.65;background:#fff}
 .wrap{max-width:960px;margin:0 auto;padding:0 20px}
 header{padding:16px 0;background:var(--dark);color:#fff}header b{font-size:22px;letter-spacing:1px}header b span{color:var(--accent)}
@@ -45,34 +46,36 @@ header nav{display:flex;gap:22px;align-items:center;font-size:14px}header nav a{
 header nav .cta{background:var(--accent);color:#fff;padding:8px 14px;font-weight:600}
 .hero-band{background:#0d0d0d;color:#fff;position:relative;overflow:hidden;border-bottom:1px solid #2a2a2a}
 .hero-band:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#1f1f1f 1px,transparent 1px),linear-gradient(90deg,#1f1f1f 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(180deg,#000 30%,transparent)}
-.hero-band:after{content:'';position:absolute;width:520px;height:520px;right:-120px;top:-160px;background:radial-gradient(closest-side,rgba(215,25,32,.35),transparent);pointer-events:none}
+.hero-band:after{content:'';position:absolute;width:520px;height:520px;right:-120px;top:-160px;background:radial-gradient(closest-side,rgba(200,55,58,.35),transparent);pointer-events:none}
 .hero{position:relative;z-index:1;padding:72px 20px 64px}.hero .lead{color:#b5b5b5}.hero .tag{color:#e0e0e0;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:1px;text-transform:uppercase;border:1px solid #333;padding:6px 10px}
 .hero .btn.ghost{background:transparent;color:#fff;border-color:#555}.hero .btn.ghost:hover{border-color:#fff;background:transparent}
 .stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:28px;border-top:1px solid #2a2a2a}.stats div{padding:14px 28px 0 0;white-space:nowrap}.stats div+div{padding-left:20px;border-left:1px solid #2a2a2a}
 .stats b{display:block;font:700 22px ui-monospace,Menlo,monospace;color:#fff}.stats small{color:#8a8a8a;font-size:13px}
 .m{font-family:ui-monospace,Menlo,Consolas,monospace}
-.win{background:#141414;border:1px solid #2e2e2e;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(215,25,32,.15);font-size:13px}
+.win{background:#141414;border:1px solid #2e2e2e;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(200,55,58,.15);font-size:13px}
 .win-bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #2a2a2a;background:#1a1a1a}.win-bar i{width:9px;height:9px;background:#3a3a3a;display:inline-block}.win-bar i:first-child{background:var(--accent)}
 .win-bar span{margin-left:8px;color:#8a8a8a;font:12px ui-monospace,Menlo,monospace}
 .win-body{padding:16px}.win-foot{padding:8px 16px;border-top:1px solid #2a2a2a;color:#666;font:11px ui-monospace,Menlo,monospace}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #2a2a2a;margin-bottom:14px}.kpis div{padding:10px 12px}.kpis div+div{border-left:1px solid #2a2a2a}
-.kpis small,.so small,.opts small{display:block;color:#8a8a8a;font-size:11.5px}.kpis b{font:700 18px ui-monospace,Menlo,monospace;color:#fff}.red{color:#ff4a50!important}
+.kpis small,.so small,.opts small{display:block;color:#8a8a8a;font-size:11.5px}.kpis b{font:700 18px ui-monospace,Menlo,monospace;color:#fff}.red{color:#E5585B!important}
 .tbl{width:100%;border-collapse:collapse;color:#ddd}.tbl th{text-align:left;font:600 11px ui-monospace,Menlo,monospace;color:#777;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid #2a2a2a}
-.tbl td{padding:8px;border-bottom:1px solid #222}.tbl td:first-child{white-space:nowrap}.tbl td,.tbl th{padding-left:6px;padding-right:6px}.tbl .sku{display:block;color:#777;font-size:11px}.so small+b{margin:2px 0}.so b+small{margin-top:2px}.tbl .r{text-align:right}.tbl tr:first-child td{background:rgba(215,25,32,.08)}
+.tbl td{padding:8px;border-bottom:1px solid #222}.tbl td:first-child{white-space:nowrap}.tbl td,.tbl th{padding-left:6px;padding-right:6px}.tbl .sku{display:block;color:#777;font-size:11px}.so small+b{margin:2px 0}.so b+small{margin-top:2px}.tbl .r{text-align:right}.tbl tr:first-child td{background:rgba(200,55,58,.08)}
 .chip{display:inline-block;white-space:nowrap;font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;border:1px solid #3a3a3a;color:#aaa}
-.chip.red{background:var(--accent);border-color:var(--accent);color:#fff}.chip.warn{border-color:#ff4a50;color:#ff4a50}.chip.ok{border-color:#3a3a3a;color:#ddd}
+.chip.red{background:var(--accent);border-color:var(--accent);color:#fff}.chip.warn{border-color:#E5585B;color:#E5585B}.chip.ok{border-color:#3a3a3a;color:#ddd}
 .so{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.so b{color:#fff;font-size:16px}
 .meter{height:6px;background:#2a2a2a;margin:-4px 0 14px}.meter i{display:block;height:100%;background:#fff}
-.opt{border:1px solid #2e2e2e;padding:9px 10px;margin-top:6px;color:#ddd}.opt span{display:inline-block;width:20px;color:#777}.opt.sel{border-color:var(--accent);background:rgba(215,25,32,.1)}.opt.sel span{color:#ff4a50}
+.opt{border:1px solid #2e2e2e;padding:9px 10px;margin-top:6px;color:#ddd}.opt span{display:inline-block;width:20px;color:#777}.opt.sel{border-color:var(--accent);background:rgba(200,55,58,.1)}.opt.sel span{color:#E5585B}
 .eyebrow{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:1px;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
 .split{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}.split .art{background:var(--bg);border:1px solid var(--line);padding:24px}
 .flow{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}.flow div{padding:20px}.flow div+div{border-left:1px solid var(--ink)}.flow b{display:block;font:700 12px ui-monospace,Menlo,monospace;color:var(--accent);margin-bottom:6px}.flow div:nth-child(2){background:var(--ink);color:#fff}.flow div:nth-child(2) p{color:#bdbdbd}.flow p{margin:4px 0 0;color:var(--muted);font-size:15px}
 .hero-grid>*,.split>*{min-width:0}.win-body{overflow-x:auto}
 @media(max-width:760px){.split,.flow{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stats div{white-space:normal;padding-right:10px}.stats div+div{padding-left:10px}.hero{padding-top:48px}.flow div+div{border-left:0;border-top:1px solid var(--ink)}header nav a:not(.cta){display:none}.stats{flex-wrap:wrap}}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}.logo{width:34px;height:34px}.brand em{font-style:normal;font-size:12px;color:#9a9a9a;border-left:1px solid #333;padding-left:10px}@media(max-width:560px){.brand em{display:none}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><b>TH<span>8</span></b><nav><a href="#pain">ปัญหา</a><a href="#how">ทำงานอย่างไร</a><a href="#free">ของฟรี</a><a class="cta" href="#check">ประเมินฟรี</a></nav></div></header>
+<header><div class="wrap"><a class="brand" href="./"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#C8373A"/><path d="M31 21 L40 33 Q50 31.5 60 33 L69 21 L71 60 Q70 76 50 85 Q30 76 29 60 Z" fill="#111"/><circle cx="41.6" cy="53" r="8" fill="#fff"/><circle cx="58.4" cy="53" r="8" fill="#fff"/><circle cx="41.6" cy="53" r="5" fill="#111"/><circle cx="58.4" cy="53" r="5" fill="#111"/><circle cx="41.6" cy="53" r="3.4" fill="#C8373A"/><circle cx="58.4" cy="53" r="3.4" fill="#C8373A"/><path d="M47.5 65 L52.5 65 L50 69.5 Z" fill="#fff"/></svg>
+<b>TH<span>8</span></b><em>AI ที่วัดผลได้</em></a><nav><a href="#pain">ปัญหา</a><a href="#how">ทำงานอย่างไร</a><a href="#free">ของฟรี</a><a class="cta" href="#check">ประเมินฟรี</a></nav></div></header>
 
 <div class="hero-band"><div class="hero wrap"><div class="hero-grid"><div>
   <span class="tag">{{TAG}}</span>
@@ -115,7 +118,7 @@ header nav .cta{background:var(--accent);color:#fff;padding:8px 14px;font-weight
   <a class="btn" href="#check">ทำแบบประเมินแล้วติ๊กสนใจคุย</a>
 </div></section>
 
-<footer><div class="wrap">TH8 · ข้อมูลที่กรอกใช้เพื่อส่ง template และติดต่อกลับเท่านั้น</div></footer>
+<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><b style="color:#fff">TH<span style="color:var(--accent)">8</span></b> · AI ที่วัดผลได้ สำหรับองค์กรไทย<br>เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย</div><div>th8.ai · <a href="https://www.facebook.com/th8ai.th/" style="color:#bdbdbd">Facebook</a><br>ข้อมูลที่กรอกใช้เพื่อส่ง template และติดต่อกลับเท่านั้น</div></div></footer>
 
 <script>
 // ตั้งค่า: ใส่ URL ของ Google Apps Script web app หรือ Formspree เพื่อเก็บ lead (ว่าง = เก็บในเบราว์เซอร์เพื่อทดสอบ)
