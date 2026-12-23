@@ -5,7 +5,7 @@ from icons import ICONS, HERO
 from mocks import MOCK
 OUT = sys.argv[1]
 FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw97MvbP4EjsWU2UyLyUuiYa9sHq_eTsoR98ynP1Cu_Y4OqT5ozF0isxBefYTRVPLyo/exec"  # URL ที่ลงท้าย /exec จาก Google Apps Script (ดู landing/form/README.md)
-BASE_URL = "https://codeflexi.github.io/th8-erp/"
+BASE_URL = "https://th8ai.wisejai.co/"
 def og(title, desc, page):
     t, d = html.escape(title), html.escape(desc)
     return (f'<meta property="og:type" content="website"><meta property="og:locale" content="th_TH"><meta property="og:site_name" content="TH8">\n'
