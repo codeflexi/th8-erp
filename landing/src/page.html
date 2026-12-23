@@ -6,6 +6,7 @@
 <title>{{TITLE}}</title>
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <meta name="description" content="{{LEAD}}">
+{{OG}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -61,7 +62,7 @@ header nav .cta{background:var(--accent);color:#fff;padding:8px 14px;font-weight
 .tbl{width:100%;border-collapse:collapse;color:#ddd}.tbl th{text-align:left;font:600 11px ui-monospace,Menlo,monospace;color:#777;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid #2a2a2a}
 .tbl td{padding:8px;border-bottom:1px solid #222}.tbl td:first-child{white-space:nowrap}.tbl td,.tbl th{padding-left:6px;padding-right:6px}.tbl .sku{display:block;color:#777;font-size:11px}.so small+b{margin:2px 0}.so b+small{margin-top:2px}.tbl .r{text-align:right}.tbl tr:first-child td{background:rgba(200,55,58,.08)}
 .chip{display:inline-block;white-space:nowrap;font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;border:1px solid #3a3a3a;color:#aaa}
-.chip.red{background:var(--accent);border-color:var(--accent);color:#fff}.chip.warn{border-color:#E5585B;color:#E5585B}.chip.ok{border-color:#3a3a3a;color:#ddd}
+.chip.red{background:var(--accent);border-color:var(--accent);color:#fff!important}.chip.warn{border-color:#E5585B;color:#E5585B}.chip.ok{border-color:#3a3a3a;color:#ddd}
 .so{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.so b{color:#fff;font-size:16px}
 .meter{height:6px;background:#2a2a2a;margin:-4px 0 14px}.meter i{display:block;height:100%;background:#fff}
 .opt{border:1px solid #2e2e2e;padding:9px 10px;margin-top:6px;color:#ddd}.opt span{display:inline-block;width:20px;color:#777}.opt.sel{border-color:var(--accent);background:rgba(200,55,58,.1)}.opt.sel span{color:#E5585B}
@@ -155,15 +156,15 @@ section.dark .f-art:before{background:radial-gradient(120% 90% at 50% 100%,rgba(
 </div></div>
 
 <section class="alt" id="pain"><div class="wrap">
-  <div class="eyebrow">// 01 ปัญหา</div><h2>ปัญหาที่เราได้ยินบ่อย</h2>
+  <div class="eyebrow">// 01 ปัญหา</div><h2>ปัญหาที่พบได้บ่อย</h2>
   <div class="grid">{{PAINS}}</div>
 </div></section>
 
 <section id="how"><div class="wrap split"><div>
   <div class="eyebrow">// 02 ทำงานอย่างไร</div><h2>TH8 เป็นชั้นงานปฏิบัติการ ไม่ใช่ ERP ตัวใหม่</h2>
-  <p style="color:var(--muted)">ระบบบัญชีเดิมยังเก็บธุรกรรมเหมือนเดิม TH8 เพิ่มกติกา การอนุมัติ และหน้าจอที่ทีมคลังและทีมขายใช้ทุกวัน</p></div>
+  <p style="color:var(--muted)">ระบบบัญชีเดิมยังเก็บธุรกรรมเหมือนเดิม TH8 ออกแบบกติกา การอนุมัติ และหน้าจอสำหรับทีมคลังและทีมขาย แล้วทดลองกับงานจริงใน pilot</p></div>
   <div class="art">{{ART}}</div></div>
-  <div class="wrap" style="margin-top:32px"><div class="flow"><div><b>01 นำเข้า</b>Excel / ระบบเดิม<p>ย้ายข้อมูลสินค้า ล็อต และลูกค้าในวันเดียว</p></div><div><b>02 TH8 layer</b>กติกา · อนุมัติ · ATP · FEFO<p>ตั้งกติกาเองได้ ไม่ต้องแก้โค้ด</p></div><div><b>03 แกนบัญชี</b>PEAK / FlowAccount / ERP<p>ธุรกรรมลงบัญชีผ่านกติกาเท่านั้น</p></div></div></div>
+  <div class="wrap" style="margin-top:32px"><div class="flow"><div><b>01 นำเข้า</b>Excel / ระบบเดิม<p>เริ่มจากข้อมูลสินค้า ล็อต และลูกค้าที่คุณมีอยู่</p></div><div><b>02 TH8 layer</b>กติกา · อนุมัติ · ATP · FEFO<p>ตกลงกติการ่วมกับทีมของคุณก่อนเริ่ม pilot</p></div><div><b>03 แกนบัญชี</b>PEAK / FlowAccount / ERP<p>บัญชียังอยู่ที่เดิม รายการที่ลงบัญชีต้องผ่านกติกาก่อน</p></div></div></div>
 </section>
 <section id="free"><div class="wrap">
   <div class="eyebrow">// 03 ของฟรี</div><h2>รับฟรีหลังทำแบบประเมิน</h2>
@@ -185,14 +186,14 @@ section.dark .f-art:before{background:radial-gradient(120% 90% at 50% 100%,rgba(
   <div><div class="eyebrow">// 05 pilot</div><h2>รับ pilot จำนวนจำกัด คุยกับผู้ร่วมก่อตั้งโดยตรง</h2>
   <p class="lead">{{OFFER}}</p>
   <div class="f-name">{{FOUNDER}}</div><br>
-  <a class="btn" href="#check">ทำแบบประเมินแล้วติ๊กสนใจคุย</a></div>
+  <a class="btn" href="#check">ทำแบบประเมินแล้วนัดคุย</a></div>
 </div></section>
 
-<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><b style="color:#fff">TH<span style="color:var(--accent)">8</span></b> · AI ที่วัดผลได้ สำหรับองค์กรไทย<br>เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย</div><div>th8.ai<br>ข้อมูลที่กรอกใช้เพื่อส่ง template และติดต่อกลับเท่านั้น<br><a class="fb-btn" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg>ติดตามเพจ TH8 บน Facebook</a></div></div></footer>
+<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><b style="color:#fff">TH<span style="color:var(--accent)">8</span></b> · AI ที่วัดผลได้ สำหรับองค์กรไทย<br>เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย</div><div>th8.ai<br><a href="privacy.html" style="color:#bdbdbd">ประกาศความเป็นส่วนตัว</a><br><a class="fb-btn" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg>ติดตามเพจ TH8 บน Facebook</a></div></div></footer>
 
 <script>
-// ตั้งค่า: ใส่ URL ของ Google Apps Script web app หรือ Formspree เพื่อเก็บ lead (ว่าง = เก็บในเบราว์เซอร์เพื่อทดสอบ)
-const FORM_ENDPOINT = '';
+// URL ของ Google Apps Script web app ตั้งค่าใน src/build.py (ว่าง = ไม่ถามข้อมูลติดต่อ ให้ทักทางเพจแทน)
+const FORM_ENDPOINT = {{FORM_ENDPOINT}};
 const TEMPLATE_DIR = 'templates/';
 const NICHE = '{{NICHE}}';
 const TEMPLATES = {{TEMPLATES}};
@@ -200,10 +201,12 @@ const QUIZ = {{QUIZ}};
 const YN = [['ใช่', 2], ['บางส่วน', 1], ['ยังไม่ได้', 0]];
 const STEPS = [
   ...QUIZ.map((x, i) => ({ id: 'q' + i, kind: 'choice', dim: x.dim, q: x.q, opts: YN })),
+  ...(FORM_ENDPOINT ? [
   { id: 'business', kind: 'choice', q: 'ธุรกิจของคุณเป็นแบบไหน', opts: [['ผู้จัดจำหน่าย / ค้าส่ง'], ['ผู้ผลิต'], ['ค้าปลีก / ออนไลน์'], ['อื่น ๆ']] },
   { id: 'staff', kind: 'choice', q: 'มีพนักงานประมาณกี่คน', opts: [['น้อยกว่า 20'], ['20–50'], ['51–200'], ['มากกว่า 200']] },
   { id: 'system', kind: 'choice', q: 'ตอนนี้ใช้ระบบอะไรเป็นหลัก', opts: [['Excel'], ['PEAK'], ['FlowAccount'], ['Express / WINSpeed / Business Plus'], ['อื่น ๆ']] },
-  { id: 'contact', kind: 'contact', q: 'ส่ง template ไปที่ไหนดี' },
+  { id: 'contact', kind: 'contact', q: 'ให้เราติดต่อกลับทางไหนดี' },
+  ] : []),
 ];
 // เบอร์ไทย: มือถือ 10 หลัก 06/08/09, เบอร์บ้าน 9 หลัก 02-05/07; รับ +66 / 66 / 0
 function thPhone(raw) {
@@ -260,6 +263,9 @@ function render() {
     const lab = el('label', 'tf-check'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = ans.call === 'yes';
     lab.append(cb, document.createTextNode(' สนใจคุย 30 นาทีเรื่อง pilot (ไม่มีค่าใช้จ่าย)'));
     box.appendChild(lab);
+    const pv = el('p', 'tf-hint', 'เราใช้ข้อมูลนี้เพื่อติดต่อกลับเรื่องแบบประเมินและ pilot เท่านั้น อ่าน ');
+    const pa = el('a', null, 'ประกาศความเป็นส่วนตัว'); pa.href = 'privacy.html'; pa.target = '_blank'; pa.style.color = 'inherit'; pv.appendChild(pa); box.appendChild(pv);
+    const hp = el('input'); hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true'); hp.style.cssText = 'position:absolute;left:-9999px'; box.appendChild(hp);
     const setErr = (f, msg) => { f.m.replaceChildren(); if (typeof msg === 'string') f.m.textContent = msg; else if (msg) f.m.appendChild(msg); f.w.classList.toggle('bad', !!msg); };
     const checkCompany = () => { const v = company.i.value.trim(); setErr(company, v.length >= 2 ? '' : 'กรอกชื่อบริษัทหรือร้านก่อนนะครับ'); return v.length >= 2; };
     const checkPhone = () => {
@@ -285,11 +291,13 @@ function render() {
     phone.i.addEventListener('input', () => { phone.i.value = phone.i.value.replace(/[^\d+\-\s()]/g, ''); if (phone.w.classList.contains('bad') && thPhone(phone.i.value)) setErr(phone, ''); });
     email.i.addEventListener('blur', checkEmail);
     const go = () => {
+      if (btn.disabled) return;
       const ok = [checkCompany(), checkPhone(), checkEmail()];
       if (ok.includes(false)) { const bad = box.querySelector('.tf-field.bad input'); if (bad) bad.focus(); return; }
       const p = thPhone(phone.i.value);
       ans.company = company.i.value.trim(); ans.phone = p.local; ans.phone_e164 = p.e164; ans.phone_type = p.type;
-      ans.email = email.i.value.trim(); ans.line = line.i.value.trim(); ans.call = cb.checked ? 'yes' : '';
+      ans.email = email.i.value.trim(); ans.line = line.i.value.trim(); ans.call = cb.checked ? 'yes' : ''; ans.website = hp.value;
+      btn.disabled = true; btn.textContent = 'กำลังส่ง...';
       submit();
     };
     [company.i, phone.i, email.i, line.i].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
@@ -309,12 +317,13 @@ function render() {
 function pick(s, v, b) {
   ans[s.id] = v;
   b.parentNode.querySelectorAll('.tf-opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
-  setTimeout(() => { cur++; render(); }, 260);
+  clearTimeout(pick.t);
+  pick.t = setTimeout(() => { if (cur < STEPS.length - 1) { cur++; render(); } else submit(); }, 260);
 }
 document.addEventListener('keydown', e => {
   const s = STEPS[cur]; if (!s || s.kind !== 'choice' || e.target.tagName === 'INPUT') return;
   const i = e.key.toUpperCase().charCodeAt(0) - 65;
-  if (e.key.length === 1 && i >= 0 && i < s.opts.length) stage.querySelectorAll('.tf-opt').item(i).click();
+  if (e.key.length === 1 && i >= 0 && i < s.opts.length) stage.querySelectorAll('.tf-opt').item(i)?.click();
 });
 
 async function submit() {
@@ -330,27 +339,30 @@ async function submit() {
   const lead = Object.assign({}, ans, { score, max, level, weakest, niche: NICHE, ts: new Date().toISOString(),
     utm_source: params.get('utm_source') || '', utm_medium: params.get('utm_medium') || '',
     utm_campaign: params.get('utm_campaign') || '', utm_content: params.get('utm_content') || '' });
-  try {
-    if (FORM_ENDPOINT) {
-      await fetch(FORM_ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(lead) });
-    } else {
-      const all = JSON.parse(localStorage.getItem('th8_leads') || '[]'); all.push(lead);
-      localStorage.setItem('th8_leads', JSON.stringify(all));
-    }
-  } catch (e) { console.log('lead not sent', e); }
-  if (window.fbq) fbq('track', 'Lead');
-  if (window.gtag) gtag('event', 'generate_lead', { niche: NICHE, score });
+  // ถือว่าส่งสำเร็จเมื่อปลายทางตอบ ok กลับมาเท่านั้น
+  let sent = false;
+  if (FORM_ENDPOINT) {
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 15000);
+      const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(lead), signal: ctl.signal });
+      sent = (await res.json()).ok === true; clearTimeout(tm);
+    } catch (e) { console.log('lead not sent', e); }
+  }
+  if (sent && window.fbq) fbq('track', 'Lead');
+  if (sent && window.gtag) gtag('event', 'generate_lead', { niche: NICHE, score });
   bar.style.width = '100%';
   stage.replaceChildren();
   const box = el('div', 'tf-step');
   box.append(el('div', 'tf-n', 'คะแนนของคุณ'));
   const sc = el('div', 'score', `${score}/${max}`); box.appendChild(sc);
-  box.append(el('p', null, level), el('p', null, 'ด้านที่ควรเริ่มแก้ก่อน: ' + weakest));
+  box.append(el('p', null, level), el('p', null, (score === max ? 'ตอบว่าทำได้ครบทุกด้าน' : 'ด้านที่ควรเริ่มแก้ก่อน: ' + weakest)));
   box.lastChild.style.color = 'var(--muted)'; box.children[2].style.fontWeight = '600';
   const dl = el('div', 'dl');
   TEMPLATES.forEach(f => { const a = el('a', null, 'ดาวน์โหลด ' + f); a.href = TEMPLATE_DIR + encodeURIComponent(f); a.download = f; dl.appendChild(a); });
   box.appendChild(dl);
-  if (ans.call === 'yes') box.appendChild(el('p', null, 'ทีม TH8 จะติดต่อกลับเพื่อนัดคุยภายใน 2 วันทำการ'));
+  if (sent && ans.call === 'yes') box.appendChild(el('p', null, 'ได้รับข้อมูลแล้ว ทีม TH8 จะติดต่อกลับเพื่อนัดคุยภายใน 2 วันทำการ'));
+  else if (FORM_ENDPOINT && !sent) box.appendChild(el('p', 'tf-err', 'ส่งข้อมูลติดต่อไม่สำเร็จ ดาวน์โหลด template ได้ตามปกติ ถ้าอยากคุยกับเรา ทักทางเพจ Facebook ได้เลย'));
+  else if (!FORM_ENDPOINT) box.appendChild(el('p', null, 'อยากให้ช่วยดูผลหรือคุยเรื่อง pilot ทักทางเพจ Facebook ได้เลย'));
   const fb = el('a', 'fb-btn', 'ติดตามเพจ TH8 บน Facebook'); fb.href = 'https://www.facebook.com/th8ai.th/'; fb.target = '_blank'; fb.rel = 'noopener'; box.appendChild(fb);
   stage.appendChild(box);
 }

@@ -4,6 +4,14 @@ import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HE
 from icons import ICONS, HERO
 from mocks import MOCK
 OUT = sys.argv[1]
+FORM_ENDPOINT = ""  # URL ที่ลงท้าย /exec จาก Google Apps Script (ดู landing/form/README.md)
+BASE_URL = "https://codeflexi.github.io/th8-erp/"
+def og(title, desc, page):
+    t, d = html.escape(title), html.escape(desc)
+    return (f'<meta property="og:type" content="website"><meta property="og:locale" content="th_TH"><meta property="og:site_name" content="TH8">\n'
+            f'<meta property="og:title" content="{t}"><meta property="og:description" content="{d}">\n'
+            f'<meta property="og:url" content="{BASE_URL}{page}"><meta property="og:image" content="{BASE_URL}img/share.png">\n'
+            f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">')
 
 QUIZ = [
  ("ข้อมูลหลัก", "รหัสสินค้า ราคา และข้อมูลลูกค้าอยู่ที่เดียว ทุกคนใช้ชุดเดียวกัน"),
@@ -16,7 +24,7 @@ QUIZ = [
 
 NICHES = {
  "lot-fefo": dict(
-   title="ลดของหมดอายุ ตามล็อตย้อนกลับได้ใน 5 นาที | TH8",
+   title="ลดของหมดอายุ หยิบตาม FEFO ตามล็อตย้อนกลับได้ | TH8",
    tag="สำหรับผู้จัดจำหน่ายอาหาร เครื่องสำอาง อาหารเสริม และเวชภัณฑ์",
    h1="ของหมดอายุในคลังคือเงินที่หายไปเงียบ ๆ",
    lead="TH8 ช่วยผู้จัดจำหน่ายที่มีพนักงาน 20–200 คน หยิบของตาม FEFO ตามล็อตย้อนกลับเมื่อต้องเรียกคืน และรู้ว่ายืนยันกับลูกค้าได้เท่าไร โดยไม่ต้องเปลี่ยนโปรแกรมบัญชีทั้งระบบ",
@@ -53,7 +61,7 @@ for key, n in NICHES.items():
     page = TPL
     for k,v in {"TITLE":e(n["title"]),"TAG":e(n["tag"]),"H1":e(n["h1"]),"LEAD":e(n["lead"]),"PAINS":pains,
                 "PRIMARY_NAME":e(n["primary_name"]),"PRIMARY_DESC":e(n["primary_desc"]),"OTHERS":others,
-                "QUIZ":quiz,"OFFER":e(n["offer"]),"NICHE":key,"FOUNDER":e(FOUNDER),"FOUNDER_IMG":{"lot-fefo":"founder-tablet.webp","peak-flow":"founder-hand.webp"}[key],"HERO":MOCK[key],"ART":HERO[key],"I_SHEET":ICONS["sheet"],"I_STACK":ICONS["stack"],"I_GAUGE":ICONS["gauge"],
+                "QUIZ":quiz,"OG":og(n["title"],n["lead"],key+".html"),"FORM_ENDPOINT":json.dumps(FORM_ENDPOINT),"OFFER":e(n["offer"]),"NICHE":key,"FOUNDER":e(FOUNDER),"FOUNDER_IMG":{"lot-fefo":"founder-tablet.webp","peak-flow":"founder-hand.webp"}[key],"HERO":MOCK[key],"ART":HERO[key],"I_SHEET":ICONS["sheet"],"I_STACK":ICONS["stack"],"I_GAUGE":ICONS["gauge"],
                 "TEMPLATES":json.dumps([f for f,_ in ALL_T], ensure_ascii=False)}.items():
         page = page.replace("{{"+k+"}}", v)
     assert "{{" not in page
@@ -66,8 +74,17 @@ css = re.search(r'<style>(.*?)</style>', src, re.S).group(1)
 logo = re.search(r'(<svg class="logo".*?</svg>)', src, re.S).group(1)
 footer = re.search(r'(<footer>.*?</footer>)', src, re.S).group(1)
 home = open(os.path.join(HERE,'home.html'),encoding='utf-8').read()
-for k,v in {"CSS":css,"FOUNDER":html.escape(FOUNDER),"LOGO":logo,"FOOTER":footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
+HOME_DESC = re.search(r'<meta name="description" content="([^"]*)"', home).group(1)
+for k,v in {"OG":og("TH8 · AI ที่วัดผลได้ สำหรับองค์กรไทย",html.unescape(HOME_DESC),""),"CSS":css,"FOUNDER":html.escape(FOUNDER),"LOGO":logo,"FOOTER":footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
     home = home.replace("{{"+k+"}}", v)
 assert "{{" not in home
 open(f"{OUT}/index.html","w",encoding="utf-8").write(home)
 print("wrote index")
+
+# ---- privacy notice
+pv = open(os.path.join(HERE,'privacy.html'),encoding='utf-8').read()
+for k,v in {"CSS":css,"LOGO":logo,"FOOTER":footer}.items():
+    pv = pv.replace("{{"+k+"}}", v)
+assert "{{" not in pv
+open(f"{OUT}/privacy.html","w",encoding="utf-8").write(pv)
+print("wrote privacy")

@@ -12,7 +12,7 @@ def lot_mock():
 <div class="win-foot">ตัวอย่างหน้าจอ ข้อมูลสมมติ</div></div>'''
 def atp_mock():
     return f'''<div class="win"><div class="win-bar"><i></i><i></i><i></i><span>th8 · ออเดอร์ / ATP</span></div>
-<div class="win-body"><div class="so"><div><small>ใบสั่งขาย · ร้านยา ส.สุขภาพ สาขาลาดพร้าว</small><b class="m">SO-6912-0412</b><small>วิตามินซี 500 มก. 60 เม็ด</small></div><div>{chip("PEAK sync ✓","ok")}</div></div>
+<div class="win-body"><div class="so"><div><small>ใบสั่งขาย · ร้านยา ส.สุขภาพ สาขาลาดพร้าว</small><b class="m">SO-6912-0412</b><small>วิตามินซี 500 มก. 60 เม็ด</small></div><div>{chip("บัญชี: PEAK","ok")}</div></div>
 <div class="kpis"><div><small>ลูกค้าสั่ง (ขวด)</small><b>120</b></div><div><small>ยืนยันได้ (ATP)</small><b>80</b></div><div><small>ขาด</small><b class="red">40</b></div></div>
 <div class="meter"><i style="width:66.7%"></i></div>
 <div class="opts"><small>เลือกวิธีจัดการของขาด · ต้องอนุมัติโดยผู้จัดการขาย</small>
