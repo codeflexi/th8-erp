@@ -1,0 +1,7 @@
+# TH8 landing pages (market test, stage 1)
+
+- `src/` — generator: `python3 landing/src/build.py landing/site` rebuilds both pages from `page.html`, `icons.py` and the copy in `build.py`.
+- `site/` — the built static site published on the `gh-pages` branch.
+- Lead capture: set `FORM_ENDPOINT` in `src/build.py` (Apps Script `/exec` URL, see `form/README.md`), rebuild, republish. Empty = the page asks for no contact details and points to the Facebook page.
+- `src/privacy.html` — privacy notice; keep its retention period in step with `KEEP_MONTHS` in `form/Code.gs`.
+- Ad links: add `?utm_source=...&utm_campaign=...` so each lead records its niche and channel.

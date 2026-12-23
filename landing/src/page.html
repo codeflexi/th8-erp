@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="description" content="{{LEAD}}">
+{{OG}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#111111;--muted:#5f6368;--line:#e2e2e2;--bg:#f4f4f4;--accent:#C8373A;--accent-d:#A12A2D;--accent2:#fdecec;--dark:#111111}
+*{box-sizing:border-box}body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:var(--ink);line-height:1.65;background:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header{padding:16px 0;background:var(--dark);color:#fff}header b{font-size:22px;letter-spacing:1px}header b span{color:var(--accent)}
+.hero{padding:56px 20px 40px}.tag{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:14px;font-weight:600}.tag:before{content:'';width:10px;height:10px;background:var(--accent)}
+h1{font-size:clamp(28px,4.5vw,42px);line-height:1.3;margin:16px 0}.lead{font-size:18px;color:var(--muted);max-width:720px}
+.btn{display:inline-block;background:var(--accent);transition:background .15s;color:#fff;border:0;border-radius:0;padding:14px 24px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--accent);border:2px solid var(--accent)}.hero .btn{margin:0 8px 10px 0}
+section{padding:40px 0}section.alt{background:var(--bg)}.btn:hover{background:var(--accent-d)}.btn.ghost:hover{background:var(--accent2)}section.dark{background:var(--dark);color:#fff}section.dark .lead{color:#c9c9c9}h2{font-size:26px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));border-top:2px solid var(--ink)}.cell{padding:22px 22px 26px 0;position:relative}.cell+.cell{padding-left:22px;border-left:1px solid #cfcfcf}.cell h3{margin:12px 0 6px;font-size:18px}.cell p{margin:0;color:var(--muted)}.cell ul{margin:0;padding-left:18px;color:var(--muted)}.num{position:absolute;top:18px;right:0;font:700 13px ui-monospace,Menlo,monospace;color:#9a9a9a}.ico{width:56px;height:56px;display:block}.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:center}.hero-art{width:100%;height:auto;display:block}@media(max-width:760px){.hero-grid{grid-template-columns:1fr}.cell+.cell{padding-left:0;border-left:0;border-top:1px solid #cfcfcf}}
+input[type=text],input[type=tel],input[type=email],select,textarea{width:100%;padding:12px;border:1px solid #c9ced8;border-radius:8px;font:inherit}
+.hidden{display:none}
+.tf{background:#fff;border:2px solid var(--ink);min-height:420px;padding:28px 28px 24px;position:relative}
+.tf-bar{height:4px;background:var(--line);overflow:hidden;margin-bottom:28px}.tf-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.tf-step{animation:up .25s ease}@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.tf-n{color:var(--accent);font:700 13px ui-monospace,Menlo,monospace;letter-spacing:.5px}.tf-q{font-size:clamp(20px,3vw,26px);font-weight:600;margin:6px 0 22px;line-height:1.45}
+.tf-opts{display:grid;gap:10px;max-width:520px}
+.tf-opt{display:flex;align-items:center;gap:12px;text-align:left;font:inherit;font-size:17px;padding:14px 16px;border:1.5px solid #cfcfcf;border-radius:0;background:#fff;color:var(--ink);cursor:pointer;transition:border-color .12s,background .12s}
+.tf-opt:hover{border-color:var(--ink)}.tf-opt.sel{border-color:var(--accent);background:var(--accent2)}
+.tf-opt kbd{font:inherit;font-size:13px;font-weight:700;min-width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #cfcfcf;border-radius:0;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+.tf-opt.sel kbd{background:var(--accent);border-color:var(--accent);color:#fff}
+.tf input[type=text]{font:inherit;font-size:20px;border:0;border-bottom:2px solid #cfcfcf;border-radius:0;padding:10px 2px;width:100%;max-width:520px;outline:none;margin-bottom:18px}
+.tf input[type=text]:focus{border-bottom-color:var(--accent)}
+.tf-nav{display:flex;gap:10px;align-items:center;margin-top:24px}.tf-back{background:none;border:0;font:inherit;color:var(--muted);cursor:pointer;padding:8px}
+.tf-hint{font-size:13px;color:var(--muted)}.tf-check{display:flex;gap:8px;align-items:center;margin:4px 0 8px;cursor:pointer}
+.score{font-size:56px;font-weight:700;color:var(--accent);line-height:1.1}
+.dl a{display:block;margin:8px 0;color:var(--accent);font-weight:600}footer{padding:32px 0;color:#9a9a9a;font-size:14px;background:var(--dark)}
+@media(max-width:560px){.btn.ghost{margin:10px 0 0}}
+
+/* tech layer */
+body{background:#fff}
+header{position:sticky;top:0;z-index:5;background:rgba(17,17,17,.92);backdrop-filter:blur(8px);border-bottom:1px solid #2a2a2a}
+header .wrap{display:flex;align-items:center;justify-content:space-between}
+header nav{display:flex;gap:22px;align-items:center;font-size:14px}header nav a{color:#bdbdbd;text-decoration:none}header nav a:hover{color:#fff}
+header nav .cta{background:var(--accent);color:#fff;padding:8px 14px;font-weight:600}
+.hero-band{background:#0d0d0d;color:#fff;position:relative;overflow:hidden;border-bottom:1px solid #2a2a2a}
+.hero-band:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#1f1f1f 1px,transparent 1px),linear-gradient(90deg,#1f1f1f 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(180deg,#000 30%,transparent)}
+.hero-band:after{content:'';position:absolute;width:520px;height:520px;right:-120px;top:-160px;background:radial-gradient(closest-side,rgba(200,55,58,.35),transparent);pointer-events:none}
+.hero{position:relative;z-index:1;padding:72px 20px 64px}.hero .lead{color:#b5b5b5}.hero .tag{color:#e0e0e0;font:600 12px ui-monospace,Menlo,monospace;letter-spacing:1px;text-transform:uppercase;border:1px solid #333;padding:6px 10px}
+.hero .btn.ghost{background:transparent;color:#fff;border-color:#555}.hero .btn.ghost:hover{border-color:#fff;background:transparent}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;margin-top:28px;border-top:1px solid #2a2a2a}.stats div{padding:14px 28px 0 0;white-space:nowrap}.stats div+div{padding-left:20px;border-left:1px solid #2a2a2a}
+.stats b{display:block;font:700 22px ui-monospace,Menlo,monospace;color:#fff}.stats small{color:#8a8a8a;font-size:13px}
+.m{font-family:ui-monospace,Menlo,Consolas,monospace}
+.win{background:#141414;border:1px solid #2e2e2e;box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 0 1px rgba(200,55,58,.15);font-size:13px}
+.win-bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border-bottom:1px solid #2a2a2a;background:#1a1a1a}.win-bar i{width:9px;height:9px;background:#3a3a3a;display:inline-block}.win-bar i:first-child{background:var(--accent)}
+.win-bar span{margin-left:8px;color:#8a8a8a;font:12px ui-monospace,Menlo,monospace}
+.win-body{padding:16px}.win-foot{padding:8px 16px;border-top:1px solid #2a2a2a;color:#666;font:11px ui-monospace,Menlo,monospace}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #2a2a2a;margin-bottom:14px}.kpis div{padding:10px 12px}.kpis div+div{border-left:1px solid #2a2a2a}
+.kpis small,.so small,.opts small{display:block;color:#8a8a8a;font-size:11.5px}.kpis b{font:700 18px ui-monospace,Menlo,monospace;color:#fff}.red{color:#E5585B!important}
+.tbl{width:100%;border-collapse:collapse;color:#ddd}.tbl th{text-align:left;font:600 11px ui-monospace,Menlo,monospace;color:#777;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid #2a2a2a}
+.tbl td{padding:8px;border-bottom:1px solid #222}.tbl td:first-child{white-space:nowrap}.tbl td,.tbl th{padding-left:6px;padding-right:6px}.tbl .sku{display:block;color:#777;font-size:11px}.so small+b{margin:2px 0}.so b+small{margin-top:2px}.tbl .r{text-align:right}.tbl tr:first-child td{background:rgba(200,55,58,.08)}
+.chip{display:inline-block;white-space:nowrap;font:600 11px ui-monospace,Menlo,monospace;padding:3px 7px;border:1px solid #3a3a3a;color:#aaa}
+.chip.red{background:var(--accent);border-color:var(--accent);color:#fff!important}.chip.warn{border-color:#E5585B;color:#E5585B}.chip.ok{border-color:#3a3a3a;color:#ddd}
+.so{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.so b{color:#fff;font-size:16px}
+.meter{height:6px;background:#2a2a2a;margin:-4px 0 14px}.meter i{display:block;height:100%;background:#fff}
+.opt{border:1px solid #2e2e2e;padding:9px 10px;margin-top:6px;color:#ddd}.opt span{display:inline-block;width:20px;color:#777}.opt.sel{border-color:var(--accent);background:rgba(200,55,58,.1)}.opt.sel span{color:#E5585B}
+.eyebrow{font:600 12px ui-monospace,Menlo,monospace;letter-spacing:1px;color:var(--accent);text-transform:uppercase;margin-bottom:8px}
+.split{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}.split .art{background:var(--bg);border:1px solid var(--line);padding:24px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}.flow div{padding:20px}.flow div+div{border-left:1px solid var(--ink)}.flow b{display:block;font:700 12px ui-monospace,Menlo,monospace;color:var(--accent);margin-bottom:6px}.flow div:nth-child(2){background:var(--ink);color:#fff}.flow div:nth-child(2) p{color:#bdbdbd}.flow p{margin:4px 0 0;color:var(--muted);font-size:15px}
+.hero-grid>*,.split>*{min-width:0}.win-body{overflow-x:auto}
+@media(max-width:760px){.split,.flow{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.stats div{white-space:normal;padding-right:10px}.stats div+div{padding-left:10px}.hero{padding-top:48px}.flow div+div{border-left:0;border-top:1px solid var(--ink)}header nav a:not(.cta){display:none}.stats{flex-wrap:wrap}}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}.logo{width:34px;height:34px}.brand em{font-style:normal;font-size:12px;color:#9a9a9a;border-left:1px solid #333;padding-left:10px}@media(max-width:560px){.brand em{display:none}}
+
+/* ===== modern card layer: rounded, raised, hover lift ===== */
+:root{--r:18px;--r-sm:12px;--sh:0 1px 2px rgba(17,17,17,.06),0 8px 24px -6px rgba(17,17,17,.12);--sh-h:0 2px 4px rgba(17,17,17,.06),0 18px 40px -10px rgba(17,17,17,.22)}
+.btn{border-radius:12px!important;box-shadow:0 6px 18px -6px rgba(200,55,58,.6),inset 0 1px 0 rgba(255,255,255,.18);transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 10px 24px -6px rgba(200,55,58,.7),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn.ghost{box-shadow:none}
+header nav .cta{border-radius:10px}
+.tag{border-radius:999px!important}
+/* card grids */
+.grid,.engine,.principles{border-top:0!important;gap:18px}
+.grid .cell,.engine div,.principles div{background:#fff;border:1px solid var(--line)!important;border-radius:var(--r);padding:24px!important;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s}
+.grid .cell:hover,.engine div:hover{transform:translateY(-4px);box-shadow:var(--sh-h)}
+.cell .num{top:22px;right:22px}
+.cell .ico{width:52px;height:52px;padding:10px;background:var(--bg);border-radius:14px;box-sizing:content-box}
+.engine div.human{background:linear-gradient(160deg,#fff 0%,var(--accent2) 100%);border-color:rgba(200,55,58,.35)!important}
+.principles div{background:linear-gradient(180deg,#1b1b1b,#141414);border-color:#2a2a2a!important;box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 12px 30px -12px rgba(0,0,0,.8)}
+/* flow */
+.flow{border:0!important;gap:18px}
+.flow div{border:1px solid var(--line)!important;border-radius:var(--r);background:#fff;box-shadow:var(--sh)}
+.flow div:nth-child(2){background:linear-gradient(160deg,#1c1c1c,#0d0d0d);border-color:#111!important;box-shadow:0 18px 40px -14px rgba(200,55,58,.55)}
+/* solutions */
+.sol{border:0!important;gap:20px}
+.sol a{border:1px solid var(--line)!important;border-radius:22px;background:#fff;box-shadow:var(--sh);transition:transform .2s,box-shadow .2s,border-color .2s}
+.sol a:hover{background:#fff;transform:translateY(-5px);box-shadow:var(--sh-h);border-color:rgba(200,55,58,.4)!important}
+.sol .ico{margin-top:14px;width:52px;height:52px;padding:10px;background:var(--bg);border-radius:14px;box-sizing:content-box}
+/* hero pieces */
+.loop{border:0!important;gap:12px;background:transparent!important}
+.loop div{border:1px solid #2a2a2a!important;border-radius:var(--r-sm);background:rgba(255,255,255,.03);backdrop-filter:blur(6px)}
+.stats{border-top:0!important;gap:12px}
+.stats div{border:1px solid #2a2a2a!important;border-radius:var(--r-sm);padding:12px 16px!important;margin:0!important;background:rgba(255,255,255,.03)}
+.win{border-radius:16px;overflow:hidden}
+.win-bar i{border-radius:50%}
+.kpis{border:0!important;gap:10px}
+.kpis div{border:1px solid #2a2a2a!important;border-radius:10px;background:#1a1a1a}
+.chip{border-radius:999px}
+.opt{border-radius:10px}
+.meter,.meter i{border-radius:99px}
+.split .art{border-radius:var(--r);box-shadow:var(--sh)}
+/* typeform */
+.tf{border:1px solid var(--line)!important;border-radius:22px;box-shadow:var(--sh-h)}
+.tf-bar,.tf-bar i{border-radius:99px}
+.tf-opt{border-radius:12px!important;box-shadow:0 1px 2px rgba(17,17,17,.05);transition:transform .12s,border-color .12s,background .12s}
+.tf-opt:hover{transform:translateX(3px)}
+.tf-opt kbd{border-radius:7px!important}
+.tf input[type=text]{border:1px solid #cfcfcf!important;border-radius:12px!important;padding:12px 14px!important;background:#fafafa}
+.tf input[type=text]:focus{border-color:var(--accent)!important;box-shadow:0 0 0 4px rgba(200,55,58,.12)}
+/* cta band */
+.cta-band{border:0!important;border-radius:24px;background:linear-gradient(135deg,#151515 0%,#0d0d0d 60%,#2a0f10 100%);color:#fff;box-shadow:0 24px 50px -20px rgba(0,0,0,.6)}
+.cta-band p{color:#bdbdbd!important}
+@media(max-width:640px){.grid,.flow,.sol{grid-template-columns:1fr}}
+.fb{display:inline-flex;align-items:center;gap:6px}header nav .fb{color:#bdbdbd;border:1px solid #333;border-radius:999px;padding:6px 12px}header nav .fb:hover{color:#fff;border-color:#fff}
+.fb-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:9px 16px;border-radius:999px;background:#1877F2;color:#fff!important;text-decoration:none;font-weight:600;font-size:14px}.fb-btn:hover{filter:brightness(1.08)}
+@media(max-width:760px){header nav .fb span{display:none}header nav .fb{display:inline-flex!important;padding:7px}}
+.tf-field{max-width:520px;margin-bottom:14px}.tf-field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}.tf-field input{width:100%;font:inherit;font-size:17px!important;margin-bottom:0!important;border:1px solid #cfcfcf!important;border-radius:12px!important;padding:12px 14px!important;background:#fafafa;outline:none}.tf-field input:focus{border-color:var(--accent)!important;box-shadow:0 0 0 4px rgba(200,55,58,.12)}html{scroll-padding-top:90px}
+.tf-err{font-size:13px;color:var(--accent);min-height:0;margin-top:6px}.tf-err:empty{display:none}.tf-err a{color:var(--accent);font-weight:700}
+.tf-field.bad input{border-color:var(--accent)!important;background:#fff7f7!important}
+
+.founder{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.founder>*{min-width:0}
+.f-art{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:360px}
+.f-art:before{content:'';position:absolute;inset:auto 6% 0 6%;height:78%;border-radius:28px;background:radial-gradient(120% 90% at 50% 100%,rgba(200,55,58,.9),rgba(200,55,58,.35) 55%,rgba(200,55,58,0) 75%),#151515;box-shadow:0 30px 60px -24px rgba(0,0,0,.55)}
+.f-art img{position:relative;width:min(100%,380px);height:auto;display:block;filter:drop-shadow(0 18px 24px rgba(0,0,0,.35))}
+.f-name{display:inline-flex;align-items:center;gap:10px;margin:18px 0 22px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-weight:600;background:#fff;box-shadow:var(--sh)}
+.f-name:before{content:'';width:8px;height:8px;border-radius:50%;background:var(--accent)}
+section.dark .f-name{background:#1a1a1a;border-color:#2e2e2e;color:#fff;box-shadow:none}
+section.dark .f-art:before{background:radial-gradient(120% 90% at 50% 100%,rgba(200,55,58,.85),rgba(200,55,58,.25) 55%,rgba(200,55,58,0) 75%),#1b1b1b}
+.founder .fb-btn{margin:0 0 0 6px;padding:13px 18px;vertical-align:top}
+@media(max-width:760px){.founder{grid-template-columns:1fr;gap:20px}.f-art{min-height:0}.f-art img{width:min(80%,320px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="./"><svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#C8373A"/><path d="M31 21 L40 33 Q50 31.5 60 33 L69 21 L71 60 Q70 76 50 85 Q30 76 29 60 Z" fill="#111"/><circle cx="41.6" cy="53" r="8" fill="#fff"/><circle cx="58.4" cy="53" r="8" fill="#fff"/><circle cx="41.6" cy="53" r="5" fill="#111"/><circle cx="58.4" cy="53" r="5" fill="#111"/><circle cx="41.6" cy="53" r="3.4" fill="#C8373A"/><circle cx="58.4" cy="53" r="3.4" fill="#C8373A"/><path d="M47.5 65 L52.5 65 L50 69.5 Z" fill="#fff"/></svg>
+<b>TH<span>8</span></b><em>AI ที่วัดผลได้</em></a><nav><a href="#pain">ปัญหา</a><a href="#how">ทำงานอย่างไร</a><a href="#free">ของฟรี</a><a class="fb" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener" aria-label="Facebook TH8"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg><span>Facebook</span></a><a class="cta" href="#check">ประเมินฟรี</a></nav></div></header>
+
+<div class="hero-band"><div class="hero wrap"><div class="hero-grid"><div>
+  <span class="tag">{{TAG}}</span>
+  <h1>{{H1}}</h1>
+  <p class="lead">{{LEAD}}</p>
+  <a class="btn" href="#check">ประเมินความพร้อมฟรี 2 นาที</a><a class="btn ghost" href="#check">รับ {{PRIMARY_NAME}} ฟรี</a>
+  <div class="stats"><div><b>2 นาที</b><small>ประเมิน 6 ด้าน</small></div><div><b>3</b><small>Excel template ฟรี</small></div><div><b>0</b><small>ไม่ต้องเปลี่ยนระบบบัญชี</small></div></div>
+</div>{{HERO}}</div>
+</div></div>
+
+<section class="alt" id="pain"><div class="wrap">
+  <div class="eyebrow">// 01 ปัญหา</div><h2>ปัญหาที่พบได้บ่อย</h2>
+  <div class="grid">{{PAINS}}</div>
+</div></section>
+
+<section id="how"><div class="wrap split"><div>
+  <div class="eyebrow">// 02 ทำงานอย่างไร</div><h2>TH8 เป็นชั้นงานปฏิบัติการ ไม่ใช่ ERP ตัวใหม่</h2>
+  <p style="color:var(--muted)">ระบบบัญชีเดิมยังเก็บธุรกรรมเหมือนเดิม TH8 ออกแบบกติกา การอนุมัติ และหน้าจอสำหรับทีมคลังและทีมขาย แล้วทดลองกับงานจริงใน pilot</p></div>
+  <div class="art">{{ART}}</div></div>
+  <div class="wrap" style="margin-top:32px"><div class="flow"><div><b>01 นำเข้า</b>Excel / ระบบเดิม<p>เริ่มจากข้อมูลสินค้า ล็อต และลูกค้าที่คุณมีอยู่</p></div><div><b>02 TH8 layer</b>กติกา · อนุมัติ · ATP · FEFO<p>ตกลงกติการ่วมกับทีมของคุณก่อนเริ่ม pilot</p></div><div><b>03 แกนบัญชี</b>PEAK / FlowAccount / ERP<p>บัญชียังอยู่ที่เดิม รายการที่ลงบัญชีต้องผ่านกติกาก่อน</p></div></div></div>
+</section>
+<section id="free"><div class="wrap">
+  <div class="eyebrow">// 03 ของฟรี</div><h2>รับฟรีหลังทำแบบประเมิน</h2>
+  <div class="grid">
+    <div class="cell"><span class="num">A</span>{{I_SHEET}}<h3>{{PRIMARY_NAME}}</h3><p>{{PRIMARY_DESC}}</p></div>
+    <div class="cell"><span class="num">B</span>{{I_STACK}}<h3>อีก 2 template</h3><ul>{{OTHERS}}</ul></div>
+    <div class="cell"><span class="num">C</span>{{I_GAUGE}}<h3>คะแนนความพร้อม 6 ด้าน</h3><p>รู้ว่าธุรกิจอยู่ระดับไหน และควรแก้เรื่องอะไรก่อน</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="check"><div class="wrap">
+  <div class="eyebrow">// 04 ประเมิน</div><h2>ประเมินความพร้อมระบบหลังบ้าน</h2>
+  <p style="margin:-8px 0 20px;color:var(--muted)">กดตอบทีละข้อ ใช้เวลาประมาณ 2 นาที</p>
+  <div class="tf" id="tf"><div class="tf-bar"><i id="bar"></i></div><div id="stage"></div></div>
+</div></section>
+
+<section class="dark" id="pilot"><div class="wrap founder">
+  <div class="f-art"><img src="img/{{FOUNDER_IMG}}" alt="{{FOUNDER}}" width="360" loading="lazy"></div>
+  <div><div class="eyebrow">// 05 pilot</div><h2>รับ pilot จำนวนจำกัด คุยกับผู้ร่วมก่อตั้งโดยตรง</h2>
+  <p class="lead">{{OFFER}}</p>
+  <div class="f-name">{{FOUNDER}}</div><br>
+  <a class="btn" href="#check">ทำแบบประเมินแล้วนัดคุย</a></div>
+</div></section>
+
+<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><b style="color:#fff">TH<span style="color:var(--accent)">8</span></b> · AI ที่วัดผลได้ สำหรับองค์กรไทย<br>เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย</div><div>th8.ai<br><a href="privacy.html" style="color:#bdbdbd">ประกาศความเป็นส่วนตัว</a><br><a class="fb-btn" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg>ติดตามเพจ TH8 บน Facebook</a></div></div></footer>
+
+<script>
+// URL ของ Google Apps Script web app ตั้งค่าใน src/build.py (ว่าง = ไม่ถามข้อมูลติดต่อ ให้ทักทางเพจแทน)
+const FORM_ENDPOINT = {{FORM_ENDPOINT}};
+const TEMPLATE_DIR = 'templates/';
+const NICHE = '{{NICHE}}';
+const TEMPLATES = {{TEMPLATES}};
+const QUIZ = {{QUIZ}};
+const YN = [['ใช่', 2], ['บางส่วน', 1], ['ยังไม่ได้', 0]];
+const STEPS = [
+  ...QUIZ.map((x, i) => ({ id: 'q' + i, kind: 'choice', dim: x.dim, q: x.q, opts: YN })),
+  ...(FORM_ENDPOINT ? [
+  { id: 'business', kind: 'choice', q: 'ธุรกิจของคุณเป็นแบบไหน', opts: [['ผู้จัดจำหน่าย / ค้าส่ง'], ['ผู้ผลิต'], ['ค้าปลีก / ออนไลน์'], ['อื่น ๆ']] },
+  { id: 'staff', kind: 'choice', q: 'มีพนักงานประมาณกี่คน', opts: [['น้อยกว่า 20'], ['20–50'], ['51–200'], ['มากกว่า 200']] },
+  { id: 'system', kind: 'choice', q: 'ตอนนี้ใช้ระบบอะไรเป็นหลัก', opts: [['Excel'], ['PEAK'], ['FlowAccount'], ['Express / WINSpeed / Business Plus'], ['อื่น ๆ']] },
+  { id: 'contact', kind: 'contact', q: 'ให้เราติดต่อกลับทางไหนดี' },
+  ] : []),
+];
+// เบอร์ไทย: มือถือ 10 หลัก 06/08/09, เบอร์บ้าน 9 หลัก 02-05/07; รับ +66 / 66 / 0
+function thPhone(raw) {
+  let d = String(raw || '').replace(/[^\d+]/g, '');
+  if (d.startsWith('+66')) d = '0' + d.slice(3); else if (d.startsWith('66') && d.length >= 11) d = '0' + d.slice(2);
+  d = d.replace(/\D/g, '');
+  if (d.startsWith('00')) return null;
+  let type = null;
+  if (/^0[689]\d{8}$/.test(d)) type = 'mobile';
+  else if (/^0[2-57]\d{7}$/.test(d)) type = 'landline';
+  if (!type) return null;
+  const display = type === 'mobile' ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`
+    : d.startsWith('02') ? `02-${d.slice(2, 5)}-${d.slice(5)}` : `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}`;
+  return { local: d, e164: '+66' + d.slice(1), display, type };
+}
+const EMAIL_RE = /^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/;
+const EMAIL_FIX = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.co.th': 'gmail.com',
+  'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'hotmai.com': 'hotmail.com',
+  'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'icloud.con': 'icloud.com' };
+function emailTypo(v) { const [u, dom] = v.split('@'); return EMAIL_FIX[dom] ? `${u}@${EMAIL_FIX[dom]}` : null; }
+const params = new URLSearchParams(location.search);
+const ans = {}; let cur = 0;
+const stage = document.getElementById('stage'), bar = document.getElementById('bar');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function render() {
+  const s = STEPS[cur];
+  bar.style.width = (cur / STEPS.length * 100) + '%';
+  stage.replaceChildren();
+  const box = el('div', 'tf-step');
+  box.appendChild(el('div', 'tf-n', `${cur + 1} / ${STEPS.length}` + (s.dim ? ` · ${s.dim}` : '')));
+  box.appendChild(el('div', 'tf-q', s.q));
+  if (s.kind === 'choice') {
+    const wrap = el('div', 'tf-opts');
+    s.opts.forEach((o, i) => {
+      const b = el('button', 'tf-opt'); b.type = 'button';
+      if (ans[s.id] === o[0]) b.classList.add('sel');
+      b.append(el('kbd', null, String.fromCharCode(65 + i)), document.createTextNode(o[0]));
+      b.addEventListener('click', () => pick(s, o[0], b));
+      wrap.appendChild(b);
+    });
+    box.appendChild(wrap);
+  } else {
+    const field = (name, label, ph, opts = {}) => {
+      const w = el('div', 'tf-field'); const l = el('label', null, label); const i = el('input');
+      i.type = opts.type || 'text'; i.name = name; i.placeholder = ph; i.value = ans[name] || '';
+      if (opts.inputmode) i.inputMode = opts.inputmode; if (opts.autocomplete) i.autocomplete = opts.autocomplete;
+      const m = el('div', 'tf-err'); l.htmlFor = i.id = 'f-' + name; w.append(l, i, m); box.appendChild(w); return { i, m, w };
+    };
+    const company = field('company', 'ชื่อบริษัท / ร้าน *', 'เช่น บริษัท สุขภาพดี เทรดดิ้ง จำกัด', { autocomplete: 'organization' });
+    const phone = field('phone', 'เบอร์โทร *', '08X-XXX-XXXX', { type: 'tel', inputmode: 'tel', autocomplete: 'tel' });
+    const email = field('email', 'อีเมล (ถ้ามี)', 'name@company.co.th', { type: 'email', inputmode: 'email', autocomplete: 'email' });
+    const line = field('line', 'LINE ID (ถ้ามี)', '@yourline');
+    const lab = el('label', 'tf-check'); const cb = el('input'); cb.type = 'checkbox'; cb.checked = ans.call === 'yes';
+    lab.append(cb, document.createTextNode(' สนใจคุย 30 นาทีเรื่อง pilot (ไม่มีค่าใช้จ่าย)'));
+    box.appendChild(lab);
+    const pv = el('p', 'tf-hint', 'เราใช้ข้อมูลนี้เพื่อติดต่อกลับเรื่องแบบประเมินและ pilot เท่านั้น อ่าน ');
+    const pa = el('a', null, 'ประกาศความเป็นส่วนตัว'); pa.href = 'privacy.html'; pa.target = '_blank'; pa.style.color = 'inherit'; pv.appendChild(pa); box.appendChild(pv);
+    const hp = el('input'); hp.name = 'website'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true'); hp.style.cssText = 'position:absolute;left:-9999px'; box.appendChild(hp);
+    const setErr = (f, msg) => { f.m.replaceChildren(); if (typeof msg === 'string') f.m.textContent = msg; else if (msg) f.m.appendChild(msg); f.w.classList.toggle('bad', !!msg); };
+    const checkCompany = () => { const v = company.i.value.trim(); setErr(company, v.length >= 2 ? '' : 'กรอกชื่อบริษัทหรือร้านก่อนนะครับ'); return v.length >= 2; };
+    const checkPhone = () => {
+      const p = thPhone(phone.i.value);
+      if (!phone.i.value.trim()) { setErr(phone, 'กรอกเบอร์โทรก่อนนะครับ'); return false; }
+      if (!p) { setErr(phone, 'เบอร์ไม่ถูกต้อง ใช้เบอร์มือถือ 10 หลัก (06/08/09) หรือเบอร์บ้าน 9 หลัก เช่น 02-123-4567'); return false; }
+      phone.i.value = p.display; setErr(phone, ''); return true;
+    };
+    const checkEmail = () => {
+      const v = email.i.value.trim().toLowerCase(); email.i.value = v;
+      if (!v) { setErr(email, ''); return true; }
+      if (!EMAIL_RE.test(v)) { setErr(email, 'รูปแบบอีเมลไม่ถูกต้อง เช่น name@company.co.th'); return false; }
+      const fix = emailTypo(v);
+      if (fix) {
+        const msg = el('span', null, 'หมายถึง '); const a = el('a', null, fix); a.href = '#';
+        a.addEventListener('click', e => { e.preventDefault(); email.i.value = fix; setErr(email, ''); });
+        msg.append(a, document.createTextNode(' หรือเปล่าครับ')); setErr(email, msg); email.w.classList.remove('bad'); return true;
+      }
+      setErr(email, ''); return true;
+    };
+    company.i.addEventListener('blur', () => { if (company.i.value) checkCompany(); });
+    phone.i.addEventListener('blur', () => { if (phone.i.value) checkPhone(); });
+    phone.i.addEventListener('input', () => { phone.i.value = phone.i.value.replace(/[^\d+\-\s()]/g, ''); if (phone.w.classList.contains('bad') && thPhone(phone.i.value)) setErr(phone, ''); });
+    email.i.addEventListener('blur', checkEmail);
+    const go = () => {
+      if (btn.disabled) return;
+      const ok = [checkCompany(), checkPhone(), checkEmail()];
+      if (ok.includes(false)) { const bad = box.querySelector('.tf-field.bad input'); if (bad) bad.focus(); return; }
+      const p = thPhone(phone.i.value);
+      ans.company = company.i.value.trim(); ans.phone = p.local; ans.phone_e164 = p.e164; ans.phone_type = p.type;
+      ans.email = email.i.value.trim(); ans.line = line.i.value.trim(); ans.call = cb.checked ? 'yes' : ''; ans.website = hp.value;
+      btn.disabled = true; btn.textContent = 'กำลังส่ง...';
+      submit();
+    };
+    [company.i, phone.i, email.i, line.i].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }));
+    const nav = el('div', 'tf-nav'); const btn = el('button', 'btn', 'ดูคะแนนและรับ template'); btn.type = 'button';
+    btn.addEventListener('click', go); nav.appendChild(btn); box.appendChild(nav);
+    setTimeout(() => company.i.focus(), 50);
+  }
+  if (cur > 0) {
+    const back = el('button', 'tf-back', '← ย้อนกลับ'); back.type = 'button';
+    back.addEventListener('click', () => { cur--; render(); });
+    let nav = box.querySelector('.tf-nav'); if (!nav) { nav = el('div', 'tf-nav'); box.appendChild(nav); }
+    nav.prepend(back);
+  }
+  if (s.kind === 'choice') box.appendChild(el('div', 'tf-hint', 'กดปุ่ม A, B, C บนคีย์บอร์ดก็ได้'));
+  stage.appendChild(box);
+}
+function pick(s, v, b) {
+  ans[s.id] = v;
+  b.parentNode.querySelectorAll('.tf-opt').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+  clearTimeout(pick.t);
+  pick.t = setTimeout(() => { if (cur < STEPS.length - 1) { cur++; render(); } else submit(); }, 260);
+}
+document.addEventListener('keydown', e => {
+  const s = STEPS[cur]; if (!s || s.kind !== 'choice' || e.target.tagName === 'INPUT') return;
+  const i = e.key.toUpperCase().charCodeAt(0) - 65;
+  if (e.key.length === 1 && i >= 0 && i < s.opts.length) stage.querySelectorAll('.tf-opt').item(i)?.click();
+});
+
+async function submit() {
+  let score = 0; const dims = [];
+  QUIZ.forEach((x, i) => { const v = (YN.find(y => y[0] === ans['q' + i]) || [0, 0])[1]; score += v; dims.push([x.dim, v]); });
+  const max = QUIZ.length * 2;
+  const weakest = dims.slice().sort((a, b) => a[1] - b[1])[0][0];
+  const r = score / max;
+  const level = r >= 0.85 ? 'ระดับ 4: พร้อมขยาย ระบบหลังบ้านแข็งแรงแล้ว'
+    : r >= 0.6 ? 'ระดับ 3: เริ่มเป็นระบบ แต่ยังพึ่ง Excel ในจุดสำคัญ'
+    : r >= 0.35 ? 'ระดับ 2: งานพึ่งคนเก่ง ถ้าคนหายงานสะดุด'
+    : 'ระดับ 1: ข้อมูลกระจาย ตัดสินใจจากความรู้สึก';
+  const lead = Object.assign({}, ans, { score, max, level, weakest, niche: NICHE, ts: new Date().toISOString(),
+    utm_source: params.get('utm_source') || '', utm_medium: params.get('utm_medium') || '',
+    utm_campaign: params.get('utm_campaign') || '', utm_content: params.get('utm_content') || '' });
+  // ถือว่าส่งสำเร็จเมื่อปลายทางตอบ ok กลับมาเท่านั้น
+  let sent = false;
+  if (FORM_ENDPOINT) {
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 15000);
+      const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(lead), signal: ctl.signal });
+      sent = (await res.json()).ok === true; clearTimeout(tm);
+    } catch (e) { console.log('lead not sent', e); }
+  }
+  if (sent && window.fbq) fbq('track', 'Lead');
+  if (sent && window.gtag) gtag('event', 'generate_lead', { niche: NICHE, score });
+  bar.style.width = '100%';
+  stage.replaceChildren();
+  const box = el('div', 'tf-step');
+  box.append(el('div', 'tf-n', 'คะแนนของคุณ'));
+  const sc = el('div', 'score', `${score}/${max}`); box.appendChild(sc);
+  box.append(el('p', null, level), el('p', null, (score === max ? 'ตอบว่าทำได้ครบทุกด้าน' : 'ด้านที่ควรเริ่มแก้ก่อน: ' + weakest)));
+  box.lastChild.style.color = 'var(--muted)'; box.children[2].style.fontWeight = '600';
+  const dl = el('div', 'dl');
+  TEMPLATES.forEach(f => { const a = el('a', null, 'ดาวน์โหลด ' + f); a.href = TEMPLATE_DIR + encodeURIComponent(f); a.download = f; dl.appendChild(a); });
+  box.appendChild(dl);
+  if (sent && ans.call === 'yes') box.appendChild(el('p', null, 'ได้รับข้อมูลแล้ว ทีม TH8 จะติดต่อกลับเพื่อนัดคุยภายใน 2 วันทำการ'));
+  else if (FORM_ENDPOINT && !sent) box.appendChild(el('p', 'tf-err', 'ส่งข้อมูลติดต่อไม่สำเร็จ ดาวน์โหลด template ได้ตามปกติ ถ้าอยากคุยกับเรา ทักทางเพจ Facebook ได้เลย'));
+  else if (!FORM_ENDPOINT) box.appendChild(el('p', null, 'อยากให้ช่วยดูผลหรือคุยเรื่อง pilot ทักทางเพจ Facebook ได้เลย'));
+  const fb = el('a', 'fb-btn', 'ติดตามเพจ TH8 บน Facebook'); fb.href = 'https://www.facebook.com/th8ai.th/'; fb.target = '_blank'; fb.rel = 'noopener'; box.appendChild(fb);
+  stage.appendChild(box);
+}
+render();
+</script>
+</body>
+</html>
