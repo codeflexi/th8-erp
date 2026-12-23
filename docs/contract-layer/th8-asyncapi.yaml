@@ -1,0 +1,1104 @@
+asyncapi: 3.1.0
+info:
+  title: TH8 Business Events
+  version: 0.1.0
+  description: CloudEvents 1.0 แบบ JSON ส่งอย่างน้อยหนึ่งครั้ง ผู้รับกันซ้ำด้วย source + id
+defaultContentType: application/cloudevents+json
+channels:
+  events:
+    address: th8.events.v1
+    description: ชื่อ topic ถ้าใช้ broker ส่วนเฟสแรกส่งผ่าน webhook และ GET /v1/events
+    messages:
+      StockReceived:
+        $ref: '#/components/messages/StockReceived'
+      StockReturned:
+        $ref: '#/components/messages/StockReturned'
+      MaterialIssued:
+        $ref: '#/components/messages/MaterialIssued'
+      ProductionConfirmed:
+        $ref: '#/components/messages/ProductionConfirmed'
+      GoodsFinished:
+        $ref: '#/components/messages/GoodsFinished'
+      GoodsShipped:
+        $ref: '#/components/messages/GoodsShipped'
+      InvoiceIssued:
+        $ref: '#/components/messages/InvoiceIssued'
+      PaymentReceived:
+        $ref: '#/components/messages/PaymentReceived'
+      SupplierInvoiceMatched:
+        $ref: '#/components/messages/SupplierInvoiceMatched'
+      SupplierPaid:
+        $ref: '#/components/messages/SupplierPaid'
+      RequestSubmitted:
+        $ref: '#/components/messages/RequestSubmitted'
+      RequestPassed:
+        $ref: '#/components/messages/RequestPassed'
+      RequestQueued:
+        $ref: '#/components/messages/RequestQueued'
+      ReviewDecided:
+        $ref: '#/components/messages/ReviewDecided'
+      PostingFailed:
+        $ref: '#/components/messages/PostingFailed'
+      ContractVersionActivated:
+        $ref: '#/components/messages/ContractVersionActivated'
+      ReconciliationMismatch:
+        $ref: '#/components/messages/ReconciliationMismatch'
+operations:
+  publishEvents:
+    action: send
+    channel:
+      $ref: '#/channels/events'
+    summary: TH8 ส่ง event หลัง ERP ยืนยันหรือสถานะเปลี่ยน
+components:
+  messages:
+    StockReceived:
+      name: ai.th8.stock.received.v1
+      title: รับของเข้าคลัง
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/StockReceived'
+    StockReturned:
+      name: ai.th8.stock.returned.v1
+      title: คืนของให้ผู้ขาย
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/StockReturned'
+    MaterialIssued:
+      name: ai.th8.material.issued.v1
+      title: เบิกวัสดุเข้าผลิต
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/MaterialIssued'
+    ProductionConfirmed:
+      name: ai.th8.production.confirmed.v1
+      title: ยืนยันผลผลิต
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/ProductionConfirmed'
+    GoodsFinished:
+      name: ai.th8.goods.finished.v1
+      title: รับสินค้าสำเร็จรูป
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/GoodsFinished'
+    GoodsShipped:
+      name: ai.th8.goods.shipped.v1
+      title: ส่งของให้ลูกค้า
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/GoodsShipped'
+    InvoiceIssued:
+      name: ai.th8.invoice.issued.v1
+      title: วางบิลลูกค้า
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/InvoiceIssued'
+    PaymentReceived:
+      name: ai.th8.payment.received.v1
+      title: รับเงินลูกค้า
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/PaymentReceived'
+    SupplierInvoiceMatched:
+      name: ai.th8.supplier_invoice.matched.v1
+      title: ตั้งเจ้าหนี้
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/SupplierInvoiceMatched'
+    SupplierPaid:
+      name: ai.th8.supplier.paid.v1
+      title: จ่ายผู้ขาย
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/SupplierPaid'
+    RequestSubmitted:
+      name: ai.th8.request.submitted.v1
+      title: มีคำขอเข้ามา
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/RequestSubmitted'
+    RequestPassed:
+      name: ai.th8.request.passed.v1
+      title: ผ่านครบทุกสัญญา
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/RequestPassed'
+    RequestQueued:
+      name: ai.th8.request.queued.v1
+      title: ติดกติกา รอคนตัดสิน
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/RequestQueued'
+    ReviewDecided:
+      name: ai.th8.review.decided.v1
+      title: คนตัดสินแล้ว
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/ReviewDecided'
+    PostingFailed:
+      name: ai.th8.posting.failed.v1
+      title: ERP ปฏิเสธการลงบัญชี
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/PostingFailed'
+    ContractVersionActivated:
+      name: ai.th8.contract.version.activated.v1
+      title: กติกาเวอร์ชันใหม่เริ่มใช้
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/ContractVersionActivated'
+    ReconciliationMismatch:
+      name: ai.th8.reconciliation.mismatch.v1
+      title: TH8 กับ ERP ไม่ตรงกัน
+      contentType: application/cloudevents+json
+      payload:
+        $ref: '#/components/schemas/ReconciliationMismatch'
+  schemas:
+    Money:
+      type: string
+      pattern: ^-?\d{1,16}\.\d{2}$
+      description: บาท ทศนิยม 2 ตำแหน่ง ส่งเป็น string กันการปัดเศษ
+      examples:
+      - '5136.00'
+    Quantity:
+      type: string
+      pattern: ^\d{1,15}(\.\d{1,3})?$
+      description: จำนวน ไม่เกิน 3 ตำแหน่ง ในหน่วยหลักของสินค้า
+      examples:
+      - '96'
+    PostingData:
+      type: object
+      additionalProperties: false
+      required:
+      - posting_type
+      - erp
+      - posting_date
+      - amount
+      - refs
+      properties:
+        posting_id:
+          type: string
+          format: uuid
+        posting_type:
+          type: string
+          enum:
+          - goods_receipt
+          - supplier_return
+          - material_issue
+          - production_confirmation
+          - finished_goods_receipt
+          - goods_issue
+          - customer_invoice
+          - customer_payment
+          - supplier_invoice
+          - supplier_payment
+        request_id:
+          type: string
+          format: uuid
+          description: ไม่มีเมื่อรายการถูกลงใน ERP โดยตรง
+        decision_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        erp:
+          type: object
+          additionalProperties: false
+          required:
+          - system
+          - document_no
+          properties:
+            system:
+              type: string
+            document_no:
+              type: string
+        posting_date:
+          type: string
+          format: date
+        amount:
+          $ref: '#/components/schemas/Money'
+        refs:
+          type: object
+          additionalProperties:
+            type: string
+          description: เช่น purchase_order, sales_order, invoice_no, lot
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - item_id
+            - quantity
+            properties:
+              item_id:
+                type: string
+              quantity:
+                $ref: '#/components/schemas/Quantity'
+    StockReceived:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.stock.received.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostingData'
+    StockReturned:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.stock.returned.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostingData'
+    MaterialIssued:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.material.issued.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostingData'
+    ProductionConfirmed:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.production.confirmed.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostingData'
+    GoodsFinished:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.goods.finished.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostingData'
+    GoodsShipped:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.goods.shipped.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostingData'
+    InvoiceIssued:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.invoice.issued.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostingData'
+    PaymentReceived:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.payment.received.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostingData'
+    SupplierInvoiceMatched:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.supplier_invoice.matched.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostingData'
+    SupplierPaid:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.supplier.paid.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          $ref: '#/components/schemas/PostingData'
+    RequestSubmitted:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.request.submitted.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - request_id
+          - request_type
+          - proposed_by_type
+          properties:
+            request_id:
+              type: string
+              format: uuid
+            request_type:
+              type: string
+            proposed_by_type:
+              type: string
+              enum:
+              - agent
+              - user
+              - system
+    RequestPassed:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.request.passed.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - request_id
+          - decision_ids
+          - mode
+          properties:
+            request_id:
+              type: string
+              format: uuid
+            decision_ids:
+              type: array
+              items:
+                type: string
+                format: uuid
+            mode:
+              type: string
+              enum:
+              - observe
+              - gate
+    RequestQueued:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.request.queued.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - request_id
+          - task_id
+          - contract_code
+          - version
+          - failed_rules
+          - due_at
+          properties:
+            request_id:
+              type: string
+              format: uuid
+            task_id:
+              type: string
+              format: uuid
+            contract_code:
+              type: string
+              enum:
+              - PRICE
+              - FORECAST
+              - ORDER
+              - PLAN
+              - BUY
+              - QUALITY
+              - MAKE
+              - SHIP
+              - MATCH
+              - CASH
+            version:
+              type: integer
+            failed_rules:
+              type: array
+              items:
+                type: string
+            due_at:
+              type: string
+              format: date-time
+    ReviewDecided:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.review.decided.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - task_id
+          - request_id
+          - action
+          - reason_code
+          properties:
+            task_id:
+              type: string
+              format: uuid
+            request_id:
+              type: string
+              format: uuid
+            action:
+              type: string
+              enum:
+              - approve_exception
+              - reject
+            reason_code:
+              type: string
+    PostingFailed:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.posting.failed.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - posting_id
+          - request_id
+          - posting_type
+          - error_code
+          - retryable
+          properties:
+            posting_id:
+              type: string
+              format: uuid
+            request_id:
+              type: string
+              format: uuid
+            posting_type:
+              type: string
+              enum:
+              - goods_receipt
+              - supplier_return
+              - material_issue
+              - production_confirmation
+              - finished_goods_receipt
+              - goods_issue
+              - customer_invoice
+              - customer_payment
+              - supplier_invoice
+              - supplier_payment
+            error_code:
+              type: string
+            retryable:
+              type: boolean
+    ContractVersionActivated:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.contract.version.activated.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - contract_code
+          - version
+          - mode
+          - effective_from
+          properties:
+            contract_code:
+              type: string
+              enum:
+              - PRICE
+              - FORECAST
+              - ORDER
+              - PLAN
+              - BUY
+              - QUALITY
+              - MAKE
+              - SHIP
+              - MATCH
+              - CASH
+            version:
+              type: integer
+            mode:
+              type: string
+              enum:
+              - observe
+              - gate
+            effective_from:
+              type: string
+              format: date-time
+    ReconciliationMismatch:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - datacontenttype
+      - correlationid
+      - sequence
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          const: ai.th8.reconciliation.mismatch.v1
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          type: object
+          additionalProperties: false
+          required:
+          - item_id
+          - kind
+          properties:
+            item_id:
+              type: string
+              format: uuid
+            kind:
+              type: string
+              enum:
+              - missing_in_erp
+              - bypassed_th8
+              - amount_mismatch
+            difference:
+              $ref: '#/components/schemas/Money'

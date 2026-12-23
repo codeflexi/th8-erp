@@ -1,0 +1,1339 @@
+# ค่าใน params เป็นค่าตัวอย่างทั้งหมด ต้องให้เจ้าของสัญญายืนยันก่อนใช้จริง
+schema: th8.rules/v1
+expression: CEL
+units:
+  '*_satang': บาท x 100 (integer)
+  '*_milli': จำนวน x 1000 (integer)
+  '*_bps': ร้อยละ x 100 เช่น 500 = 5%
+variables:
+  f: facts จากคำขอและ ERP
+  p: params ของเวอร์ชัน
+outcome: มี block ที่ไม่ผ่าน = block, มีแต่ review ที่ไม่ผ่าน = review, นอกนั้น = pass
+contracts:
+- code: PRICE
+  name_th: ราคาและต้นทุน
+  scope: MTO
+  binds_on: quotation
+  owner_role: ผู้จัดการฝ่ายขาย
+  review_queue: sales_pricing
+  version: 1
+  mode: observe
+  params:
+    min_margin_bps: 1500
+    max_discount_bps: 500
+    max_validity_days: 30
+  param_docs:
+    min_margin_bps: กำไรขั้นต้นต่ำสุดที่ขายได้โดยไม่ต้องขออนุมัติ
+    max_discount_bps: ส่วนลดสูงสุดที่พนักงานขายให้เองได้
+    max_validity_days: อายุใบเสนอราคานานสุด
+  rules:
+  - id: PRICE-01
+    name_th: ต้นทุนต้องคิดจาก BOM ปัจจุบัน
+    why_th: BOM เก่าทำให้ต้นทุนผิดตั้งแต่ต้น แล้วกำไรที่เห็นไม่ใช่ของจริง
+    applies_to:
+    - quote.approve
+    when: f.quote.bom_version == f.item.current_bom_version
+    on_fail: block
+    recheck_with_approver: false
+  - id: PRICE-02
+    name_th: กำไรขั้นต้นไม่ต่ำกว่าเกณฑ์
+    why_th: ใช้ต้นทุนมาตรฐานจาก ERP ไม่ใช้ตัวเลขที่ผู้เสนอกรอกมา
+    applies_to:
+    - quote.approve
+    when: (f.quote.net_satang - f.quote.standard_cost_satang) * 10000 >= f.quote.net_satang * p.min_margin_bps
+    on_fail: review
+    recheck_with_approver: false
+  - id: PRICE-03
+    name_th: ส่วนลดไม่เกินเพดาน
+    why_th: ส่วนลดใหญ่ต้องมีคนรับผิดชอบ
+    applies_to:
+    - quote.approve
+    when: f.quote.discount_bps <= p.max_discount_bps
+    on_fail: review
+    recheck_with_approver: false
+  - id: PRICE-04
+    name_th: อายุใบเสนอราคาไม่เกินกำหนด
+    why_th: ราคาวัสดุเปลี่ยนได้ระหว่างที่ลูกค้ายังไม่ตอบ
+    applies_to:
+    - quote.approve
+    when: f.quote.validity_days <= p.max_validity_days
+    on_fail: review
+    recheck_with_approver: false
+  goal: เสนอราคาที่ยังมีกำไร และรู้ก่อนส่งว่าใครอนุมัติส่วนที่ต่ำกว่าเกณฑ์
+  today: พนักงานขายคิดต้นทุนจากไฟล์ของตัวเอง กว่าจะรู้ว่าขาดทุนก็ผลิตเสร็จแล้ว
+  caps: C1.3, C2.1
+  autonomy: Recommend-Only
+  kpi:
+  - กำไรขั้นต้นจริงเทียบกับที่เสนอ
+  - ผลรวม(กำไรจริง) ÷ ผลรวม(กำไรตามใบเสนอราคา) ของงานที่ปิดแล้ว
+  reasons:
+  - strategic_customer
+  - volume_commitment
+  - competitor_match
+  ask:
+  - กำไรขั้นต่ำต่างกันตามกลุ่มสินค้าหรือไม่
+  - ใครอนุมัติได้เมื่อกำไรต่ำกว่าเกณฑ์ และถึงระดับไหน
+  - ต้นทุนมาตรฐานใน ERP ปรับล่าสุดเมื่อไร
+- code: FORECAST
+  name_th: พยากรณ์ความต้องการ
+  scope: MTS
+  binds_on: forecast_period
+  owner_role: หัวหน้าวางแผนความต้องการ
+  review_queue: demand_planning
+  version: 1
+  mode: observe
+  params:
+    max_change_bps: 2000
+  param_docs:
+    max_change_bps: เปลี่ยนจากรอบก่อนได้มากสุดโดยไม่ต้องให้คนดู
+  rules:
+  - id: FORECAST-01
+    name_th: พยากรณ์ต้องมีเจ้าของ
+    why_th: ถ้าไม่มีเจ้าของ จะไม่มีใครตอบได้เมื่อสต็อกล้น
+    applies_to:
+    - forecast.release
+    when: f.forecast.owner_id != ""
+    on_fail: block
+    recheck_with_approver: false
+  - id: FORECAST-02
+    name_th: เปลี่ยนจากรอบก่อนไม่เกินเกณฑ์
+    why_th: ตัวเลขที่กระโดดอาจถูก แต่ควรมีคนอธิบายก่อนสั่งซื้อวัสดุ
+    applies_to:
+    - forecast.release
+    when: f.forecast.quantity_milli * 10000 <= f.forecast.previous_quantity_milli * (10000 + p.max_change_bps) &&
+      f.forecast.quantity_milli * 10000 >= f.forecast.previous_quantity_milli * (10000 - p.max_change_bps)
+    on_fail: review
+    recheck_with_approver: false
+  - id: FORECAST-03
+    name_th: ไม่ต่ำกว่าออเดอร์จริงที่มีแล้ว
+    why_th: ถ้าขายไปแล้วมากกว่าที่พยากรณ์ แปลว่าพยากรณ์ล้าสมัย
+    applies_to:
+    - forecast.release
+    when: f.forecast.quantity_milli >= f.forecast.open_order_quantity_milli
+    on_fail: review
+    recheck_with_approver: false
+  goal: ผลิตเข้าสต็อกตามตัวเลขที่มีเจ้าของและอธิบายได้
+  today: พยากรณ์ถูกแก้ในไฟล์หลายเวอร์ชัน ไม่รู้ว่าแผนผลิตใช้ฉบับไหน
+  caps: C1.1, C3.2
+  autonomy: Recommend-Only
+  kpi:
+  - ความแม่นของพยากรณ์
+  - 1 − ผลรวม|ขายจริง − พยากรณ์| ÷ ผลรวม(ขายจริง)
+  reasons:
+  - promotion
+  - seasonality
+  - new_customer
+  - lost_customer
+  ask:
+  - พยากรณ์ทำเป็นรายสัปดาห์หรือรายเดือน
+  - ใครเป็นเจ้าของตัวเลขของแต่ละกลุ่มสินค้า
+  - มีโปรโมชันหรือฤดูกาลที่ทำให้ตัวเลขกระโดดเป็นปกติหรือไม่
+- code: ORDER
+  name_th: รับคำสั่งขาย
+  scope: shared
+  binds_on: sales_order
+  owner_role: ผู้จัดการฝ่ายขาย
+  review_queue: sales_orders
+  version: 1
+  mode: observe
+  params: {}
+  param_docs: {}
+  rules:
+  - id: ORDER-01
+    name_th: ลูกค้ายังใช้งานอยู่
+    why_th: กันการขายให้ลูกค้าที่ถูกระงับ
+    applies_to:
+    - sales_order.accept
+    when: f.customer.is_active
+    on_fail: block
+    recheck_with_approver: false
+  - id: ORDER-02
+    name_th: MTO ต้องมีใบเสนอราคาที่ลูกค้าตกลง และยอดตรงกัน
+    why_th: งานสั่งทำเริ่มซื้อของทันทีที่รับ จึงต้องตกลงราคาให้จบก่อน
+    applies_to:
+    - sales_order.accept
+    when: f.flow != "MTO" || (f.quote.accepted && f.quote.net_satang == f.order.net_satang)
+    on_fail: block
+    recheck_with_approver: false
+  - id: ORDER-03
+    name_th: ไม่เกินวงเงินเครดิต
+    why_th: นับทั้งหนี้ค้างและออเดอร์ที่รับแล้วแต่ยังไม่วางบิล
+    applies_to:
+    - sales_order.accept
+    when: f.customer.open_satang + f.order.gross_satang <= f.customer.credit_limit_satang
+    on_fail: review
+    recheck_with_approver: false
+  - id: ORDER-04
+    name_th: MTS ไม่เกินพยากรณ์ที่เหลือ
+    why_th: ออเดอร์ใหญ่ผิดปกติจะกินของที่เตรียมไว้ให้ลูกค้ารายอื่น
+    applies_to:
+    - sales_order.accept
+    when: f.flow != "MTS" || f.order.quantity_milli <= f.forecast.open_quantity_milli
+    on_fail: review
+    recheck_with_approver: false
+  - id: ORDER-05
+    name_th: ลักษณะทางภาษีตรงกับผู้จัดหาวัตถุดิบ
+    why_th: ถ้าลูกค้าจัดหาวัตถุดิบมาเอง โดยหลักเป็นจ้างทำของและลูกค้าหักภาษี ณ ที่จ่าย ถ้าใช้วัตถุดิบของเราและผลิตขายเป็นปกติ
+      โดยหลักเป็นขายสินค้า
+    applies_to:
+    - sales_order.accept
+    when: f.order.customer_supplies_material == (f.order.tax_nature == "hire_of_work")
+    on_fail: review
+    recheck_with_approver: false
+  goal: รับเฉพาะออเดอร์ที่ขายได้จริง และรู้ลักษณะทางภาษีตั้งแต่วันแรก
+  today: รับออเดอร์ก่อน แล้วค่อยพบว่าเกินวงเงิน หรือราคาไม่ตรงกับที่เสนอ
+  caps: C1.4
+  autonomy: Autonomous
+  kpi:
+  - ออเดอร์ที่รับแล้วต้องแก้
+  - จำนวนออเดอร์ที่แก้ราคาหรือยกเลิกหลังรับ ÷ ออเดอร์ทั้งหมด
+  reasons:
+  - temporary_credit_raise
+  - deposit_received
+  - tax_confirmed_by_accounting
+  ask:
+  - วงเงินเครดิตนับออเดอร์ที่ยังไม่ส่งด้วยหรือไม่
+  - ใครปลดวงเงินได้
+  - มีงานที่ลูกค้าส่งวัตถุดิบมาให้ผลิตหรือไม่
+- code: PLAN
+  name_th: วางแผนวัสดุ
+  scope: shared
+  binds_on: planning_run
+  owner_role: หัวหน้าวางแผนผลิต
+  review_queue: production_planning
+  version: 1
+  mode: observe
+  params:
+    max_excess_bps: 500
+  param_docs:
+    max_excess_bps: แผนเกินความต้องการสุทธิได้เท่าไร เผื่อของเสียตอนรับ
+  rules:
+  - id: PLAN-01
+    name_th: ทุกแผนต้องมีความต้องการรองรับ
+    why_th: แผนที่ไม่มีที่มาคือสต็อกจมในอนาคต
+    applies_to:
+    - plan.release
+    when: f.supplies.all(s, s.has_demand)
+    on_fail: block
+    recheck_with_approver: false
+  - id: PLAN-02
+    name_th: MTO ต้องผูกกับคำสั่งขาย
+    why_th: ของสั่งทำต้องตามกลับไปหาลูกค้าได้
+    applies_to:
+    - plan.release
+    when: f.flow != "MTO" || f.supplies.all(s, s.sales_order_ref != "")
+    on_fail: block
+    recheck_with_approver: false
+  - id: PLAN-03
+    name_th: ไม่วางแผนซ้ำ
+    why_th: รันแผนสองครั้งต้องไม่ได้ของสองเท่า
+    applies_to:
+    - plan.release
+    when: f.supplies.all(s, !s.already_planned)
+    on_fail: block
+    recheck_with_approver: false
+  - id: PLAN-04
+    name_th: ไม่เกินความต้องการสุทธิบวกส่วนเผื่อ
+    why_th: ความต้องการสุทธิคิดจาก BOM หักสต็อกที่ยังไม่ถูกจอง
+    applies_to:
+    - plan.release
+    when: f.supplies.all(s, s.quantity_milli * 10000 <= s.net_requirement_milli * (10000 + p.max_excess_bps))
+    on_fail: review
+    recheck_with_approver: false
+  - id: PLAN-05
+    name_th: มีเวลาพอตาม lead time
+    why_th: บอกตั้งแต่วันวางแผนว่าจะไม่ทัน ดีกว่ารู้ในวันที่ผลิต
+    applies_to:
+    - plan.release
+    when: f.supplies.all(s, s.lead_days <= s.days_until_needed)
+    on_fail: review
+    recheck_with_approver: false
+  goal: ซื้อและผลิตเท่าที่ต้องใช้ ทันเวลา และตามที่มาได้ทุกชิ้น
+  today: วางแผนใน Excel แล้วซื้อเผื่อ เพราะไม่มั่นใจตัวเลขสต็อก
+  caps: C3.3
+  autonomy: Recommend-Only
+  kpi:
+  - มูลค่าสต็อกที่ไม่มีความต้องการรองรับ
+  - มูลค่าวัสดุที่ไม่มีออเดอร์หรือแผนใช้ใน [X] วัน
+  reasons:
+  - minimum_order_quantity
+  - price_break
+  - expedite_agreed
+  ask:
+  - lead time ใน ERP ตรงกับความจริงกี่เปอร์เซ็นต์
+  - มีขั้นต่ำการสั่งซื้อที่ทำให้ต้องซื้อเกินหรือไม่
+  - วางแผนใหม่บ่อยแค่ไหน
+- code: BUY
+  name_th: ซื้อและรับของ
+  scope: shared
+  binds_on: purchase_order
+  owner_role: ผู้จัดการจัดซื้อ
+  review_queue: purchasing
+  version: 1
+  mode: observe
+  params:
+    over_receipt_bps: 0
+  param_docs:
+    over_receipt_bps: รับของเกินใบสั่งซื้อได้เท่าไร
+  rules:
+  - id: BUY-01
+    name_th: ผู้ขายยังใช้งานอยู่
+    why_th: กันการซื้อจากผู้ขายที่ถูกระงับ
+    applies_to:
+    - purchase_order.approve
+    - goods_receipt.post
+    when: f.supplier.is_active
+    on_fail: block
+    recheck_with_approver: false
+  - id: BUY-02
+    name_th: ผู้ขอกับผู้อนุมัติต้องคนละคน
+    why_th: แบ่งแยกหน้าที่ ยกเว้นไม่ได้
+    applies_to:
+    - purchase_order.approve
+    when: f.po.requested_by != f.po.approver_id
+    on_fail: block
+    recheck_with_approver: false
+  - id: BUY-03
+    name_th: อยู่ในวงเงินของผู้อนุมัติ
+    why_th: เกินวงเงินให้ส่งขึ้นไปหาผู้มีอำนาจ และผู้อนุมัติแทนต้องมีวงเงินพอ
+    applies_to:
+    - purchase_order.approve
+    when: f.po.net_satang <= f.po.approver_limit_satang
+    on_fail: review
+    recheck_with_approver: true
+  - id: BUY-04
+    name_th: รับของได้เฉพาะใบสั่งซื้อที่อนุมัติแล้ว
+    why_th: กันของเข้ามาก่อนแล้วค่อยทำใบสั่งซื้อย้อนหลัง
+    applies_to:
+    - goods_receipt.post
+    when: f.po.is_approved
+    on_fail: block
+    recheck_with_approver: false
+  - id: BUY-05
+    name_th: รับไม่เกินจำนวนสั่งบวกส่วนต่าง
+    why_th: นับของที่รับมาแล้วทุกครั้ง หักที่คืนไป
+    applies_to:
+    - goods_receipt.post
+    when: f.lines.all(l, (l.received_to_date_milli + l.quantity_milli) * 10000 <= l.ordered_milli * (10000 + p.over_receipt_bps))
+    on_fail: review
+    recheck_with_approver: false
+  goal: ซื้อโดยคนที่มีอำนาจ และรับเฉพาะของที่สั่ง
+  today: ของมาถึงก่อนใบสั่งซื้อ หรือผู้ขายส่งเกินแล้วคลังรับไว้หมด
+  caps: C4.1, C4.2, C4.3
+  autonomy: Human-Approval-Required
+  kpi:
+  - ยอดซื้อที่ไม่มีใบสั่งซื้อล่วงหน้า
+  - มูลค่ารับของที่ใบสั่งซื้ออนุมัติหลังวันรับ ÷ มูลค่ารับทั้งหมด
+  reasons:
+  - delegated_approval
+  - supplier_minimum_pack
+  - urgent_need
+  ask:
+  - วงเงินอนุมัติแต่ละระดับเท่าไร
+  - สินค้าที่ชั่งน้ำหนักหรือวัดความยาวรับเกินได้กี่เปอร์เซ็นต์
+  - ใครอนุมัติแทนเมื่อผู้อนุมัติไม่อยู่
+- code: QUALITY
+  name_th: คุณภาพ
+  scope: shared
+  binds_on: quality_lot
+  owner_role: ผู้จัดการคุณภาพ
+  review_queue: quality
+  version: 1
+  mode: observe
+  params: {}
+  param_docs: {}
+  rules:
+  - id: QUALITY-01
+    name_th: ผู้ตรวจกับผู้รับของต้องคนละคน
+    why_th: คนรับของไม่ควรรับรองของที่ตัวเองรับ
+    applies_to:
+    - quality.record
+    when: f.lot.inspected_by != f.lot.received_by
+    on_fail: block
+    recheck_with_approver: false
+  - id: QUALITY-02
+    name_th: ผ่านบวกไม่ผ่านเท่ากับจำนวนที่ตรวจ
+    why_th: ของทุกชิ้นต้องมีสถานะ
+    applies_to:
+    - quality.record
+    when: f.lot.accepted_milli + f.lot.rejected_milli == f.lot.quantity_milli
+    on_fail: block
+    recheck_with_approver: false
+  - id: QUALITY-03
+    name_th: ล็อตต้องตรวจแล้ว
+    why_th: กันของที่ยังไม่ตรวจหลุดเข้าผลิตหรือถึงลูกค้า
+    applies_to:
+    - material_issue.post
+    - goods_issue.post
+    - supplier_return.post
+    when: f.lots.all(l, l.is_inspected)
+    on_fail: block
+    recheck_with_approver: false
+  - id: QUALITY-04
+    name_th: ใช้หรือส่งได้ไม่เกินจำนวนที่ผ่านตรวจ
+    why_th: หักจำนวนที่เบิกหรือส่งจากล็อตนั้นไปแล้ว
+    applies_to:
+    - material_issue.post
+    - goods_issue.post
+    when: f.lots.all(l, l.quantity_milli <= l.available_accepted_milli)
+    on_fail: block
+    recheck_with_approver: false
+  - id: QUALITY-05
+    name_th: คืนได้ไม่เกินจำนวนที่ไม่ผ่าน
+    why_th: กันการคืนของดี หรือคืนซ้ำ
+    applies_to:
+    - supplier_return.post
+    when: f.lots.all(l, l.quantity_milli <= l.rejected_open_milli)
+    on_fail: block
+    recheck_with_approver: false
+  goal: ของที่ไม่ผ่านตรวจไม่มีทางถูกใช้หรือส่ง
+  today: ผลตรวจอยู่ในกระดาษ คลังเบิกของที่ยังไม่ตรวจไปใช้
+  caps: C5.1, C5.2, C5.3
+  autonomy: Human-Approval-Required
+  kpi:
+  - ของเสียที่หลุดถึงลูกค้า
+  - จำนวนที่ลูกค้าเคลมคุณภาพ ÷ จำนวนที่ส่ง
+  reasons:
+  - quality_concession
+  ask:
+  - ตรวจทุกล็อตหรือสุ่ม
+  - มีการยอมใช้ของที่ไม่ผ่านแบบมีเงื่อนไขหรือไม่ ใครอนุมัติ
+  - ติดตามล็อตได้ถึงระดับไหน
+- code: MAKE
+  name_th: ผลิต
+  scope: shared
+  binds_on: production_order
+  owner_role: ผู้จัดการโรงงาน
+  review_queue: production
+  version: 1
+  mode: observe
+  params:
+    scrap_bps: 300
+    over_production_bps: 0
+  param_docs:
+    scrap_bps: เบิกเกิน BOM ได้เท่าไรเผื่อของเสีย
+    over_production_bps: ผลิตเกินใบสั่งได้เท่าไร
+  rules:
+  - id: MAKE-01
+    name_th: ใบสั่งผลิตต้องมีออเดอร์หรือแผนรองรับ
+    why_th: กันการผลิตที่ไม่มีใครต้องการ
+    applies_to:
+    - production_order.release
+    when: f.order.has_demand
+    on_fail: block
+    recheck_with_approver: false
+  - id: MAKE-02
+    name_th: ใบสั่งผลิตต้องปล่อยงานแล้ว
+    why_th: กันการลงต้นทุนเข้าใบสั่งที่ยังไม่อนุมัติหรือปิดแล้ว
+    applies_to:
+    - material_issue.post
+    - production.confirm
+    - finished_goods.receive
+    when: f.order.is_released
+    on_fail: block
+    recheck_with_approver: false
+  - id: MAKE-03
+    name_th: เบิกไม่เกิน BOM บวกส่วนเผื่อเสีย
+    why_th: การเบิกเกินคือสัญญาณแรกของของเสียหรือ BOM ผิด
+    applies_to:
+    - material_issue.post
+    when: f.components.all(c, (c.issued_to_date_milli + c.quantity_milli) * 10000 <= c.required_milli * (10000 +
+      p.scrap_bps))
+    on_fail: review
+    recheck_with_approver: false
+  - id: MAKE-04
+    name_th: ผลิตไม่เกินจำนวนสั่ง
+    why_th: ผลิตเกินคือสต็อกที่ไม่มีคนสั่ง
+    applies_to:
+    - production.confirm
+    when: (f.order.confirmed_to_date_milli + f.quantity_milli) * 10000 <= f.order.quantity_milli * (10000 + p.over_production_bps)
+    on_fail: review
+    recheck_with_approver: false
+  - id: MAKE-05
+    name_th: รับเข้าไม่เกินที่ยืนยันผลิต
+    why_th: ของเข้าคลังได้เท่าที่ผลิตเสร็จจริง
+    applies_to:
+    - finished_goods.receive
+    when: f.order.received_to_date_milli + f.quantity_milli <= f.order.confirmed_to_date_milli
+    on_fail: block
+    recheck_with_approver: false
+  - id: MAKE-06
+    name_th: สต็อก MTO ต้องเป็นของออเดอร์เดียวกัน
+    why_th: กันสินค้าสั่งทำปนกันระหว่างลูกค้า
+    applies_to:
+    - finished_goods.receive
+    when: f.flow != "MTO" || f.stock_sales_order_ref == f.order.sales_order_ref
+    on_fail: block
+    recheck_with_approver: false
+  goal: ต้นทุนของแต่ละใบสั่งผลิตเป็นตัวเลขจริง
+  today: เบิกวัสดุรวมกันทั้งวัน แล้วปันต้นทุนตอนสิ้นเดือน
+  caps: C3.4, C3.5, C4.4, C4.5
+  autonomy: Autonomous
+  kpi:
+  - ส่วนต่างการใช้วัสดุ
+  - (มูลค่าเบิกจริง − มูลค่าตาม BOM) ÷ มูลค่าตาม BOM
+  reasons:
+  - material_defect
+  - bom_correction_pending
+  - setup_loss
+  ask:
+  - ของเสียปกติของแต่ละกระบวนการกี่เปอร์เซ็นต์
+  - เบิกวัสดุตามใบสั่งหรือเบิกรวม
+  - บันทึกชั่วโมงแรงงานและเครื่องจักรอย่างไร
+- code: SHIP
+  name_th: ส่งและวางบิล
+  scope: shared
+  binds_on: sales_order
+  owner_role: ผู้จัดการคลังและขาย
+  review_queue: fulfilment
+  version: 1
+  mode: observe
+  params:
+    vat_rate_bps: 700
+    rounding_satang: 100
+  param_docs:
+    vat_rate_bps: อัตราภาษีมูลค่าเพิ่ม
+    rounding_satang: ส่วนต่างจากการปัดเศษที่ยอมรับ หน่วยสตางค์
+  rules:
+  - id: SHIP-01
+    name_th: ส่งไม่เกินยอดค้างส่ง
+    why_th: กันส่งซ้ำและส่งเกิน
+    applies_to:
+    - goods_issue.post
+    when: f.lines.all(l, l.quantity_milli <= l.open_milli)
+    on_fail: block
+    recheck_with_approver: false
+  - id: SHIP-02
+    name_th: MTO ส่งได้เฉพาะสต็อกของออเดอร์นั้น
+    why_th: ของสั่งทำของลูกค้า A ต้องไม่ไปถึงลูกค้า B
+    applies_to:
+    - goods_issue.post
+    when: f.flow != "MTO" || f.lines.all(l, l.stock_sales_order_ref == f.sales_order_ref)
+    on_fail: block
+    recheck_with_approver: false
+  - id: SHIP-03
+    name_th: วางบิลไม่เกินของที่ส่งแล้ว
+    why_th: รายได้ต้องมีการส่งของรองรับ
+    applies_to:
+    - customer_invoice.post
+    when: f.lines.all(l, l.quantity_milli <= l.shipped_unbilled_milli)
+    on_fail: block
+    recheck_with_approver: false
+  - id: SHIP-04
+    name_th: ราคาตรงกับคำสั่งขาย
+    why_th: ราคาที่เปลี่ยนต้องมีคนอนุมัติ
+    applies_to:
+    - customer_invoice.post
+    when: f.lines.all(l, l.unit_price_satang == l.order_unit_price_satang)
+    on_fail: review
+    recheck_with_approver: false
+  - id: SHIP-05
+    name_th: วันที่ใบกำกับภาษีตรงกับวันส่งมอบ
+    why_th: ขายสินค้า ภาระภาษีมูลค่าเพิ่มโดยหลักเกิดเมื่อส่งมอบ และต้องออกใบกำกับภาษีทันที
+    applies_to:
+    - customer_invoice.post
+    when: f.order.tax_nature != "sale_of_goods" || f.invoice.issue_day == f.invoice.delivery_day
+    on_fail: review
+    recheck_with_approver: false
+  - id: SHIP-06
+    name_th: ยอดก่อนภาษีและภาษีคำนวณถูก
+    why_th: ใบกำกับภาษีผิดต้องยกเลิกแล้วออกใหม่ ซึ่งแพงกว่ากันไว้ก่อน
+    applies_to:
+    - customer_invoice.post
+    when: f.invoice.net_satang == f.invoice.lines_satang && f.invoice.net_satang + f.invoice.vat_satang == f.invoice.gross_satang
+      && f.invoice.vat_satang * 10000 - f.invoice.net_satang * p.vat_rate_bps <= p.rounding_satang * 10000 && f.invoice.net_satang
+      * p.vat_rate_bps - f.invoice.vat_satang * 10000 <= p.rounding_satang * 10000
+    on_fail: block
+    recheck_with_approver: false
+  goal: วางบิลครบตามที่ส่งจริง ในวันที่ส่ง
+  today: ของออกไปแล้วแต่บิลตามทีหลัง บางใบตกหล่น
+  caps: C1.5, C1.6
+  autonomy: Autonomous
+  kpi:
+  - จำนวนวันจากส่งของถึงวางบิล
+  - ค่าเฉลี่ย(วันที่วางบิล − วันที่ส่งของ)
+  reasons:
+  - price_amendment_signed
+  - pre_delivery_invoice
+  ask:
+  - วางบิลทุกครั้งที่ส่ง หรือรวมรอบ
+  - มีการรับมัดจำก่อนส่งหรือไม่
+  - ใช้ e-Tax Invoice แล้วหรือยัง
+- code: MATCH
+  name_th: เทียบเอกสาร 3 ทาง
+  scope: shared
+  binds_on: purchase_order
+  owner_role: ผู้จัดการบัญชีเจ้าหนี้
+  review_queue: ap_accounting
+  version: 1
+  mode: observe
+  params:
+    qty_tolerance_bps: 0
+    price_tolerance_bps: 0
+    vat_rate_bps: 700
+    rounding_satang: 100
+  param_docs:
+    qty_tolerance_bps: ใบแจ้งหนี้เกินของที่รับได้เท่าไร
+    price_tolerance_bps: ราคาเกินใบสั่งซื้อได้เท่าไร
+    vat_rate_bps: อัตราภาษีมูลค่าเพิ่ม
+    rounding_satang: ส่วนต่างจากการปัดเศษที่ยอมรับ หน่วยสตางค์
+  rules:
+  - id: MATCH-01
+    name_th: ผู้ขายและสกุลเงินตรงกับใบสั่งซื้อ
+    why_th: จ่ายผิดคนแก้ยากที่สุด
+    applies_to:
+    - supplier_invoice.post
+    when: f.invoice.supplier_id == f.po.supplier_id && f.invoice.currency == f.po.currency
+    on_fail: block
+    recheck_with_approver: false
+  - id: MATCH-02
+    name_th: ใบสั่งซื้ออนุมัติแล้ว
+    why_th: ไม่มีการสั่ง ก็ไม่มีหนี้
+    applies_to:
+    - supplier_invoice.post
+    when: f.po.is_approved
+    on_fail: block
+    recheck_with_approver: false
+  - id: MATCH-03
+    name_th: เลขใบแจ้งหนี้ไม่ซ้ำ
+    why_th: เทียบเลขใบของผู้ขายรายเดียวกัน กันจ่ายสองครั้ง
+    applies_to:
+    - supplier_invoice.post
+    when: '!f.invoice.is_duplicate'
+    on_fail: block
+    recheck_with_approver: false
+  - id: MATCH-04
+    name_th: จำนวนไม่เกินของที่รับสุทธิ
+    why_th: รับสุทธิคือรับเข้าหักที่คืนผู้ขาย
+    applies_to:
+    - supplier_invoice.post
+    when: f.lines.all(l, (l.invoiced_to_date_milli + l.quantity_milli) * 10000 <= l.net_received_milli * (10000
+      + p.qty_tolerance_bps))
+    on_fail: review
+    recheck_with_approver: false
+  - id: MATCH-05
+    name_th: ราคาต่อหน่วยไม่เกินใบสั่งซื้อ
+    why_th: ราคาต่ำกว่าผ่านได้ ราคาสูงกว่าต้องมีคนยืนยัน
+    applies_to:
+    - supplier_invoice.post
+    when: f.lines.all(l, l.unit_price_satang * 10000 <= l.po_unit_price_satang * (10000 + p.price_tolerance_bps))
+    on_fail: review
+    recheck_with_approver: false
+  - id: MATCH-06
+    name_th: ยอดก่อนภาษีและภาษีคำนวณถูก
+    why_th: รวมบรรทัดต้องเท่ายอดก่อนภาษี และภาษีต้องตรงอัตรา
+    applies_to:
+    - supplier_invoice.post
+    when: f.invoice.net_satang == f.invoice.lines_satang && f.invoice.vat_satang * 10000 - f.invoice.net_satang
+      * p.vat_rate_bps <= p.rounding_satang * 10000 && f.invoice.net_satang * p.vat_rate_bps - f.invoice.vat_satang
+      * 10000 <= p.rounding_satang * 10000
+    on_fail: review
+    recheck_with_approver: false
+  - id: MATCH-07
+    name_th: ยอดรวมเท่ากับก่อนภาษีบวกภาษี
+    why_th: เอกสารที่บวกไม่ตรงใช้ลงบัญชีไม่ได้
+    applies_to:
+    - supplier_invoice.post
+    when: f.invoice.net_satang + f.invoice.vat_satang == f.invoice.gross_satang
+    on_fail: block
+    recheck_with_approver: false
+  - id: MATCH-08
+    name_th: ใบกำกับภาษีมีรายการครบ
+    why_th: ถ้ารายการไม่ครบตามกฎหมาย อาจใช้เป็นภาษีซื้อไม่ได้
+    applies_to:
+    - supplier_invoice.post
+    when: f.invoice.tax_invoice_complete
+    on_fail: review
+    recheck_with_approver: false
+  goal: จ่ายเฉพาะของที่สั่ง ได้รับจริง ในราคาที่ตกลง และจ่ายครั้งเดียว
+  today: บัญชีเปิดเอกสารสามใบเทียบกันด้วยตา ใบที่ไม่ตรงค้างอยู่ในอีเมล
+  caps: C2.3
+  autonomy: Autonomous
+  kpi:
+  - ใบแจ้งหนี้ที่ผ่านโดยไม่ต้องมีคนแตะ
+  - ใบที่ผ่านรอบแรก ÷ ใบทั้งหมด คู่กับมูลค่าที่ถูกกันไว้ก่อนจ่าย
+  reasons:
+  - receipt_not_recorded_yet
+  - price_change_agreed
+  - freight_added
+  - supplier_reissue_requested
+  ask:
+  - ส่วนต่างจำนวนและราคาที่ยอมรับเป็นเท่าไร แยกตามกลุ่มสินค้าหรือไม่
+  - ใบแจ้งหนี้มาทางไหนบ้าง กระดาษ อีเมล หรือ e-Tax
+  - เดือนหนึ่งมีกี่ใบ และค้างเพราะไม่ตรงกี่ใบ
+- code: CASH
+  name_th: รับและจ่ายเงิน
+  scope: shared
+  binds_on: invoice
+  owner_role: ผู้จัดการการเงิน
+  review_queue: treasury
+  version: 1
+  mode: observe
+  params:
+    bank_verify_max_days: 180
+    wht_hire_of_work_bps: 300
+    auto_pay_limit_satang: 0
+  param_docs:
+    bank_verify_max_days: บัญชีธนาคารผู้ขายต้องยืนยันไม่เกินกี่วัน
+    wht_hire_of_work_bps: อัตราหัก ณ ที่จ่ายของงานจ้างทำของ
+    auto_pay_limit_satang: ยอดที่จ่ายได้เองโดยไม่ต้องมีคนอนุมัติ หน่วยสตางค์
+  rules:
+  - id: CASH-01
+    name_th: เงินเข้าบัญชีธนาคารจริง
+    why_th: สลิปไม่ใช่เงิน ต้องเห็นในรายการเดินบัญชี
+    applies_to:
+    - customer_payment.post
+    when: f.bank.is_credited
+    on_fail: block
+    recheck_with_approver: false
+  - id: CASH-02
+    name_th: ยอดเงินบวกภาษีหัก ณ ที่จ่าย ไม่เกินยอดค้าง
+    why_th: กันตัดหนี้หรือจ่ายเกิน
+    applies_to:
+    - customer_payment.post
+    - supplier_payment.post
+    when: f.payment.amount_satang + f.payment.wht_satang <= f.invoice.open_satang
+    on_fail: block
+    recheck_with_approver: false
+  - id: CASH-03
+    name_th: ภาษีหัก ณ ที่จ่ายตรงกับที่คำนวณ
+    why_th: คำนวณจากลักษณะงานในคำสั่งขายหรือซื้อ ขายสินค้าโดยหลักเป็นศูนย์
+    applies_to:
+    - customer_payment.post
+    - supplier_payment.post
+    when: f.payment.wht_satang == f.wht.expected_satang
+    on_fail: review
+    recheck_with_approver: false
+  - id: CASH-04
+    name_th: ลูกค้าหักภาษีต้องมีหนังสือรับรอง 50 ทวิ
+    why_th: ไม่มีหนังสือรับรอง ก็ใช้เครดิตภาษีไม่ได้
+    applies_to:
+    - customer_payment.post
+    when: f.payment.wht_satang == 0 || f.wht.has_certificate
+    on_fail: review
+    recheck_with_approver: false
+  - id: CASH-05
+    name_th: จ่ายเฉพาะใบแจ้งหนี้ที่ผ่าน MATCH
+    why_th: ปิดทางจ่ายที่อ้อมการตรวจ
+    applies_to:
+    - supplier_payment.post
+    when: f.invoice.is_matched
+    on_fail: block
+    recheck_with_approver: false
+  - id: CASH-06
+    name_th: จ่ายเงินเกินวงเงินอัตโนมัติต้องมีคนอนุมัติ
+    why_th: ค่าเริ่มต้นเป็นศูนย์ คือทุกการจ่ายต้องมีคนอนุมัติ และระบบไม่ยอมให้ผู้เตรียมอนุมัติเอง
+    applies_to:
+    - supplier_payment.post
+    when: f.payment.amount_satang <= p.auto_pay_limit_satang
+    on_fail: review
+    recheck_with_approver: false
+  - id: CASH-07
+    name_th: บัญชีธนาคารผู้ขายยืนยันไม่นานเกินกำหนด
+    why_th: การหลอกเปลี่ยนเลขบัญชีเป็นความเสี่ยงที่พบบ่อย
+    applies_to:
+    - supplier_payment.post
+    when: f.supplier.days_since_bank_verified <= p.bank_verify_max_days
+    on_fail: review
+    recheck_with_approver: false
+  goal: ตัดหนี้ด้วยเงินจริง และจ่ายถูกคน ถูกยอด ครั้งเดียว
+  today: ตัดหนี้จากสลิป แล้วมาไล่หาส่วนต่างภาษีหัก ณ ที่จ่ายตอนสิ้นเดือน
+  caps: C2.2, C2.4
+  autonomy: Human-Approval-Required
+  kpi:
+  - เงินรับที่ยังจับคู่กับบิลไม่ได้
+  - ยอดเงินเข้าที่ยังไม่ตัดหนี้ ณ สิ้นวัน
+  reasons:
+  - payment_approved
+  - bank_reverified_by_phone
+  - certificate_to_follow
+  - rounding_difference
+  ask:
+  - ลูกค้ารายใดหักภาษี ณ ที่จ่าย และอัตราใด
+  - ใช้ e-Withholding Tax หรือไม่
+  - เปลี่ยนเลขบัญชีผู้ขายต้องผ่านใครบ้าง
+routes:
+- request_type: quote.approve
+  contracts:
+  - PRICE
+- request_type: sales_order.accept
+  contracts:
+  - ORDER
+- request_type: forecast.release
+  contracts:
+  - FORECAST
+- request_type: plan.release
+  contracts:
+  - PLAN
+- request_type: purchase_order.approve
+  contracts:
+  - BUY
+- request_type: production_order.release
+  contracts:
+  - MAKE
+- request_type: quality.record
+  contracts:
+  - QUALITY
+- request_type: goods_receipt.post
+  contracts:
+  - BUY
+  posting_type: goods_receipt
+- request_type: supplier_return.post
+  contracts:
+  - QUALITY
+  posting_type: supplier_return
+- request_type: material_issue.post
+  contracts:
+  - MAKE
+  - QUALITY
+  posting_type: material_issue
+- request_type: production.confirm
+  contracts:
+  - MAKE
+  posting_type: production_confirmation
+- request_type: finished_goods.receive
+  contracts:
+  - MAKE
+  posting_type: finished_goods_receipt
+- request_type: goods_issue.post
+  contracts:
+  - SHIP
+  - QUALITY
+  posting_type: goods_issue
+- request_type: customer_invoice.post
+  contracts:
+  - SHIP
+  posting_type: customer_invoice
+- request_type: customer_payment.post
+  contracts:
+  - CASH
+  posting_type: customer_payment
+- request_type: supplier_invoice.post
+  contracts:
+  - MATCH
+  posting_type: supplier_invoice
+- request_type: supplier_payment.post
+  contracts:
+  - CASH
+  posting_type: supplier_payment
+tests:
+- contract: PRICE
+  request_type: quote.approve
+  facts:
+    quote:
+      bom_version: B7
+      net_satang: 1000000
+      standard_cost_satang: 640000
+      discount_bps: 200
+      validity_days: 30
+    item:
+      current_bom_version: B7
+  expect: pass
+- contract: FORECAST
+  request_type: forecast.release
+  facts:
+    forecast:
+      owner_id: u-31
+      quantity_milli: 1100000
+      previous_quantity_milli: 1000000
+      open_order_quantity_milli: 600000
+  expect: pass
+- contract: ORDER
+  request_type: sales_order.accept
+  facts:
+    flow: MTO
+    customer:
+      is_active: true
+      credit_limit_satang: 50000000
+      open_satang: 10000000
+    order:
+      gross_satang: 1070000
+      net_satang: 1000000
+      quantity_milli: 8000
+      tax_nature: sale_of_goods
+      customer_supplies_material: false
+    quote:
+      accepted: true
+      net_satang: 1000000
+    forecast:
+      open_quantity_milli: 0
+  expect: pass
+- contract: PLAN
+  request_type: plan.release
+  facts:
+    flow: MTO
+    supplies:
+    - has_demand: true
+      sales_order_ref: SO-1
+      already_planned: false
+      quantity_milli: 100000
+      net_requirement_milli: 96000
+      lead_days: 7
+      days_until_needed: 14
+  expect: pass
+- contract: BUY
+  request_type: purchase_order.approve
+  facts:
+    supplier:
+      is_active: true
+    po:
+      requested_by: u-1
+      approver_id: u-2
+      approver_limit_satang: 10000000
+      net_satang: 500000
+  expect: pass
+- contract: BUY
+  request_type: goods_receipt.post
+  facts:
+    supplier:
+      is_active: true
+    po:
+      is_approved: true
+    lines:
+    - ordered_milli: 100000
+      received_to_date_milli: 0
+      quantity_milli: 100000
+  expect: pass
+- contract: QUALITY
+  request_type: quality.record
+  facts:
+    lot:
+      inspected_by: u-8
+      received_by: u-7
+      quantity_milli: 100000
+      accepted_milli: 96000
+      rejected_milli: 4000
+  expect: pass
+- contract: QUALITY
+  request_type: material_issue.post
+  facts:
+    lots:
+    - is_inspected: true
+      available_accepted_milli: 96000
+      quantity_milli: 96000
+  expect: pass
+- contract: QUALITY
+  request_type: goods_issue.post
+  facts:
+    lots:
+    - is_inspected: true
+      available_accepted_milli: 10000
+      quantity_milli: 10000
+  expect: pass
+- contract: QUALITY
+  request_type: supplier_return.post
+  facts:
+    lots:
+    - is_inspected: true
+      rejected_open_milli: 4000
+      quantity_milli: 4000
+  expect: pass
+- contract: MAKE
+  request_type: production_order.release
+  facts:
+    order:
+      has_demand: true
+  expect: pass
+- contract: MAKE
+  request_type: material_issue.post
+  facts:
+    flow: MTO
+    order:
+      is_released: true
+      has_demand: true
+      sales_order_ref: SO-1
+      quantity_milli: 10000
+      confirmed_to_date_milli: 0
+      received_to_date_milli: 0
+    quantity_milli: 10000
+    stock_sales_order_ref: SO-1
+    components:
+    - required_milli: 50000
+      issued_to_date_milli: 0
+      quantity_milli: 50000
+  expect: pass
+- contract: MAKE
+  request_type: production.confirm
+  facts:
+    flow: MTO
+    order:
+      is_released: true
+      has_demand: true
+      sales_order_ref: SO-1
+      quantity_milli: 10000
+      confirmed_to_date_milli: 0
+      received_to_date_milli: 0
+    quantity_milli: 10000
+    stock_sales_order_ref: SO-1
+    components:
+    - required_milli: 50000
+      issued_to_date_milli: 0
+      quantity_milli: 50000
+  expect: pass
+- contract: MAKE
+  request_type: finished_goods.receive
+  facts:
+    flow: MTO
+    order:
+      is_released: true
+      has_demand: true
+      sales_order_ref: SO-1
+      quantity_milli: 10000
+      confirmed_to_date_milli: 10000
+      received_to_date_milli: 0
+    quantity_milli: 10000
+    stock_sales_order_ref: SO-1
+    components:
+    - required_milli: 50000
+      issued_to_date_milli: 0
+      quantity_milli: 50000
+  expect: pass
+- contract: SHIP
+  request_type: goods_issue.post
+  facts:
+    flow: MTO
+    sales_order_ref: SO-1
+    lines:
+    - open_milli: 10000
+      quantity_milli: 10000
+      stock_sales_order_ref: SO-1
+  expect: pass
+- contract: SHIP
+  request_type: customer_invoice.post
+  facts:
+    order:
+      tax_nature: sale_of_goods
+    invoice:
+      issue_day: '2026-12-23'
+      delivery_day: '2026-12-23'
+      net_satang: 1000000
+      vat_satang: 70000
+      gross_satang: 1070000
+      lines_satang: 1000000
+    lines:
+    - shipped_unbilled_milli: 8000
+      quantity_milli: 8000
+      unit_price_satang: 125000
+      order_unit_price_satang: 125000
+  expect: pass
+- contract: MATCH
+  request_type: supplier_invoice.post
+  facts:
+    po:
+      is_approved: true
+      supplier_id: V-100
+      currency: THB
+    invoice:
+      supplier_id: V-100
+      currency: THB
+      is_duplicate: false
+      tax_invoice_complete: true
+      lines_satang: 480000
+      net_satang: 480000
+      vat_satang: 33600
+      gross_satang: 513600
+    lines:
+    - net_received_milli: 96000
+      invoiced_to_date_milli: 0
+      quantity_milli: 96000
+      unit_price_satang: 5000
+      po_unit_price_satang: 5000
+  expect: pass
+- contract: CASH
+  request_type: customer_payment.post
+  facts:
+    bank:
+      is_credited: true
+    invoice:
+      open_satang: 10700000
+    payment:
+      amount_satang: 10400000
+      wht_satang: 300000
+    wht:
+      expected_satang: 300000
+      has_certificate: true
+  expect: pass
+- contract: CASH
+  request_type: supplier_payment.post
+  facts:
+    invoice:
+      is_matched: true
+      open_satang: 513600
+    payment:
+      amount_satang: 513600
+      wht_satang: 0
+    wht:
+      expected_satang: 0
+    supplier:
+      days_since_bank_verified: 20
+  expect: pass
+- contract: PRICE
+  request_type: quote.approve
+  change:
+    quote.bom_version: B6
+  expect_failed_rule: PRICE-01
+- contract: PRICE
+  request_type: quote.approve
+  change:
+    quote.standard_cost_satang: 900000
+  expect_failed_rule: PRICE-02
+- contract: PRICE
+  request_type: quote.approve
+  change:
+    quote.discount_bps: 501
+  expect_failed_rule: PRICE-03
+- contract: PRICE
+  request_type: quote.approve
+  change:
+    quote.validity_days: 31
+  expect_failed_rule: PRICE-04
+- contract: FORECAST
+  request_type: forecast.release
+  change:
+    forecast.owner_id: ''
+  expect_failed_rule: FORECAST-01
+- contract: FORECAST
+  request_type: forecast.release
+  change:
+    forecast.quantity_milli: 1300000
+  expect_failed_rule: FORECAST-02
+- contract: FORECAST
+  request_type: forecast.release
+  change:
+    forecast.open_order_quantity_milli: 1200000
+  expect_failed_rule: FORECAST-03
+- contract: ORDER
+  request_type: sales_order.accept
+  change:
+    customer.is_active: false
+  expect_failed_rule: ORDER-01
+- contract: ORDER
+  request_type: sales_order.accept
+  change:
+    quote.accepted: false
+  expect_failed_rule: ORDER-02
+- contract: ORDER
+  request_type: sales_order.accept
+  change:
+    customer.open_satang: 49000000
+  expect_failed_rule: ORDER-03
+- contract: ORDER
+  request_type: sales_order.accept
+  change:
+    flow: MTS
+  expect_failed_rule: ORDER-04
+- contract: ORDER
+  request_type: sales_order.accept
+  change:
+    order.customer_supplies_material: true
+  expect_failed_rule: ORDER-05
+- contract: PLAN
+  request_type: plan.release
+  change:
+    supplies.0.has_demand: false
+  expect_failed_rule: PLAN-01
+- contract: PLAN
+  request_type: plan.release
+  change:
+    supplies.0.sales_order_ref: ''
+  expect_failed_rule: PLAN-02
+- contract: PLAN
+  request_type: plan.release
+  change:
+    supplies.0.already_planned: true
+  expect_failed_rule: PLAN-03
+- contract: PLAN
+  request_type: plan.release
+  change:
+    supplies.0.quantity_milli: 101000
+  expect_failed_rule: PLAN-04
+- contract: PLAN
+  request_type: plan.release
+  change:
+    supplies.0.lead_days: 20
+  expect_failed_rule: PLAN-05
+- contract: BUY
+  request_type: purchase_order.approve
+  change:
+    supplier.is_active: false
+  expect_failed_rule: BUY-01
+- contract: BUY
+  request_type: purchase_order.approve
+  change:
+    po.approver_id: u-1
+  expect_failed_rule: BUY-02
+- contract: BUY
+  request_type: purchase_order.approve
+  change:
+    po.net_satang: 10000001
+  expect_failed_rule: BUY-03
+- contract: BUY
+  request_type: goods_receipt.post
+  change:
+    po.is_approved: false
+  expect_failed_rule: BUY-04
+- contract: BUY
+  request_type: goods_receipt.post
+  change:
+    lines.0.quantity_milli: 100001
+  expect_failed_rule: BUY-05
+- contract: QUALITY
+  request_type: quality.record
+  change:
+    lot.inspected_by: u-7
+  expect_failed_rule: QUALITY-01
+- contract: QUALITY
+  request_type: quality.record
+  change:
+    lot.rejected_milli: 3000
+  expect_failed_rule: QUALITY-02
+- contract: QUALITY
+  request_type: material_issue.post
+  change:
+    lots.0.is_inspected: false
+  expect_failed_rule: QUALITY-03
+- contract: QUALITY
+  request_type: goods_issue.post
+  change:
+    lots.0.quantity_milli: 10001
+  expect_failed_rule: QUALITY-04
+- contract: QUALITY
+  request_type: supplier_return.post
+  change:
+    lots.0.quantity_milli: 5000
+  expect_failed_rule: QUALITY-05
+- contract: MAKE
+  request_type: production_order.release
+  change:
+    order.has_demand: false
+  expect_failed_rule: MAKE-01
+- contract: MAKE
+  request_type: material_issue.post
+  change:
+    order.is_released: false
+  expect_failed_rule: MAKE-02
+- contract: MAKE
+  request_type: material_issue.post
+  change:
+    components.0.quantity_milli: 52000
+  expect_failed_rule: MAKE-03
+- contract: MAKE
+  request_type: production.confirm
+  change:
+    quantity_milli: 10001
+  expect_failed_rule: MAKE-04
+- contract: MAKE
+  request_type: finished_goods.receive
+  change:
+    order.confirmed_to_date_milli: 9000
+  expect_failed_rule: MAKE-05
+- contract: MAKE
+  request_type: finished_goods.receive
+  change:
+    stock_sales_order_ref: SO-9
+  expect_failed_rule: MAKE-06
+- contract: SHIP
+  request_type: goods_issue.post
+  change:
+    lines.0.quantity_milli: 10001
+  expect_failed_rule: SHIP-01
+- contract: SHIP
+  request_type: goods_issue.post
+  change:
+    lines.0.stock_sales_order_ref: SO-9
+  expect_failed_rule: SHIP-02
+- contract: SHIP
+  request_type: customer_invoice.post
+  change:
+    lines.0.quantity_milli: 9000
+  expect_failed_rule: SHIP-03
+- contract: SHIP
+  request_type: customer_invoice.post
+  change:
+    lines.0.unit_price_satang: 126000
+  expect_failed_rule: SHIP-04
+- contract: SHIP
+  request_type: customer_invoice.post
+  change:
+    invoice.issue_day: '2026-12-26'
+  expect_failed_rule: SHIP-05
+- contract: SHIP
+  request_type: customer_invoice.post
+  change:
+    invoice.vat_satang: 60000
+  expect_failed_rule: SHIP-06
+- contract: MATCH
+  request_type: supplier_invoice.post
+  change:
+    invoice.supplier_id: V-200
+  expect_failed_rule: MATCH-01
+- contract: MATCH
+  request_type: supplier_invoice.post
+  change:
+    po.is_approved: false
+  expect_failed_rule: MATCH-02
+- contract: MATCH
+  request_type: supplier_invoice.post
+  change:
+    invoice.is_duplicate: true
+  expect_failed_rule: MATCH-03
+- contract: MATCH
+  request_type: supplier_invoice.post
+  change:
+    lines.0.quantity_milli: 100000
+  expect_failed_rule: MATCH-04
+- contract: MATCH
+  request_type: supplier_invoice.post
+  change:
+    lines.0.unit_price_satang: 5100
+  expect_failed_rule: MATCH-05
+- contract: MATCH
+  request_type: supplier_invoice.post
+  change:
+    invoice.lines_satang: 470000
+  expect_failed_rule: MATCH-06
+- contract: MATCH
+  request_type: supplier_invoice.post
+  change:
+    invoice.gross_satang: 500000
+  expect_failed_rule: MATCH-07
+- contract: MATCH
+  request_type: supplier_invoice.post
+  change:
+    invoice.tax_invoice_complete: false
+  expect_failed_rule: MATCH-08
+- contract: CASH
+  request_type: customer_payment.post
+  change:
+    bank.is_credited: false
+  expect_failed_rule: CASH-01
+- contract: CASH
+  request_type: supplier_payment.post
+  change:
+    payment.amount_satang: 513601
+  expect_failed_rule: CASH-02
+- contract: CASH
+  request_type: customer_payment.post
+  change:
+    wht.expected_satang: 200000
+  expect_failed_rule: CASH-03
+- contract: CASH
+  request_type: customer_payment.post
+  change:
+    wht.has_certificate: false
+  expect_failed_rule: CASH-04
+- contract: CASH
+  request_type: supplier_payment.post
+  change:
+    invoice.is_matched: false
+  expect_failed_rule: CASH-05
+- contract: CASH
+  request_type: supplier_payment.post
+  change:
+    payment.amount_satang: 513600
+  expect_failed_rule: CASH-06
+- contract: CASH
+  request_type: supplier_payment.post
+  change:
+    supplier.days_since_bank_verified: 181
+  expect_failed_rule: CASH-07

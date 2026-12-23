@@ -1,0 +1,2823 @@
+openapi: 3.1.0
+info:
+  title: TH8 Contract Layer API
+  version: 0.1.0
+  description: ร่างสำหรับ MTO/MTS ไม่มี endpoint ที่เขียน ledger โดยตรง การลงบัญชีเกิดจากคำขอที่ผ่านสัญญาในโหมด
+    gate เท่านั้น
+servers:
+- url: https://th8.example.com
+tags:
+- name: คำขอ
+- name: สัญญา
+- name: คนตัดสิน
+- name: บัญชี
+- name: event
+paths:
+  /v1/requests:
+    get:
+      operationId: listRequests
+      summary: ค้นคำขอ
+      tags:
+      - คำขอ
+      security:
+      - oauth:
+        - read
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: request_type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: subject_ref
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      responses:
+        '200':
+          description: รายการ
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Request'
+                  next_cursor:
+                    type: string
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    post:
+      operationId: submitRequest
+      summary: ส่งคำขอ
+      tags:
+      - คำขอ
+      security:
+      - oauth:
+        - proposals.write
+      description: เลข Idempotency-Key เดิมกับเนื้อหาเดิม คืนผลเดิม ถ้าเนื้อหาต่างกันตอบ 409
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SubmitRequest'
+            examples:
+              quote.approve:
+                summary: ขออนุมัติใบเสนอราคา
+                value:
+                  request_type: quote.approve
+                  subject:
+                    type: quotation
+                    ref: QT-1001
+                  payload:
+                    quotation_ref: QT-1001
+                    customer_id: C-10
+                    item_id: FG-01
+                    bom_version: B7
+                    quantity: '8'
+                    net: '10000.00'
+                    discount_bps: 0
+                    valid_from: '2026-12-23'
+                    valid_to: '2027-01-22'
+              sales_order.accept:
+                summary: ขอรับคำสั่งขาย
+                value:
+                  request_type: sales_order.accept
+                  subject:
+                    type: sales_order
+                    ref: SO-1001
+                  payload:
+                    sales_order_ref: SO-1001
+                    flow: MTO
+                    customer_id: C-10
+                    tax_nature: sale_of_goods
+                    customer_supplies_material: false
+                    net: '10000.00'
+                    vat: '700.00'
+                    gross: '10700.00'
+                    lines:
+                    - line_no: 1
+                      item_id: FG-01
+                      quantity: '8'
+                      unit_price: '1250.00'
+                    quotation_ref: QT-1001
+              forecast.release:
+                summary: ขอปล่อยพยากรณ์
+                value:
+                  request_type: forecast.release
+                  subject:
+                    type: forecast_period
+                    ref: FC:FG-01:2026-12-01
+                  payload:
+                    item_id: FG-01
+                    period_start: '2026-12-01'
+                    quantity: '10'
+                    owner_id: u-planner
+              plan.release:
+                summary: ขอปล่อยแผนวัสดุ
+                value:
+                  request_type: plan.release
+                  subject:
+                    type: planning_run
+                    ref: RUN-1001
+                  payload:
+                    planning_run_ref: RUN-1001
+                    flow: MTO
+                    supplies:
+                    - plan_ref: PL-1001-1
+                      kind: make
+                      item_id: FG-01
+                      quantity: '8'
+                      demand_ref: SO-1001
+                      need_date: '2027-01-12'
+                      sales_order_ref: SO-1001
+                    - plan_ref: PL-1001-2
+                      kind: buy
+                      item_id: RM-01
+                      quantity: '100'
+                      demand_ref: SO-1001
+                      need_date: '2027-01-12'
+                      sales_order_ref: SO-1001
+              purchase_order.approve:
+                summary: ขออนุมัติใบสั่งซื้อ
+                value:
+                  request_type: purchase_order.approve
+                  subject:
+                    type: purchase_order
+                    ref: PO-1001
+                  payload:
+                    purchase_order_ref: PO-1001
+              production_order.release:
+                summary: ขอปล่อยใบสั่งผลิต
+                value:
+                  request_type: production_order.release
+                  subject:
+                    type: production_order
+                    ref: MO-1001
+                  payload:
+                    production_order_ref: MO-1001
+              quality.record:
+                summary: ขอบันทึกผลตรวจคุณภาพ
+                value:
+                  request_type: quality.record
+                  subject:
+                    type: quality_lot
+                    ref: LOT-1001
+                  payload:
+                    lot_ref: LOT-1001
+                    stage: incoming
+                    accepted_quantity: '96'
+                    rejected_quantity: '4'
+              goods_receipt.post:
+                summary: ขอรับของเข้าคลัง
+                value:
+                  request_type: goods_receipt.post
+                  subject:
+                    type: purchase_order
+                    ref: PO-1001
+                  payload:
+                    purchase_order_ref: PO-1001
+                    delivery_note_no: DN-1001
+                    plan_ref: PL-1001-2
+                    posting_date: '2026-12-23'
+                    lines:
+                    - po_line_no: 1
+                      quantity: '100'
+                      lot_ref: LOT-1001
+              supplier_return.post:
+                summary: ขอคืนของให้ผู้ขาย
+                value:
+                  request_type: supplier_return.post
+                  subject:
+                    type: purchase_order
+                    ref: PO-1001
+                  payload:
+                    purchase_order_ref: PO-1001
+                    posting_date: '2026-12-23'
+                    lines:
+                    - po_line_no: 1
+                      lot_ref: LOT-1001
+                      quantity: '4'
+                      reason_code: damaged
+              material_issue.post:
+                summary: ขอเบิกวัสดุเข้าผลิต
+                value:
+                  request_type: material_issue.post
+                  subject:
+                    type: production_order
+                    ref: MO-1001
+                  payload:
+                    production_order_ref: MO-1001
+                    posting_date: '2026-12-23'
+                    lines:
+                    - item_id: RM-01
+                      lot_ref: LOT-1001
+                      quantity: '96'
+              production.confirm:
+                summary: ขอยืนยันผลผลิต
+                value:
+                  request_type: production.confirm
+                  subject:
+                    type: production_order
+                    ref: MO-1001
+                  payload:
+                    production_order_ref: MO-1001
+                    posting_date: '2026-12-23'
+                    quantity: '8'
+                    scrap_quantity: '0'
+                    labour_minutes: 480
+                    machine_minutes: 320
+              finished_goods.receive:
+                summary: ขอรับสินค้าสำเร็จรูปเข้าคลัง
+                value:
+                  request_type: finished_goods.receive
+                  subject:
+                    type: production_order
+                    ref: MO-1001
+                  payload:
+                    production_order_ref: MO-1001
+                    posting_date: '2026-12-23'
+                    quantity: '8'
+                    lot_ref: FGL-1001
+                    sales_order_ref: SO-1001
+              goods_issue.post:
+                summary: ขอส่งของให้ลูกค้า
+                value:
+                  request_type: goods_issue.post
+                  subject:
+                    type: sales_order
+                    ref: SO-1001
+                  payload:
+                    sales_order_ref: SO-1001
+                    posting_date: '2026-12-23'
+                    lines:
+                    - so_line_no: 1
+                      lot_ref: FGL-1001
+                      quantity: '8'
+              customer_invoice.post:
+                summary: ขอวางบิลลูกค้า
+                value:
+                  request_type: customer_invoice.post
+                  subject:
+                    type: sales_order
+                    ref: SO-1001
+                  payload:
+                    sales_order_ref: SO-1001
+                    delivery_ref: GOODS_ISSUE-0006
+                    invoice_date: '2026-12-23'
+                    net: '10000.00'
+                    vat: '700.00'
+                    gross: '10700.00'
+                    lines:
+                    - so_line_no: 1
+                      quantity: '8'
+                      unit_price: '1250.00'
+              customer_payment.post:
+                summary: ขอบันทึกรับเงินลูกค้า
+                value:
+                  request_type: customer_payment.post
+                  subject:
+                    type: customer_invoice
+                    ref: CUSTOMER_INVOICE-0007
+                  payload:
+                    invoice_ref: CUSTOMER_INVOICE-0007
+                    bank_ref: BK-1001
+                    payment_date: '2026-12-23'
+                    amount: '10700.00'
+                    wht: '0.00'
+              supplier_invoice.post:
+                summary: ขอตั้งเจ้าหนี้
+                value:
+                  request_type: supplier_invoice.post
+                  subject:
+                    type: purchase_order
+                    ref: PO-1001
+                  payload:
+                    purchase_order_ref: PO-1001
+                    supplier_id: V-100
+                    invoice_no: INV-1001
+                    invoice_date: '2026-12-23'
+                    currency: THB
+                    tax_invoice_complete: true
+                    net: '5000.00'
+                    vat: '350.00'
+                    gross: '5350.00'
+                    lines:
+                    - po_line_no: 1
+                      quantity: '100'
+                      unit_price: '50.00'
+              supplier_payment.post:
+                summary: ขอจ่ายผู้ขาย
+                value:
+                  request_type: supplier_payment.post
+                  subject:
+                    type: supplier_invoice
+                    ref: SUPPLIER_INVOICE-0009
+                  payload:
+                    invoice_ref: SUPPLIER_INVOICE-0009
+                    payment_date: '2026-12-23'
+                    amount: '5136.00'
+                    wht: '0.00'
+              invoiceOverReceived:
+                summary: วางบิล 100 แต่รับจริง 96
+                value:
+                  request_type: supplier_invoice.post
+                  subject:
+                    type: purchase_order
+                    ref: PO-1001
+                  agent_run_id: 0199b3a0-1111-7000-8000-000000000001
+                  evidence:
+                  - field_path: /lines/0/quantity
+                    document_id: 0199b3a0-2222-7000-8000-000000000001
+                    quote: จำนวน 100 ชิ้น
+                    confidence: 0.98
+                  payload:
+                    purchase_order_ref: PO-1001
+                    supplier_id: V-100
+                    invoice_no: INV-778
+                    invoice_date: '2026-12-20'
+                    currency: THB
+                    tax_invoice_complete: true
+                    net: '5000.00'
+                    vat: '350.00'
+                    gross: '5350.00'
+                    lines:
+                    - po_line_no: 1
+                      quantity: '100'
+                      unit_price: '50.00'
+      responses:
+        '202':
+          description: รับคำขอแล้ว ติดตามผลด้วย GET หรือ event
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /v1/documents:
+    post:
+      operationId: registerDocument
+      summary: ลงทะเบียนเอกสารต้นทาง
+      tags:
+      - คำขอ
+      security:
+      - oauth:
+        - proposals.write
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewDocument'
+      responses:
+        '201':
+          description: ได้ลิงก์อัปโหลด
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /v1/erp-changes:
+    post:
+      operationId: ingestErpChange
+      summary: รับแจ้งจาก ERP ว่ามีเอกสารเปลี่ยน ใช้ในโหมดเฝ้าดูและการกระทบยอด
+      tags:
+      - บัญชี
+      security:
+      - oauth:
+        - integrations.manage
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErpChange'
+      responses:
+        '202':
+          description: รับแล้ว
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /v1/requests/{request_id}:
+    parameters:
+    - name: request_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getRequest
+      summary: ดูสถานะและคำตัดสินของคำขอ
+      tags:
+      - คำขอ
+      security:
+      - oauth:
+        - read
+      responses:
+        '200':
+          description: คำขอ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Request'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/contracts:
+    get:
+      operationId: listContracts
+      summary: ดูสัญญาทั้งหมด
+      tags:
+      - สัญญา
+      security:
+      - oauth:
+        - read
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      responses:
+        '200':
+          description: รายการ
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Contract'
+                  next_cursor:
+                    type: string
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /v1/contracts/{code}/evaluate:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+        enum:
+        - PRICE
+        - FORECAST
+        - ORDER
+        - PLAN
+        - BUY
+        - QUALITY
+        - MAKE
+        - SHIP
+        - MATCH
+        - CASH
+    post:
+      operationId: evaluateContract
+      summary: ลองตรวจ ไม่บันทึกและไม่ลงบัญชี
+      tags:
+      - คำขอ
+      security:
+      - oauth:
+        - proposals.write
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvaluateRequest'
+      responses:
+        '200':
+          description: ผลตรวจ
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evaluation'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+  /v1/contracts/{code}/versions:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+        enum:
+        - PRICE
+        - FORECAST
+        - ORDER
+        - PLAN
+        - BUY
+        - QUALITY
+        - MAKE
+        - SHIP
+        - MATCH
+        - CASH
+    get:
+      operationId: listVersions
+      summary: ดูกติกาทุกเวอร์ชัน
+      tags:
+      - สัญญา
+      security:
+      - oauth:
+        - read
+      parameters:
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      responses:
+        '200':
+          description: รายการ
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ContractVersion'
+                  next_cursor:
+                    type: string
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+    post:
+      operationId: draftVersion
+      summary: ร่างกติกาเวอร์ชันใหม่
+      tags:
+      - สัญญา
+      security:
+      - oauth:
+        - contracts.write
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewVersion'
+      responses:
+        '201':
+          description: ร่างแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractVersion'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /v1/contracts/{code}/versions/{version}/approve:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+        enum:
+        - PRICE
+        - FORECAST
+        - ORDER
+        - PLAN
+        - BUY
+        - QUALITY
+        - MAKE
+        - SHIP
+        - MATCH
+        - CASH
+    - name: version
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      operationId: approveVersion
+      summary: อนุมัติกติกา ผู้อนุมัติต้องไม่ใช่ผู้ร่าง
+      tags:
+      - สัญญา
+      security:
+      - oauth:
+        - contracts.approve
+      responses:
+        '200':
+          description: อนุมัติแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractVersion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/contracts/{code}/versions/{version}/activate:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+        enum:
+        - PRICE
+        - FORECAST
+        - ORDER
+        - PLAN
+        - BUY
+        - QUALITY
+        - MAKE
+        - SHIP
+        - MATCH
+        - CASH
+    - name: version
+      in: path
+      required: true
+      schema:
+        type: integer
+    post:
+      operationId: activateVersion
+      summary: เปิดใช้กติกา เลือกโหมดเฝ้าดูหรือเป็นประตู
+      tags:
+      - สัญญา
+      security:
+      - oauth:
+        - contracts.approve
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Activation'
+      responses:
+        '200':
+          description: เปิดใช้แล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractVersion'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/contracts/{code}/replays:
+    parameters:
+    - name: code
+      in: path
+      required: true
+      schema:
+        type: string
+        enum:
+        - PRICE
+        - FORECAST
+        - ORDER
+        - PLAN
+        - BUY
+        - QUALITY
+        - MAKE
+        - SHIP
+        - MATCH
+        - CASH
+    post:
+      operationId: startReplay
+      summary: ลองกติกากับข้อมูลเก่า
+      tags:
+      - สัญญา
+      security:
+      - oauth:
+        - contracts.write
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewReplay'
+      responses:
+        '202':
+          description: เริ่มแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Replay'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+  /v1/replays/{replay_id}:
+    parameters:
+    - name: replay_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getReplay
+      summary: ดูผลการลอง
+      tags:
+      - สัญญา
+      security:
+      - oauth:
+        - read
+      responses:
+        '200':
+          description: ผล
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Replay'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/review-tasks:
+    get:
+      operationId: listReviewTasks
+      summary: ดูคิวงานรอตัดสิน
+      tags:
+      - คนตัดสิน
+      security:
+      - oauth:
+        - read
+      parameters:
+      - name: queue
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - open
+          - approved_exception
+          - rejected
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      responses:
+        '200':
+          description: คิว
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReviewTask'
+                  next_cursor:
+                    type: string
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /v1/review-tasks/{task_id}/actions:
+    parameters:
+    - name: task_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: decideReviewTask
+      summary: ตัดสินพร้อมเหตุผล
+      tags:
+      - คนตัดสิน
+      security:
+      - oauth:
+        - reviews.decide
+      description: ผู้เสนอตัดสินคำขอของตัวเองไม่ได้ และกติกาแบบ block ยกเว้นไม่ได้
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewAction'
+      responses:
+        '200':
+          description: บันทึกแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewTask'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/postings/{posting_id}:
+    parameters:
+    - name: posting_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    get:
+      operationId: getPosting
+      summary: ดูผลการลงบัญชีและเลขเอกสารใน ERP
+      tags:
+      - บัญชี
+      security:
+      - oauth:
+        - read
+      responses:
+        '200':
+          description: ผล
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Posting'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/postings/{posting_id}/retry:
+    parameters:
+    - name: posting_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: retryPosting
+      summary: ส่งซ้ำหลังแก้เหตุใน ERP ใช้เลขเดิม
+      tags:
+      - บัญชี
+      security:
+      - oauth:
+        - reviews.decide
+      responses:
+        '202':
+          description: รับแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Posting'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/reconciliation-items/{item_id}/resolve:
+    parameters:
+    - name: item_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    post:
+      operationId: resolveReconciliationItem
+      summary: ปิดรายการพร้อมเหตุผล
+      tags:
+      - บัญชี
+      security:
+      - oauth:
+        - reviews.decide
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Resolution'
+      responses:
+        '200':
+          description: ปิดแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReconciliationItem'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+  /v1/reconciliation-items:
+    get:
+      operationId: listReconciliationItems
+      summary: ดูรายการที่ TH8 กับ ERP ไม่ตรงกัน
+      tags:
+      - บัญชี
+      security:
+      - oauth:
+        - read
+      parameters:
+      - name: run_date
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - open
+          - resolved
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      responses:
+        '200':
+          description: รายการ
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReconciliationItem'
+                  next_cursor:
+                    type: string
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /v1/events:
+    get:
+      operationId: listEvents
+      summary: อ่าน event ต่อจากจุดเดิม
+      tags:
+      - event
+      security:
+      - oauth:
+        - read
+      parameters:
+      - name: type
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 200
+          default: 50
+      responses:
+        '200':
+          description: event ตามลำดับ
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                - items
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CloudEvent'
+                  next_cursor:
+                    type: string
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /v1/webhooks/{webhook_id}:
+    parameters:
+    - name: webhook_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    delete:
+      operationId: deleteWebhook
+      summary: เลิกรับ event
+      tags:
+      - event
+      security:
+      - oauth:
+        - integrations.manage
+      responses:
+        '204':
+          description: ลบแล้ว
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+  /v1/webhooks:
+    post:
+      operationId: createWebhook
+      summary: สมัครรับ event
+      tags:
+      - event
+      security:
+      - oauth:
+        - integrations.manage
+      parameters:
+      - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewWebhook'
+      responses:
+        '201':
+          description: สมัครแล้ว
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Webhook'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+components:
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://th8.example.com/oauth/token
+          scopes:
+            proposals.write: ส่งคำขอ และลองตรวจ (agent ได้แค่นี้กับ read)
+            read: อ่านข้อมูล
+            integrations.manage: ตั้งค่า webhook
+        authorizationCode:
+          authorizationUrl: https://th8.example.com/oauth/authorize
+          tokenUrl: https://th8.example.com/oauth/token
+          scopes:
+            proposals.write: ส่งคำขอ และลองตรวจ (agent ได้แค่นี้กับ read)
+            read: อ่านข้อมูล
+            reviews.decide: ตัดสินงานในคิว (คนเท่านั้น)
+            contracts.write: ร่างกติกาและลองย้อนหลัง
+            contracts.approve: อนุมัติและเปิดใช้กติกา (คนเท่านั้น)
+            integrations.manage: ตั้งค่า webhook
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 128
+  responses:
+    E400:
+      description: รูปแบบไม่ถูกต้อง
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    E401:
+      description: ยังไม่ยืนยันตัวตน
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    E403:
+      description: ไม่มีสิทธิ์
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    E404:
+      description: ไม่พบ
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    E409:
+      description: ขัดกับสถานะปัจจุบัน หรือใช้ Idempotency-Key เดิมกับเนื้อหาอื่น
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    E422:
+      description: ข้อมูลอ้างอิงไม่พบใน ERP
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Money:
+      type: string
+      pattern: ^-?\d{1,16}\.\d{2}$
+      description: บาท ทศนิยม 2 ตำแหน่ง ส่งเป็น string กันการปัดเศษ
+      examples:
+      - '5136.00'
+    Quantity:
+      type: string
+      pattern: ^\d{1,15}(\.\d{1,3})?$
+      description: จำนวน ไม่เกิน 3 ตำแหน่ง ในหน่วยหลักของสินค้า
+      examples:
+      - '96'
+    QuotePayload:
+      type: object
+      additionalProperties: false
+      required:
+      - quotation_ref
+      - customer_id
+      - item_id
+      - bom_version
+      - quantity
+      - net
+      - discount_bps
+      - valid_from
+      - valid_to
+      properties:
+        quotation_ref:
+          type: string
+        customer_id:
+          type: string
+        item_id:
+          type: string
+        bom_version:
+          type: string
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        net:
+          $ref: '#/components/schemas/Money'
+        discount_bps:
+          type: integer
+          minimum: 0
+          maximum: 10000
+        valid_from:
+          type: string
+          format: date
+        valid_to:
+          type: string
+          format: date
+    SalesOrderPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - sales_order_ref
+      - flow
+      - customer_id
+      - tax_nature
+      - customer_supplies_material
+      - net
+      - vat
+      - gross
+      - lines
+      properties:
+        sales_order_ref:
+          type: string
+        flow:
+          type: string
+          enum:
+          - MTO
+          - MTS
+        customer_id:
+          type: string
+        quotation_ref:
+          type: string
+          description: ต้องมีเมื่อเป็น MTO
+        tax_nature:
+          type: string
+          enum:
+          - sale_of_goods
+          - hire_of_work
+          description: ขายสินค้า หรือจ้างทำของ
+        customer_supplies_material:
+          type: boolean
+        net:
+          $ref: '#/components/schemas/Money'
+        vat:
+          $ref: '#/components/schemas/Money'
+        gross:
+          $ref: '#/components/schemas/Money'
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - line_no
+            - item_id
+            - quantity
+            - unit_price
+            properties:
+              line_no:
+                type: integer
+              item_id:
+                type: string
+              quantity:
+                $ref: '#/components/schemas/Quantity'
+              unit_price:
+                type: string
+                pattern: ^\d{1,14}\.\d{2,4}$
+          minItems: 1
+    ForecastPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - item_id
+      - period_start
+      - quantity
+      - owner_id
+      properties:
+        item_id:
+          type: string
+        period_start:
+          type: string
+          format: date
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        owner_id:
+          type: string
+    PlanPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - planning_run_ref
+      - flow
+      - supplies
+      properties:
+        planning_run_ref:
+          type: string
+        flow:
+          type: string
+          enum:
+          - MTO
+          - MTS
+        supplies:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - plan_ref
+            - kind
+            - item_id
+            - quantity
+            - demand_ref
+            - need_date
+            properties:
+              plan_ref:
+                type: string
+              kind:
+                type: string
+                enum:
+                - buy
+                - make
+              item_id:
+                type: string
+              quantity:
+                $ref: '#/components/schemas/Quantity'
+              demand_ref:
+                type: string
+                description: เลขคำสั่งขาย หรือ FC:สินค้า:วันเริ่มงวด
+              sales_order_ref:
+                type: string
+              need_date:
+                type: string
+                format: date
+          minItems: 1
+    PurchaseOrderApprovalPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - purchase_order_ref
+      properties:
+        purchase_order_ref:
+          type: string
+      description: ผู้อนุมัติคือผู้ที่ยืนยันตัวตนเข้ามา ไม่รับชื่อจาก payload
+    ProductionReleasePayload:
+      type: object
+      additionalProperties: false
+      required:
+      - production_order_ref
+      properties:
+        production_order_ref:
+          type: string
+    QualityPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - lot_ref
+      - stage
+      - accepted_quantity
+      - rejected_quantity
+      properties:
+        lot_ref:
+          type: string
+        stage:
+          type: string
+          enum:
+          - incoming
+          - final
+        accepted_quantity:
+          $ref: '#/components/schemas/Quantity'
+        rejected_quantity:
+          $ref: '#/components/schemas/Quantity'
+      description: ผู้ตรวจคือผู้ที่ยืนยันตัวตนเข้ามา
+    GoodsReceiptPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - purchase_order_ref
+      - delivery_note_no
+      - posting_date
+      - lines
+      properties:
+        purchase_order_ref:
+          type: string
+        delivery_note_no:
+          type: string
+        plan_ref:
+          type: string
+        posting_date:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - po_line_no
+            - quantity
+            - lot_ref
+            properties:
+              po_line_no:
+                type: integer
+              quantity:
+                $ref: '#/components/schemas/Quantity'
+              lot_ref:
+                type: string
+          minItems: 1
+    SupplierReturnPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - purchase_order_ref
+      - posting_date
+      - lines
+      properties:
+        purchase_order_ref:
+          type: string
+        posting_date:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - po_line_no
+            - lot_ref
+            - quantity
+            - reason_code
+            properties:
+              po_line_no:
+                type: integer
+              lot_ref:
+                type: string
+              quantity:
+                $ref: '#/components/schemas/Quantity'
+              reason_code:
+                type: string
+          minItems: 1
+    MaterialIssuePayload:
+      type: object
+      additionalProperties: false
+      required:
+      - production_order_ref
+      - posting_date
+      - lines
+      properties:
+        production_order_ref:
+          type: string
+        posting_date:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - item_id
+            - lot_ref
+            - quantity
+            properties:
+              item_id:
+                type: string
+              lot_ref:
+                type: string
+              quantity:
+                $ref: '#/components/schemas/Quantity'
+          minItems: 1
+    ProductionConfirmPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - production_order_ref
+      - posting_date
+      - quantity
+      - scrap_quantity
+      - labour_minutes
+      - machine_minutes
+      properties:
+        production_order_ref:
+          type: string
+        posting_date:
+          type: string
+          format: date
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        scrap_quantity:
+          $ref: '#/components/schemas/Quantity'
+        labour_minutes:
+          type: integer
+          minimum: 0
+        machine_minutes:
+          type: integer
+          minimum: 0
+    FinishedGoodsPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - production_order_ref
+      - posting_date
+      - quantity
+      - lot_ref
+      properties:
+        production_order_ref:
+          type: string
+        posting_date:
+          type: string
+          format: date
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        lot_ref:
+          type: string
+        sales_order_ref:
+          type: string
+          description: ต้องมีเมื่อเป็น MTO
+    GoodsIssuePayload:
+      type: object
+      additionalProperties: false
+      required:
+      - sales_order_ref
+      - posting_date
+      - lines
+      properties:
+        sales_order_ref:
+          type: string
+        posting_date:
+          type: string
+          format: date
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - so_line_no
+            - lot_ref
+            - quantity
+            properties:
+              so_line_no:
+                type: integer
+              lot_ref:
+                type: string
+              quantity:
+                $ref: '#/components/schemas/Quantity'
+          minItems: 1
+    CustomerInvoicePayload:
+      type: object
+      additionalProperties: false
+      required:
+      - sales_order_ref
+      - delivery_ref
+      - invoice_date
+      - net
+      - vat
+      - gross
+      - lines
+      properties:
+        sales_order_ref:
+          type: string
+        delivery_ref:
+          type: string
+        invoice_date:
+          type: string
+          format: date
+        net:
+          $ref: '#/components/schemas/Money'
+        vat:
+          $ref: '#/components/schemas/Money'
+        gross:
+          $ref: '#/components/schemas/Money'
+        lines:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required:
+            - so_line_no
+            - quantity
+            - unit_price
+            properties:
+              so_line_no:
+                type: integer
+              quantity:
+                $ref: '#/components/schemas/Quantity'
+              unit_price:
+                type: string
+                pattern: ^\d{1,14}\.\d{2,4}$
+          minItems: 1
+    CustomerPaymentPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - invoice_ref
+      - bank_ref
+      - payment_date
+      - amount
+      - wht
+      properties:
+        invoice_ref:
+          type: string
+        bank_ref:
+          type: string
+        payment_date:
+          type: string
+          format: date
+        amount:
+          $ref: '#/components/schemas/Money'
+        wht:
+          $ref: '#/components/schemas/Money'
+        wht_certificate_no:
+          type: string
+    SupplierPaymentPayload:
+      type: object
+      additionalProperties: false
+      required:
+      - invoice_ref
+      - payment_date
+      - amount
+      - wht
+      properties:
+        invoice_ref:
+          type: string
+        payment_date:
+          type: string
+          format: date
+        amount:
+          $ref: '#/components/schemas/Money'
+        wht:
+          $ref: '#/components/schemas/Money'
+      description: เลขบัญชีปลายทางดึงจากข้อมูลหลักใน ERP เท่านั้น
+    InvoiceLine:
+      type: object
+      additionalProperties: false
+      required:
+      - po_line_no
+      - quantity
+      - unit_price
+      properties:
+        po_line_no:
+          type: integer
+        quantity:
+          $ref: '#/components/schemas/Quantity'
+        unit_price:
+          type: string
+          pattern: ^\d{1,14}\.\d{2,4}$
+    SupplierInvoicePayload:
+      type: object
+      additionalProperties: false
+      required:
+      - purchase_order_ref
+      - supplier_id
+      - invoice_no
+      - invoice_date
+      - currency
+      - tax_invoice_complete
+      - net
+      - vat
+      - gross
+      - lines
+      properties:
+        purchase_order_ref:
+          type: string
+        supplier_id:
+          type: string
+        invoice_no:
+          type: string
+        invoice_date:
+          type: string
+          format: date
+        currency:
+          type: string
+          enum:
+          - THB
+        tax_invoice_complete:
+          type: boolean
+          description: ใบกำกับภาษีมีรายการครบตามมาตรา 86/4
+        net:
+          $ref: '#/components/schemas/Money'
+        vat:
+          $ref: '#/components/schemas/Money'
+        gross:
+          $ref: '#/components/schemas/Money'
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvoiceLine'
+          minItems: 1
+    Evidence:
+      type: object
+      additionalProperties: false
+      required:
+      - field_path
+      - document_id
+      properties:
+        field_path:
+          type: string
+        document_id:
+          type: string
+          format: uuid
+        quote:
+          type: string
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+    SubmitRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - request_type
+      - subject
+      - payload
+      properties:
+        request_type:
+          type: string
+          enum:
+          - quote.approve
+          - sales_order.accept
+          - forecast.release
+          - plan.release
+          - purchase_order.approve
+          - production_order.release
+          - quality.record
+          - goods_receipt.post
+          - supplier_return.post
+          - material_issue.post
+          - production.confirm
+          - finished_goods.receive
+          - goods_issue.post
+          - customer_invoice.post
+          - customer_payment.post
+          - supplier_invoice.post
+          - supplier_payment.post
+        subject:
+          type: object
+          additionalProperties: false
+          required:
+          - type
+          - ref
+          properties:
+            type:
+              type: string
+            ref:
+              type: string
+        flow:
+          type: string
+          enum:
+          - MTO
+          - MTS
+        agent_run_id:
+          type: string
+          format: uuid
+          description: ต้องส่งเมื่อผู้เรียกเป็น agent
+        supersedes_request_id:
+          type: string
+          format: uuid
+        evidence:
+          type: array
+          items:
+            $ref: '#/components/schemas/Evidence'
+        payload:
+          type: object
+          description: รูปแบบขึ้นกับ request_type
+      allOf:
+      - if:
+          properties:
+            request_type:
+              const: quote.approve
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/QuotePayload'
+            subject:
+              properties:
+                type:
+                  const: quotation
+      - if:
+          properties:
+            request_type:
+              const: sales_order.accept
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/SalesOrderPayload'
+            subject:
+              properties:
+                type:
+                  const: sales_order
+      - if:
+          properties:
+            request_type:
+              const: forecast.release
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/ForecastPayload'
+            subject:
+              properties:
+                type:
+                  const: forecast_period
+      - if:
+          properties:
+            request_type:
+              const: plan.release
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/PlanPayload'
+            subject:
+              properties:
+                type:
+                  const: planning_run
+      - if:
+          properties:
+            request_type:
+              const: purchase_order.approve
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/PurchaseOrderApprovalPayload'
+            subject:
+              properties:
+                type:
+                  const: purchase_order
+      - if:
+          properties:
+            request_type:
+              const: production_order.release
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/ProductionReleasePayload'
+            subject:
+              properties:
+                type:
+                  const: production_order
+      - if:
+          properties:
+            request_type:
+              const: quality.record
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/QualityPayload'
+            subject:
+              properties:
+                type:
+                  const: quality_lot
+      - if:
+          properties:
+            request_type:
+              const: goods_receipt.post
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/GoodsReceiptPayload'
+            subject:
+              properties:
+                type:
+                  const: purchase_order
+      - if:
+          properties:
+            request_type:
+              const: supplier_return.post
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/SupplierReturnPayload'
+            subject:
+              properties:
+                type:
+                  const: purchase_order
+      - if:
+          properties:
+            request_type:
+              const: material_issue.post
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/MaterialIssuePayload'
+            subject:
+              properties:
+                type:
+                  const: production_order
+      - if:
+          properties:
+            request_type:
+              const: production.confirm
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/ProductionConfirmPayload'
+            subject:
+              properties:
+                type:
+                  const: production_order
+      - if:
+          properties:
+            request_type:
+              const: finished_goods.receive
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/FinishedGoodsPayload'
+            subject:
+              properties:
+                type:
+                  const: production_order
+      - if:
+          properties:
+            request_type:
+              const: goods_issue.post
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/GoodsIssuePayload'
+            subject:
+              properties:
+                type:
+                  const: sales_order
+      - if:
+          properties:
+            request_type:
+              const: customer_invoice.post
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/CustomerInvoicePayload'
+            subject:
+              properties:
+                type:
+                  const: sales_order
+      - if:
+          properties:
+            request_type:
+              const: customer_payment.post
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/CustomerPaymentPayload'
+            subject:
+              properties:
+                type:
+                  const: customer_invoice
+      - if:
+          properties:
+            request_type:
+              const: supplier_invoice.post
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/SupplierInvoicePayload'
+            subject:
+              properties:
+                type:
+                  const: purchase_order
+      - if:
+          properties:
+            request_type:
+              const: supplier_payment.post
+          required:
+          - request_type
+        then:
+          properties:
+            payload:
+              $ref: '#/components/schemas/SupplierPaymentPayload'
+            subject:
+              properties:
+                type:
+                  const: supplier_invoice
+    RuleResult:
+      type: object
+      additionalProperties: false
+      required:
+      - rule_id
+      - passed
+      - on_fail
+      properties:
+        rule_id:
+          type: string
+        passed:
+          type: boolean
+        on_fail:
+          type: string
+          enum:
+          - review
+          - block
+        message:
+          type: string
+    Decision:
+      type: object
+      additionalProperties: false
+      required:
+      - decision_id
+      - contract_code
+      - version
+      - mode
+      - outcome
+      - rule_results
+      - decided_at
+      properties:
+        decision_id:
+          type: string
+          format: uuid
+        contract_code:
+          type: string
+          enum:
+          - PRICE
+          - FORECAST
+          - ORDER
+          - PLAN
+          - BUY
+          - QUALITY
+          - MAKE
+          - SHIP
+          - MATCH
+          - CASH
+        version:
+          type: integer
+        mode:
+          type: string
+          enum:
+          - observe
+          - gate
+        outcome:
+          type: string
+          enum:
+          - pass
+          - review
+          - block
+        rule_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleResult'
+        review_task_id:
+          type: string
+          format: uuid
+        decided_at:
+          type: string
+          format: date-time
+    Request:
+      type: object
+      additionalProperties: false
+      required:
+      - request_id
+      - request_type
+      - status
+      - subject
+      - proposed_by
+      - correlation_id
+      - decisions
+      - created_at
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        request_type:
+          type: string
+        status:
+          type: string
+          enum:
+          - received
+          - in_review
+          - blocked
+          - rejected
+          - passed
+          - posting
+          - posted
+          - posting_failed
+          - posting_unknown
+          - observed
+        subject:
+          type: object
+          additionalProperties: false
+          required:
+          - type
+          - ref
+          properties:
+            type:
+              type: string
+            ref:
+              type: string
+        proposed_by:
+          type: object
+          additionalProperties: false
+          required:
+          - type
+          - id
+          properties:
+            type:
+              type: string
+              enum:
+              - agent
+              - user
+              - system
+            id:
+              type: string
+        correlation_id:
+          type: string
+          format: uuid
+        decisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Decision'
+        posting_id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+    EvaluateRequest:
+      type: object
+      additionalProperties: false
+      required:
+      - request_type
+      - subject
+      - payload
+      properties:
+        version:
+          type: integer
+        request_type:
+          type: string
+        subject:
+          type: object
+          additionalProperties: false
+          required:
+          - type
+          - ref
+          properties:
+            type:
+              type: string
+            ref:
+              type: string
+        payload:
+          type: object
+    Evaluation:
+      type: object
+      additionalProperties: false
+      required:
+      - contract_code
+      - version
+      - outcome
+      - rule_results
+      properties:
+        contract_code:
+          type: string
+          enum:
+          - PRICE
+          - FORECAST
+          - ORDER
+          - PLAN
+          - BUY
+          - QUALITY
+          - MAKE
+          - SHIP
+          - MATCH
+          - CASH
+        version:
+          type: integer
+        outcome:
+          type: string
+          enum:
+          - pass
+          - review
+          - block
+        rule_results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RuleResult'
+    Rule:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - name_th
+      - applies_to
+      - when
+      - on_fail
+      properties:
+        id:
+          type: string
+        name_th:
+          type: string
+        applies_to:
+          type: array
+          items:
+            type: string
+        when:
+          type: string
+          description: CEL expression ที่ต้องเป็นจริง
+        on_fail:
+          type: string
+          enum:
+          - review
+          - block
+    ContractVersion:
+      type: object
+      additionalProperties: false
+      required:
+      - contract_code
+      - version
+      - status
+      - mode
+      - params
+      - rules
+      - content_sha256
+      - created_by
+      properties:
+        contract_code:
+          type: string
+          enum:
+          - PRICE
+          - FORECAST
+          - ORDER
+          - PLAN
+          - BUY
+          - QUALITY
+          - MAKE
+          - SHIP
+          - MATCH
+          - CASH
+        version:
+          type: integer
+        status:
+          type: string
+          enum:
+          - draft
+          - approved
+          - active
+          - retired
+        mode:
+          type: string
+          enum:
+          - observe
+          - gate
+        params:
+          type: object
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+        content_sha256:
+          type: string
+        effective_from:
+          type: string
+          format: date-time
+        created_by:
+          type: string
+        approved_by:
+          type: string
+    NewVersion:
+      type: object
+      additionalProperties: false
+      required:
+      - params
+      - rules
+      properties:
+        params:
+          type: object
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+          minItems: 1
+    Activation:
+      type: object
+      additionalProperties: false
+      required:
+      - effective_from
+      - mode
+      properties:
+        effective_from:
+          type: string
+          format: date-time
+        mode:
+          type: string
+          enum:
+          - observe
+          - gate
+    NewReplay:
+      type: object
+      additionalProperties: false
+      required:
+      - candidate_version
+      - period_from
+      - period_to
+      properties:
+        candidate_version:
+          type: integer
+        baseline_version:
+          type: integer
+        period_from:
+          type: string
+          format: date
+        period_to:
+          type: string
+          format: date
+    Replay:
+      type: object
+      additionalProperties: false
+      required:
+      - replay_id
+      - contract_code
+      - candidate_version
+      - status
+      properties:
+        replay_id:
+          type: string
+          format: uuid
+        contract_code:
+          type: string
+          enum:
+          - PRICE
+          - FORECAST
+          - ORDER
+          - PLAN
+          - BUY
+          - QUALITY
+          - MAKE
+          - SHIP
+          - MATCH
+          - CASH
+        candidate_version:
+          type: integer
+        baseline_version:
+          type: integer
+        status:
+          type: string
+          enum:
+          - running
+          - completed
+          - failed
+        cases_total:
+          type: integer
+        cases_changed:
+          type: integer
+        amount_changed:
+          $ref: '#/components/schemas/Money'
+    ReviewTask:
+      type: object
+      additionalProperties: false
+      required:
+      - task_id
+      - request_id
+      - queue
+      - status
+      - due_at
+      - decision
+      properties:
+        task_id:
+          type: string
+          format: uuid
+        request_id:
+          type: string
+          format: uuid
+        queue:
+          type: string
+        status:
+          type: string
+          enum:
+          - open
+          - approved_exception
+          - rejected
+        due_at:
+          type: string
+          format: date-time
+        decision:
+          $ref: '#/components/schemas/Decision'
+    ReviewAction:
+      type: object
+      additionalProperties: false
+      required:
+      - action
+      - reason_code
+      properties:
+        action:
+          type: string
+          enum:
+          - approve_exception
+          - reject
+          - request_info
+        reason_code:
+          type: string
+        reason_text:
+          type: string
+        suggest_rule_change:
+          type: boolean
+    Posting:
+      type: object
+      additionalProperties: false
+      required:
+      - posting_id
+      - request_id
+      - posting_type
+      - status
+      - attempts
+      properties:
+        posting_id:
+          type: string
+          format: uuid
+        request_id:
+          type: string
+          format: uuid
+        posting_type:
+          type: string
+          enum:
+          - goods_receipt
+          - supplier_return
+          - material_issue
+          - production_confirmation
+          - finished_goods_receipt
+          - goods_issue
+          - customer_invoice
+          - customer_payment
+          - supplier_invoice
+          - supplier_payment
+        status:
+          type: string
+          enum:
+          - pending
+          - sent
+          - posted
+          - failed
+          - unknown
+        attempts:
+          type: integer
+        erp_system:
+          type: string
+        erp_document_no:
+          type: string
+        posted_at:
+          type: string
+          format: date-time
+    ReconciliationItem:
+      type: object
+      additionalProperties: false
+      required:
+      - item_id
+      - run_date
+      - kind
+      - status
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        run_date:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum:
+          - missing_in_erp
+          - bypassed_th8
+          - amount_mismatch
+        erp_document_no:
+          type: string
+        posting_id:
+          type: string
+          format: uuid
+        th8_amount:
+          $ref: '#/components/schemas/Money'
+        erp_amount:
+          $ref: '#/components/schemas/Money'
+        status:
+          type: string
+          enum:
+          - open
+          - resolved
+    NewWebhook:
+      type: object
+      additionalProperties: false
+      required:
+      - url
+      - event_types
+      properties:
+        url:
+          type: string
+          format: uri
+          pattern: ^https://
+        event_types:
+          type: array
+          items:
+            type: string
+          minItems: 1
+    Webhook:
+      type: object
+      additionalProperties: false
+      required:
+      - webhook_id
+      - url
+      - event_types
+      properties:
+        webhook_id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        event_types:
+          type: array
+          items:
+            type: string
+        signing_secret:
+          type: string
+          description: แสดงครั้งเดียวตอนสร้าง
+    NewDocument:
+      type: object
+      additionalProperties: false
+      required:
+      - kind
+      - sha256
+      - content_type
+      - contains_personal_data
+      properties:
+        kind:
+          type: string
+          enum:
+          - supplier_invoice
+          - payment_slip
+          - wht_certificate
+          - customer_po
+          - other
+        sha256:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        content_type:
+          type: string
+        contains_personal_data:
+          type: boolean
+    Document:
+      type: object
+      additionalProperties: false
+      required:
+      - document_id
+      - already_exists
+      properties:
+        document_id:
+          type: string
+          format: uuid
+        upload_url:
+          type: string
+          description: ลิงก์อัปโหลดอายุสั้น
+        already_exists:
+          type: boolean
+    Contract:
+      type: object
+      additionalProperties: false
+      required:
+      - contract_code
+      - name_th
+      - scope
+      - owner_role
+      properties:
+        contract_code:
+          type: string
+          enum:
+          - PRICE
+          - FORECAST
+          - ORDER
+          - PLAN
+          - BUY
+          - QUALITY
+          - MAKE
+          - SHIP
+          - MATCH
+          - CASH
+        name_th:
+          type: string
+        scope:
+          type: string
+          enum:
+          - shared
+          - MTO
+          - MTS
+        owner_role:
+          type: string
+        active_version:
+          type: integer
+    Resolution:
+      type: object
+      additionalProperties: false
+      required:
+      - resolution_note
+      properties:
+        resolution_note:
+          type: string
+          minLength: 5
+    ErpChange:
+      type: object
+      additionalProperties: false
+      required:
+      - erp_system
+      - erp_document_type
+      - erp_document_no
+      - change
+      - occurred_at
+      properties:
+        erp_system:
+          type: string
+        erp_document_type:
+          type: string
+        erp_document_no:
+          type: string
+        change:
+          type: string
+          enum:
+          - created
+          - submitted
+          - cancelled
+        occurred_at:
+          type: string
+          format: date-time
+    CloudEvent:
+      type: object
+      additionalProperties: false
+      required:
+      - specversion
+      - id
+      - source
+      - type
+      - subject
+      - time
+      - correlationid
+      - data
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          format: uuid
+        source:
+          type: string
+        type:
+          type: string
+        subject:
+          type: string
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        correlationid:
+          type: string
+          format: uuid
+        causationid:
+          type: string
+          format: uuid
+        sequence:
+          type: string
+        data:
+          type: object
+    Problem:
+      type: object
+      description: RFC 9457
+      required:
+      - type
+      - title
+      - status
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        correlation_id:
+          type: string
+          format: uuid
