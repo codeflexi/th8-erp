@@ -1,5 +1,6 @@
 """Three bilingual sections of the home page: work layers, core processes, ways of working.
 
+`slug` links a process to its detailed analysis on processes.html (see processes.py).
 Every text is a (Thai, English) pair. In Thai mode these sections show both languages;
 in English mode they show English only (see the language rules in home.html).
 """
@@ -64,6 +65,7 @@ LAYERS = [
 
 FLOWS = [
  dict(
+  slug='i2m',
   tab=('พัฒนาสินค้า', 'Idea to market'),
   steps=[
    [
@@ -92,6 +94,7 @@ FLOWS = [
   kpi=('เวลาจากไอเดียถึงวางขาย และต้นทุนจริงเทียบเป้า', 'Time from idea to launch, and actual cost against target'),
  ),
  dict(
+  slug='l2c',
   tab=('หาลูกค้าถึงสัญญา', 'Lead to contract'),
   steps=[
    [
@@ -120,6 +123,7 @@ FLOWS = [
   kpi=('อัตราปิดการขาย และกำไรขั้นต้นต่อใบเสนอราคา', 'Win rate, and gross profit per quotation'),
  ),
  dict(
+  slug='o2c',
   tab=('ออเดอร์ถึงเก็บเงิน', 'Order to cash'),
   steps=[
    [
@@ -148,6 +152,7 @@ FLOWS = [
   kpi=('fill rate และจำนวนวันเก็บหนี้', 'Fill rate and days to collect'),
  ),
  dict(
+  slug='p2pr',
   tab=('วางแผนถึงผลิต', 'Plan to produce'),
   steps=[
    [
@@ -176,6 +181,7 @@ FLOWS = [
   kpi=('ของเสีย งานเสร็จตามแผน และเวลาเครื่องหยุด', 'Waste, jobs finished to plan, and machine downtime'),
  ),
  dict(
+  slug='p2p',
   tab=('ซื้อถึงจ่ายเงิน', 'Procure to pay'),
   steps=[
    [
@@ -204,6 +210,7 @@ FLOWS = [
   kpi=('เงินที่กันไว้ได้ และเวลาตั้งแต่รับบิลถึงจ่าย', 'Money held back, and time from bill to payment'),
  ),
  dict(
+  slug='i2r',
   tab=('แจ้งปัญหาถึงปิดงาน', 'Incident to resolution'),
   steps=[
    [
@@ -232,6 +239,7 @@ FLOWS = [
   kpi=('เวลาที่ใช้แก้ และงานที่เลยกำหนด SLA', 'Time to resolve, and cases past their SLA'),
  ),
  dict(
+  slug='h2r',
   tab=('รับคนถึงพ้นสภาพ', 'Hire to retire'),
   steps=[
    [
@@ -260,6 +268,7 @@ FLOWS = [
   kpi=('เวลาปิดตำแหน่งงาน และข้อผิดพลาดของเงินเดือน', 'Time to fill a position, and payroll errors'),
  ),
  dict(
+  slug='r2r',
   tab=('ปิดบัญชี', 'Financial close'),
   steps=[
    [
@@ -313,6 +322,7 @@ DNA = [
 ]
 
 DATA_USED, DECIDES, MEASURED = ('ข้อมูลที่ใช้', 'Data used'), ('คนตัดสิน', 'Who decides'), ('วัดผลด้วย', 'Measured by')
+MORE = ('ดูการวิเคราะห์ละเอียด', 'See the full analysis')
 EXAMPLES, PREPARES = ('ตัวอย่างงานที่ AI เตรียมให้ได้', 'Examples of what AI can prepare'), ('AI เตรียม', 'AI prepares')
 
 
@@ -345,7 +355,8 @@ def flows(start=2):
                         for n, (name, text) in enumerate(f['steps']))
         roles = ''.join(f'<div{cls}><h4>{pair(k)}</h4><p>{pair(v)}</p></div>'
                         for cls, k, v in (('', PREPARES, f['ai']), (' class="who"', DECIDES, f['human']), ('', MEASURED, f['kpi'])))
-        out += panel('flow', i, start, f'<ol class="ov-steps">{steps}</ol><div class="ov-roles">{roles}</div>')
+        out += panel('flow', i, start, f'<ol class="ov-steps">{steps}</ol><div class="ov-roles">{roles}</div>'
+                     f'<p class="ov-more"><a href="processes.html#{f["slug"]}">{pair(MORE)}</a></p>')
     return f'<div class="ov-tabs">{tabs("flow", [f["tab"] for f in FLOWS], start)}</div>{out}'
 
 

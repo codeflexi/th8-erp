@@ -1,0 +1,304 @@
+# Detailed analysis of the nine end-to-end processes, rendered by processes.py.
+# Text pairs are "ไทย = English"; items on one line are separated by " | "; "icon:" is a Material Symbols name in symbols.svg.
+# edges: from-to:types, types are o = work and goods, f = information, c = control. "mid" is the value stream in the centre.
+# stage: * marks the capability where work piles up in the made-up example.
+
+@o2c track_changes
+name: ตั้งแต่รับออเดอร์จนเก็บเงิน (O2C) = Order to Cash (O2C)
+short: ออเดอร์ถึงเก็บเงิน = Order to cash
+l1: shopping_cart: ขาย = Sell | inventory_2: ส่งมอบ = Fulfill | payments: เก็บเงิน = Collect
+l2: assignment: เสนอราคา = Quotation | description: จัดการออเดอร์ = Order Management | inventory_2: จัดส่ง = Delivery | receipt_long: ออกใบแจ้งหนี้ = Invoicing
+l3: search: เช็กของ = Check Availability | sell: ยืนยันราคา = Confirm Price | settings: เตรียมส่ง = Prepare Shipment | local_shipping: ส่งของ = Ship Order | database: บันทึกรับเงิน = Record Payment
+node: top f campaign: การตลาด = Marketing | โปรโมชันและราคาที่ประกาศไว้ = Promotions and published prices
+node: left o support_agent: บริการลูกค้า = Customer Service | รับออเดอร์และแก้ออเดอร์ที่มีปัญหา = Takes orders and fixes problem orders
+node: right o local_shipping: จัดหา = Supply | เติมของและส่งถึงลูกค้า = Refills goods and delivers them
+node: bl c payments: การเงิน = Finance | วงเงินเครดิตที่อนุญาตให้ส่งของ = Credit limits that allow shipping
+node: br f inventory_2: สต็อก = Stock | จำนวนของที่พร้อมขายจริง = Quantity really available to sell
+edges: top-left:f top-right:f top-mid:fc left-mid:o right-mid:o left-bl:f right-br:f bl-mid:fc br-mid:fc bl-br:o
+step: shopping_cart: รับออเดอร์ = Order Capture | LINE OA / Web / Sales App | รับคำสั่งซื้อจากหลากหลายช่องทาง (Omni-channel) ข้อมูลวิ่งเข้าสู่ระบบกลางทันที = Orders from every channel go straight into the central system
+step: database: สร้างใบสั่งขายใน ERP = ERP Creation | Sales Order via Integration | ตรวจสอบเครดิตลูกค้า เช็กสต็อก และสร้าง Sales Order ใน ERP อัตโนมัติ (หรือแจ้งเตือนถ้าติดปัญหา) = Checks customer credit and stock, then creates the sales order in ERP, or raises an alert if something blocks it
+step: inventory_2: จัดและส่งของ = Fulfillment | Pick & Pack → Auto DO | ส่งคำสั่งไปยังคลังสินค้า (WMS) เพื่อหยิบของ แพ็กของ และออกใบส่งของ (DO) พร้อมเรียกรถขนส่ง = Tells the warehouse system to pick and pack, issues the delivery order and calls transport
+step: receipt_long: ออกใบแจ้งหนี้ = Invoicing | Shipped → Draft Invoice | เมื่อของส่งถึงมือลูกค้า ระบบจะออกใบแจ้งหนี้ (Invoice/Tax Invoice) ให้ฝ่ายบัญชีโดยอัตโนมัติ = Once goods reach the customer, the invoice is issued to accounting automatically
+step: payments: รับเงินและตัดลูกหนี้ = Revenue Realized | Payment → AR Update | ตรวจสอบยอดเงินโอน (Reconcile) ตัดลูกหนี้การค้า (AR) และแสดงยอดขายใน Dashboard ผู้บริหาร = Reconciles the transfer, clears receivables and shows sales on the executive dashboard
+see: เห็นสถานะงานแบบ Real-time ว่า Order ไหนติดค้างที่ขั้นตอนใด (เช่น รอจัดของ / รอออกบิล) ลดการตามงานด้วยมือ = See in real time which order is stuck at which step, with less manual chasing
+alert: เคสข้อมูลไม่ครบ ยิงเข้าระบบไม่สำเร็จ หรือเครดิตไม่พอ ระบบจะทำการ Log และแจ้งเตือนคนทันที = Missing data, failed system calls or not enough credit are logged and people are alerted at once
+fast: อนุมัติใบเสนอราคาเร็วขึ้น จาก 2 วันเหลือ 2 ชั่วโมง ออเดอร์เพิ่มจาก 300 เป็น 500 ต่อวัน = Quote approval drops from 2 days to 2 hours. Orders rise from 300 to 500 a day
+jam: คลังส่งได้วันละ 350 ค้างวันละ 150 ห้าวันค้าง 750 ออเดอร์ เงินเข้าช้าลงด้วย เพราะเก็บเงินได้หลังส่งของ = The warehouse can ship 350 a day. 150 pile up daily, 750 in five days. Cash slows too, since collection follows delivery
+ask: ก่อนเร่งอนุมัติราคา คลังส่งได้วันละกี่ออเดอร์ = Before speeding up quotes: how many orders can the warehouse ship a day?
+measure: จำนวนวันตั้งแต่สั่งจนได้ของ และจนเงินเข้า = Days from order to delivery, and to cash received
+value: ลูกค้าที่สั่งของ = The customer who ordered | ได้ของตามที่สั่ง = Fulfill Customer Order | ได้ของครบ ตรงเวลา ในราคาที่ตกลง = Complete, on time, at the agreed price
+stage: ตกลงออเดอร์ = Agree Order | บริหารราคา = Price Management | บริหารเครดิตลูกค้า = Customer Credit Management
+stage: ได้รับของ = Receive Order | *จัดและส่งสินค้า = Order Fulfillment | บริหารสต็อก = Inventory Management
+stage: ชำระครบ = Settle Payment | ออกใบแจ้งหนี้ = Billing | ติดตามหนี้ = Collections
+info: ลูกค้า · ใบเสนอราคา · ออเดอร์ · ใบส่งของ · การรับเงิน = Customer · Quote · Order · Delivery · Payment
+layers: อำนาจอนุมัติราคา และวงเงินเครดิต = Price approval and credit limits | ลูกค้า ออเดอร์ สต็อก ใบแจ้งหนี้ = Customer, order, stock, invoice | CRM ERP งานขาย ระบบคลัง ระบบขนส่ง = CRM, ERP sales, warehouse and transport systems | เครื่องสแกน และการเชื่อมกับธนาคาร = Scanners and bank connections
+adm: ตั้งเป้าที่วันที่ลูกค้าได้ของ เลยไปจากวันที่ปิดการขาย = Goal: the day goods arrive, beyond the day of the sale | แมปขั้นกับ capability แล้วพบว่าการจัดส่งเป็นคอขวด = Map stages to capabilities: fulfillment is the bottleneck | ให้ใบเสนอราคาเห็นกำลังส่งและสต็อกจริง = Show real shipping capacity and stock in the quote | เพิ่มกำลังส่งก่อน แล้วค่อยเร่งอนุมัติราคา = Add shipping capacity first, then speed up quotes | คุมกฎ: เกินวงเงินเครดิต ต้องมีคนอนุมัติก่อนส่ง = Keep the rule: over the credit limit, a person approves before shipping
+
+@f2p trending_up
+name: ตั้งแต่พยากรณ์จนได้แผน (วางแผนความต้องการ) = Forecast to Plan (Demand Planning)
+short: พยากรณ์ถึงแผน = Forecast to plan
+l1: database: รวมข้อมูล = Gather | trending_up: พยากรณ์ = Forecast | groups: ตกลงแผน = Agree
+l2: database: ข้อมูลความต้องการ = Demand Data | trending_up: พยากรณ์ตั้งต้น = Base Forecast | campaign: เติมโปรโมชัน = Promotion Input | groups: ประชุมตกลงแผน = Consensus Plan
+l3: search: ล้างข้อมูลขาย = Clean Sales Data | settings: รันพยากรณ์ = Run Forecast | campaign: ใส่โปรโมชัน = Add Promotions | fact_check: ดูส่วนต่าง = Review Gaps | description: ประกาศแผน = Publish Plan
+node: top f campaign: ขายและการตลาด = Sales and Marketing | แผนโปรโมชัน สินค้าใหม่ และข่าวจากลูกค้า = Promotions, new products and customer news
+node: left f storefront: ร้านค้าและลูกค้า = Stores and Customers | ยอดขายจริงหน้าร้าน = Actual sales at the shelf
+node: right c factory: การผลิต = Production | กำลังผลิตเป็นเพดานของแผน = Capacity sets the ceiling of the plan
+node: bl c payments: การเงิน = Finance | งบสต็อกและเป้ารายได้ = Stock budget and revenue target
+node: br f shopping_cart: จัดซื้อ = Procurement | เวลารอของ และแผนที่ต้องสั่งล่วงหน้า = Lead times and what to order ahead
+edges: top-left:f top-mid:f left-mid:f right-mid:c bl-mid:c br-mid:f right-br:f
+step: database: รวมข้อมูลความต้องการ = Demand Data | POS / Orders / Stock | ดึงยอดขายหน้าร้าน ออเดอร์ และสต็อกมารวมกัน แล้วแยกวันที่ของขาดออก เพราะยอดขายวันนั้นต่ำกว่าความต้องการจริง = Combines store sales, orders and stock, and marks out-of-stock days, when sales understate real demand
+step: trending_up: พยากรณ์ตั้งต้น = Base Forecast | Statistical / ML Model | ระบบพยากรณ์รายสินค้าและรายสาขาจากยอดขายย้อนหลังและฤดูกาล พร้อมแสดงความคลาดเคลื่อนของรอบก่อน = Forecasts by product and branch from past sales and season, and shows the last round’s error
+step: campaign: เติมข้อมูลจากทีม = Business Input | Promotion / New Product | ฝ่ายขายและการตลาดเติมโปรโมชัน สินค้าใหม่ และข่าวจากลูกค้า ทุกการปรับบันทึกชื่อคนและเหตุผล = Sales and marketing add promotions, new products and customer news; each change records who and why
+step: groups: ตกลงแผน = Consensus Plan | Capacity & Budget Check | เทียบแผนกับกำลังผลิต วัตถุดิบ และงบสต็อก รายการที่ไม่ลงตัวส่งให้ที่ประชุมตัดสิน = Checks the plan against capacity, materials and stock budget; conflicts go to the planning meeting to decide
+step: publish: ประกาศแผน = Publish Plan | Approved → MRP / Purchasing | เมื่อผู้มีอำนาจอนุมัติ ระบบล็อกเวอร์ชันแผน แล้วส่งต่อให้ฝ่ายผลิตและจัดซื้อใช้ตัวเลขชุดเดียวกัน = Once approved, the plan version is locked and sent to production and purchasing, so both use the same numbers
+see: เห็นว่าแผนรอบนี้อยู่ที่ขั้นไหน รอข้อมูลจากทีมใด และตัวเลขเปลี่ยนจากรอบก่อนเพราะอะไร = See which step this plan is at, which team it is waiting for, and why numbers changed since last round
+alert: แจ้งเตือนเมื่อข้อมูลขายมาไม่ครบ พยากรณ์คลาดเคลื่อนเกินเกณฑ์ที่ตั้งไว้ หรือแผนเกินกำลังผลิต = Alerts when sales data is incomplete, forecast error passes the set limit, or the plan exceeds capacity
+ai: ร่างพยากรณ์ตั้งต้น และชี้รายการที่แผนไม่ลงตัวกับกำลังผลิตหรืองบสต็อก = Drafts the base forecast, and flags items where the plan does not fit capacity or the stock budget
+human: ที่ประชุมแผนตัดสินรายการที่ไม่ลงตัว และผู้มีอำนาจอนุมัติแผนก่อนประกาศ = The planning meeting settles conflicts, and an authorised person approves the plan before it is published
+kpi: จำนวนวันที่ของขาด และมูลค่าสต็อกส่วนเกิน = Days out of stock, and value of excess stock
+fast: ใช้ AI พยากรณ์ใหม่ทุกสัปดาห์ รายการที่ต้องปรับแผนเพิ่มจาก 10 เป็น 60 รายการต่อสัปดาห์ = AI refreshes the forecast weekly. Plan changes rise from 10 to 60 items a week
+jam: ฝ่ายผลิตปรับตารางได้สัปดาห์ละ 35 รายการ ค้างสัปดาห์ละ 25 สี่สัปดาห์ค้าง 100 รายการ โรงงานยังผลิตตามแผนเก่า = Production can reschedule 35 a week. 25 pile up weekly, 100 in four weeks, so the plant still runs the old plan
+ask: ก่อนพยากรณ์ถี่ขึ้น ฝ่ายผลิตปรับตารางได้สัปดาห์ละกี่รายการ = Before forecasting more often: how many changes can production absorb a week?
+measure: จำนวนวันที่ของขาด และมูลค่าสต็อกส่วนเกิน = Days out of stock, and value of excess stock
+value: ทีมที่ต้องลงมือตามแผน = The teams that act on the plan | ได้แผนที่ลงมือทำได้ = Provide Actionable Plan | ใช้ตัวเลขชุดเดียวกัน และรู้ทันเวลาเตรียมของ = One set of numbers, early enough to prepare
+stage: ข้อมูลพร้อม = Signals Ready | บริหารข้อมูลความต้องการ = Demand Data Management | เข้าใจตลาด = Market Insight
+stage: เห็นความต้องการ = Demand Understood | พยากรณ์ความต้องการ = Demand Forecasting | วางแผนโปรโมชัน = Promotion Planning
+stage: แผนถูกใช้จริง = Plan in Use | ตกลงแผนร่วม = Sales and Operations Planning | *ปรับตารางผลิต = Production Rescheduling
+info: ยอดขายจริง · โปรโมชัน · ยอดคาดการณ์ · แผน · กำลังผลิต = Actual sales · Promotion · Forecast · Plan · Capacity
+layers: รอบประชุมแผน และคนตัดสินเมื่อเห็นไม่ตรงกัน = Planning cycle and who decides on conflicts | ยอดขาย โปรโมชัน ยอดคาดการณ์ สินค้า = Sales, promotion, forecast, product | ระบบวางแผน ERP ระบบหน้าร้าน (POS) = Planning system, ERP, point of sale (POS) | คลังข้อมูลกลาง และเครื่องมือรันโมเดล = Data platform and forecasting model runtime
+adm: ตั้งเป้าที่ของพอขาย เลยไปจากความแม่นของตัวเลข = Goal: enough to sell, beyond forecast accuracy | แมปขั้นกับ capability แล้วพบว่าการปรับตารางผลิตเป็นคอขวด = Map stages to capabilities: rescheduling is the bottleneck | ส่งแผนที่ตกลงแล้วเข้าระบบผลิตและจัดซื้อ = Send the agreed plan to production and purchasing systems | ลดเวลาปรับตารางก่อน แล้วค่อยพยากรณ์ถี่ขึ้น = Cut rescheduling time first, then forecast more often | คุมกฎ: แก้แผนในช่วงที่ล็อกไว้ ต้องมีคนอนุมัติ = Keep the rule: changes in the frozen period need approval
+
+@p2p shopping_cart
+name: ตั้งแต่ขอซื้อจนจ่ายเงิน (P2P) = Procure to Pay (P2P)
+short: ซื้อถึงจ่ายเงิน = Procure to pay
+l1: assignment: สั่งซื้อ = Buy | inventory_2: รับของ = Receive | payments: จ่ายเงิน = Pay
+l2: assignment: ใบขอซื้อ = Purchase Requisition | description: ใบสั่งซื้อ = Purchase Order | inventory_2: รับของเข้าคลัง = Goods Receipt | receipt_long: ตรวจใบแจ้งหนี้ = Invoice Verification
+l3: search: เช็กงบ = Check Budget | groups: เลือกผู้ขาย = Select Supplier | database: นับของจริง = Count Goods | fact_check: เทียบสามใบ = Match Three Documents | payments: ปล่อยจ่าย = Release Payment
+node: top c account_balance: คุมงบ = Budget Control | วงเงินและคนอนุมัติ ตัดสินว่าซื้อได้หรือไม่ = Limits and approvers decide whether to buy
+node: left o storefront: ผู้ขาย = Suppliers | ส่งของเข้ามาตามใบสั่งซื้อ = Deliver goods against the order
+node: right o warehouse: คลัง = Warehouse | รับและนับของจริง = Receives and counts the goods
+node: bl f payments: การเงิน = Finance | รับใบแจ้งหนี้และผลการเทียบ แล้วคุมการปล่อยจ่าย = Gets the invoice and match result, controls release
+node: br f factory: การผลิต = Production | บอกว่าต้องใช้อะไร เมื่อไร = Says what is needed and when
+edges: top-mid:c left-mid:o right-mid:o bl-mid:fc br-mid:f left-bl:f right-br:o
+step: assignment: ขอซื้อ = PR Creation | Employee Request | พนักงานสร้างใบขอซื้อ (PR) ผ่านมือถือหรือเว็บ ระบบตรวจสอบงบประมาณและผู้อนุมัติตามสายงาน = Staff raise a purchase request on phone or web; the system checks budget and finds the approver
+step: task_alt: อนุมัติและส่งใบสั่งซื้อ = PO Approval | Approved → Send PO | เปลี่ยน PR เป็น PO อัตโนมัติเมื่อผ่านการอนุมัติ และส่งอีเมลหา Supplier ทันที = Once approved, the request becomes a purchase order and is emailed to the supplier
+step: barcode_scanner: รับของ = Goods Receipt | Receive & Scan Barcode | รับของที่โกดัง สแกนตรวจสอบความถูกต้อง ระบบบันทึก Goods Receipt (GR) เข้าระบบ ERP = The warehouse receives and scans the goods; the goods receipt is recorded in ERP
+step: fact_check: ตรวจใบแจ้งหนี้ = Invoice Verify | 3-Way Matching (OCR) | ตรวจสอบความถูกต้อง 3 ทาง (PO vs ใบรับของ vs ใบแจ้งหนี้) ด้วยระบบ OCR ป้องกันการจ่ายเงินผิด = OCR matches order, receipt and invoice to prevent wrong payments
+step: account_balance_wallet: จ่ายเงิน = Payment Run | Schedule & GL Update | ตั้งรอบการจ่ายเงินอัตโนมัติ สร้างไฟล์โอนเงินให้ธนาคาร และบันทึกบัญชีเจ้าหนี้ (AP) = Schedules payment runs, creates the bank transfer file and posts accounts payable
+see: ติดตามสถานะ PR/PO ได้ทันทีว่าติดอยู่ที่ใคร (อนุมัติ / ของยังไม่ส่ง / รอวางบิล) ลดงาน Admin = See at once who a PR or PO is waiting on, with less admin work
+alert: แจ้งเตือนทันทีเมื่อราคาในบิลไม่ตรงกับ PO หรือ Supplier ส่งของขาด/เกิน = Alerts when the bill does not match the PO, or the supplier ships too little or too much
+fast: อนุมัติใบขอซื้อเร็วขึ้น จาก 5 วันเหลือ 1 วัน ใบสั่งซื้อเพิ่มจาก 40 เป็น 100 ใบต่อวัน = Approval drops from 5 days to 1. Orders rise from 40 to 100 a day
+jam: คลังนับรับได้วันละ 60 ใบ ค้างวันละ 40 ห้าวันค้าง 200 ใบ ใบแจ้งหนี้จึงไม่มีใบรับของให้เทียบ = The warehouse can receive 60 a day. 40 pile up daily, 200 in five days, so invoices have no receipt to match
+ask: ก่อนเร่งการอนุมัติ คลังนับรับได้วันละกี่ใบ = Before speeding up approval: how many receipts can the warehouse handle a day?
+measure: จำนวนวันตั้งแต่ขอซื้อจนของพร้อมใช้ = Days from request to goods ready to use
+value: หน่วยงานที่ขอใช้ของ = The team that needs the goods | ได้ของมาใช้งาน = Acquire Goods | ได้ของถูกต้อง ทันเวลา ตามราคาที่ตกลง = Right goods, on time, at the agreed price
+stage: ตกลงซื้อ = Agree to Buy | บริหารงบประมาณ = Budget Management | บริหารผู้ขาย = Supplier Management
+stage: ได้รับของ = Receive Goods | *รับและตรวจนับ = Goods Receiving | บริหารสต็อก = Inventory Management
+stage: ชำระครบ = Settle Payment | ตรวจใบแจ้งหนี้ = Invoice Verification | บริหารการจ่าย = Payment Management
+info: ผู้ขาย · ใบสั่งซื้อ · ใบรับของ · ใบแจ้งหนี้ = Supplier · Order · Receipt · Invoice
+layers: วงเงินอนุมัติ และคนนับรับของ = Approval limits and receiving staff | ผู้ขาย ใบสั่งซื้อ ใบรับของ ใบแจ้งหนี้ = Supplier, order, receipt, invoice | ERP จัดซื้อ ระบบคลัง ระบบอนุมัติ = ERP purchasing, warehouse and approval systems | เครื่องสแกน และเครือข่ายในคลัง = Scanners and warehouse network
+adm: ตั้งเป้าที่วันที่ของพร้อมใช้ เลยไปจากวันที่อนุมัติ = Goal: goods ready sooner, beyond faster approval | แมปขั้นกับ capability แล้วพบว่าการรับของเป็นคอขวด = Map stages to capabilities: receiving is the bottleneck | ออกแบบการสแกนรับของเข้า ERP = Design scanned receipts into the ERP | เพิ่มกำลังรับของก่อน แล้วค่อยเร่งอนุมัติ = Add receiving capacity first, then speed up approval | คุมกฎ: ไม่มีใบรับของ ไม่ปล่อยจ่าย = Keep the rule: no receipt, no payment
+
+@p2pr factory
+name: ตั้งแต่วางแผนจนผลิตเสร็จ = Plan to Produce
+short: วางแผนถึงผลิต = Plan to produce
+l1: calendar_month: วางแผน = Plan | factory: ผลิต = Make | verified: ปล่อยสินค้า = Release
+l2: calendar_month: จัดตารางผลิต = Production Scheduling | inventory_2: วางแผนวัตถุดิบ = Material Planning | factory: เดินสายผลิต = Production Run | fact_check: ตรวจคุณภาพ = Quality Inspection
+l3: search: เช็กวัตถุดิบ = Check Materials | settings: ตั้งเครื่อง = Set Up Line | database: บันทึกยอดผลิต = Record Output | science: ตรวจตัวอย่าง = Test Samples | verified: ปล่อยล็อต = Release Lot
+node: top f campaign: ขาย = Sales | ยอดคาดการณ์และออเดอร์ที่ยืนยันแล้ว = Forecast and confirmed orders
+node: left o shopping_cart: จัดซื้อ = Procurement | วัตถุดิบที่ต้องมาถึงก่อนเดินเครื่อง = Materials that must arrive before the run
+node: right o warehouse: คลัง = Warehouse | รับสินค้าสำเร็จรูปไปเก็บ = Takes in the finished goods
+node: bl c build: ซ่อมบำรุง = Maintenance | กำหนดช่วงที่เครื่องต้องหยุด = Sets when machines must stop
+node: br c verified: คุณภาพ = Quality | ตัดสินว่าล็อตไหนขายได้ = Decides which lots can be sold
+edges: top-mid:f top-left:f top-right:f left-mid:o right-mid:o bl-mid:c br-mid:fc left-bl:o right-br:c
+step: trending_up: จับความต้องการ = Demand Sensing | Sales Forecast Integration | ดึงข้อมูลยอดขายจริงและ Forecast มารวมกัน เพื่อวางแผนการผลิตแม่นยำ ไม่ผลิตเกินหรือขาด = Combines actual sales and forecast so production is neither over nor short
+step: calendar_month: จัดตารางผลิต = Prod. Schedule | MRP & Capacity Plan | ระบบคำนวณวัตถุดิบที่ต้องใช้ (MRP) และจัดตารางเครื่องจักร (Scheduling) ให้เหมาะสมกับกำลังการผลิต = Works out the materials needed and schedules machines to fit capacity
+step: precision_manufacturing: เดินสายผลิต = Execution (WIP) | Job Order to Machine | ส่งใบสั่งผลิตเข้าหน้าจอ Tablet ที่ไลน์ผลิต หรือส่งคำสั่งตรงเข้าเครื่องจักร (IoT) เพื่อเริ่มงาน = Sends the job order to a tablet on the line, or straight to the machine, to start work
+step: verified: ตรวจคุณภาพ = Quality (QC) | Inspect & Rework Loop | บันทึกผลการตรวจสอบคุณภาพ หากไม่ผ่าน ระบบจะสร้าง Job Rework หรือแจ้งเตือนทันที = Records inspection results; a fail creates a rework job or an alert
+step: warehouse: รับเข้าคลัง = Finished Goods | Putaway to Warehouse | สแกนบาร์โค้ดรับสินค้าสำเร็จรูปเข้าคลังสินค้า พร้อมตัดยอดวัตถุดิบออกจากระบบโดยอัตโนมัติ = Scans finished goods into the warehouse and deducts the materials used
+see: เห็นยอด WIP (งานระหว่างทำ) ในแต่ละ Station แบบ Real-time ไม่ต้องรอรายงานท้ายกะจากพนักงาน = See work in progress at each station in real time, without waiting for the shift report
+alert: แจ้งเตือนเมื่อ Yield ต่ำกว่ามาตรฐาน เครื่องจักรเสีย (Downtime) หรือวัตถุดิบไม่พอผลิตตามแผน = Alerts on low yield, machine downtime or too little material for the plan
+fast: เร่งสายผลิต จาก 8,000 เป็น 12,000 ขวดต่อวัน = The line speeds up from 8,000 to 12,000 bottles a day
+jam: ห้องตรวจคุณภาพปล่อยได้วันละ 9,000 ขวด ค้างวันละ 3,000 ห้าวันค้าง 15,000 ขวด ของเต็มคลังแต่ยังขายไม่ได้ = Quality can release 9,000 a day. 3,000 wait daily, 15,000 in five days: a full warehouse that cannot be sold yet
+ask: ก่อนเร่งเครื่อง ห้องตรวจคุณภาพปล่อยได้วันละเท่าไร = Before speeding up the line: how much can quality release a day?
+measure: จำนวนวันตั้งแต่วางแผนจนสินค้าพร้อมขาย = Days from plan to goods ready to sell
+value: ลูกค้าที่รอสินค้า = The customer waiting for the product | ได้สินค้าที่พร้อมขาย = Provide Sellable Product | มีสินค้าที่ผ่านคุณภาพ ในวันที่ต้องการ = Quality-approved product on the day it is needed
+stage: แผนพร้อม = Agree Plan | จัดตารางผลิต = Production Scheduling | วางแผนวัตถุดิบ = Material Planning
+stage: ผลิตเสร็จ = Make Product | ควบคุมการผลิต = Production Control | บำรุงรักษาเครื่อง = Asset Maintenance
+stage: พร้อมขาย = Release Product | *ควบคุมคุณภาพ = Quality Control | บริหารสต็อก = Inventory Management
+info: ยอดคาดการณ์ · สูตรผลิต · ใบสั่งผลิต · ล็อต · ผลตรวจ = Forecast · Recipe · Work order · Lot · Test result
+layers: กฎปล่อยล็อต และกะของห้องตรวจ = Lot release rules and lab shifts | แผนผลิต ล็อต ผลตรวจ = Production plan, lot, test result | ระบบวางแผน ERP ระบบหน้าสายผลิต (MES) ระบบห้องแล็บ (LIMS) = Planning, ERP, shop-floor (MES) and lab (LIMS) systems | เซนเซอร์เครื่องจักร และเครือข่ายโรงงาน = Machine sensors and factory network
+adm: ตั้งเป้า: ขวดที่ขายได้ต่อวัน = Goal: sellable bottles per day | แมปขั้นกับ capability แล้วพบว่าการตรวจคุณภาพเป็นคอขวด = Map stages to capabilities: quality control is the bottleneck | ส่งข้อมูลล็อตจากสายผลิตถึงห้องแล็บอัตโนมัติ = Send lot data from the line to the lab automatically | ขยายกำลังห้องตรวจก่อน แล้วค่อยเร่งเครื่อง = Expand lab capacity first, then speed up the line | คุมกฎ: ล็อตที่ยังไม่ผ่านตรวจ ขายไม่ได้ = Keep the rule: untested lots cannot be sold
+
+@h2r badge
+name: ตั้งแต่รับคนจนพ้นสภาพ (H2R) = Hire to Retire (H2R)
+short: รับคนถึงพ้นสภาพ = Hire to retire
+l1: person_add: รับเข้า = Hire | school: พัฒนา = Develop | logout: พ้นสภาพ = Exit
+l2: search: สรรหา = Recruitment | person_add: รับเข้าทำงาน = Onboarding | trending_up: ประเมินและจ่ายค่าจ้าง = Performance and Pay | logout: ดำเนินการออก = Offboarding
+l3: fact_check: คัดใบสมัคร = Screen Applicants | description: เซ็นสัญญา = Sign Contract | key: เปิดสิทธิ์ = Grant Access | payments: ทำเงินเดือน = Run Payroll | lock: ปิดสิทธิ์ = Revoke Access
+node: top f groups: หน่วยงาน = Business Units | ขออัตรากำลังและส่งผลประเมิน = Request headcount and send reviews
+node: left o computer: ไอที = IT | เตรียมเครื่อง เปิดและปิดบัญชี = Prepares devices, opens and closes accounts
+node: right f payments: การเงิน = Finance | ข้อมูลเงินเดือนและงบคน = Payroll data and people budget
+node: bl c gavel: กฎหมายและกำกับ = Legal and Compliance | เงื่อนไขสัญญาและกติกาข้อมูลพนักงาน = Contract terms and employee-data rules
+node: br o school: ฝึกอบรม = Training | อบรมก่อนเริ่มงานจริง = Trains people before real work starts
+edges: top-mid:f top-right:f left-mid:o right-mid:f bl-mid:c br-mid:o left-bl:c right-br:f
+step: person_search: สรรหา = Recruitment | Job Post & Candidate | ประกาศรับสมัครงาน รวบรวมเรซูเม่ และคัดกรองผู้สมัครเบื้องต้นด้วยระบบ = Posts jobs, collects résumés and does a first screening
+step: badge: รับเข้างาน = Onboarding | Contract & Asset Prov. | เซ็นสัญญาจ้าง ระบบสร้าง User ไอที เตรียมคอมพิวเตอร์ และชุดยูนิฟอร์มอัตโนมัติ = Contract signed; IT account, computer and uniform are prepared automatically
+step: payments: เงินเดือนและสวัสดิการ = Payroll & Benefits | Time Attend. & Calc | ดึงเวลาเข้า-ออกงาน (Time Attendance) คำนวณเงินเดือน โอที และสวัสดิการ สิ้นเดือน = Uses attendance data to calculate pay, overtime and benefits at month end
+step: school: พัฒนาและประเมิน = Development | Training & KPI Eval | จัดการแผนการฝึกอบรม และประเมินผลการทำงาน (KPI/OKR) ประจำปี = Manages training plans and the yearly performance review
+step: logout: พ้นสภาพ = Offboarding | Resign / Retire | แจ้งลาออก คืนอุปกรณ์ ระงับสิทธิ์การเข้าถึงระบบ และจ่ายเงินชดเชยตามกฎหมาย = Resignation, equipment return, access removal and compensation as the law requires
+see: ดูภาพรวม Manpower ได้ทันที ขาด/เกิน ในแผนกไหน และสถานะการเบิกจ่าย OT ผิดปกติหรือไม่ = See which department is short or over on people, and whether overtime looks unusual
+alert: แจ้งเตือนเมื่อพนักงานขาดงานติดต่อกัน หรือใบรับรองความปลอดภัยในการทำงาน (Safety Cert) กำลังจะหมดอายุ = Alerts on repeated absence or a safety certificate about to expire
+fast: สรรหาเร็วขึ้น จาก 45 วันเหลือ 20 วัน พนักงานใหม่เพิ่มจาก 10 เป็น 25 คนต่อสัปดาห์ = Recruiting drops from 45 days to 20. New starters rise from 10 to 25 a week
+jam: ไอทีเตรียมเครื่องและสิทธิ์ได้สัปดาห์ละ 15 คน ค้างสัปดาห์ละ 10 สี่สัปดาห์มี 40 คนรอ ได้เงินเดือนแล้วแต่ยังทำงานไม่ได้ = IT can set up 15 a week. 10 wait weekly, 40 after four weeks: paid but unable to work
+ask: ก่อนเร่งรับคน ไอทีเตรียมเครื่องและสิทธิ์ได้สัปดาห์ละกี่คน = Before hiring faster: how many people can IT set up a week?
+measure: จำนวนวันตั้งแต่เซ็นสัญญาจนทำงานได้จริง = Days from signed contract to working for real
+value: พนักงาน = The employee | ทำงานกับองค์กรอย่างราบรื่น = Support an Employee Career | เริ่มงานได้ตั้งแต่วันแรก ได้ค่าจ้างถูกต้อง ออกอย่างเรียบร้อย = Ready on day one, paid correctly, leaves cleanly
+stage: พร้อมเริ่มงาน = Get Ready to Work | สรรหาบุคลากร = Talent Acquisition | *เตรียมความพร้อมเข้างาน = Workplace Readiness
+stage: เติบโต = Grow at Work | พัฒนาทักษะ = Skills Development | บริหารค่าตอบแทน = Compensation Management
+stage: จบงานเรียบร้อย = Leave Cleanly | บริหารสิทธิ์เข้าระบบ = Access Management | จ่ายงวดสุดท้าย = Final Settlement
+info: พนักงาน · ตำแหน่ง · สัญญา · สิทธิ์เข้าระบบ · ค่าจ้าง = Employee · Position · Contract · Access right · Pay
+layers: อัตรากำลัง และกติกาการเปิดปิดสิทธิ์ = Headcount and access rules | พนักงาน สัญญา สิทธิ์ เงินเดือน = Employee, contract, access, payroll | ระบบ HR ระบบสรรหา ระบบบัญชีผู้ใช้ ระบบเงินเดือน = HR, recruiting, identity and payroll systems | คอมพิวเตอร์ และระบบล็อกอินกลาง = Laptops and single sign-on
+adm: ตั้งเป้าที่วันที่ทำงานได้จริง เลยไปจากวันเซ็นสัญญา = Goal: the day real work starts, beyond contract signing | แมปขั้นกับ capability แล้วพบว่าการเตรียมเข้างานเป็นคอขวด = Map stages to capabilities: readiness is the bottleneck | ให้ระบบ HR สั่งเปิดบัญชีและจองเครื่องเอง = Let the HR system trigger accounts and laptops | ทำการเตรียมเครื่องและสิทธิ์ก่อน แล้วค่อยเร่งรับคน = Fix devices and access first, then hire faster | คุมกฎ: พ้นสภาพแล้วสิทธิ์ต้องปิด = Keep the rule: access closes when people leave
+
+@i2r support_agent
+name: ตั้งแต่รับเรื่องจนแก้เสร็จ = Issue to Resolution
+short: แจ้งปัญหาถึงปิดงาน = Issue to resolution
+l1: support_agent: รับเรื่อง = Receive | build: แก้ปัญหา = Solve | check_circle: ปิดเรื่อง = Close
+l2: assignment: เปิดเรื่อง = Case Intake | priority_high: จัดลำดับ = Triage | search: หาสาเหตุ = Investigation | check_circle: ยืนยันผล = Confirmation
+l3: database: บันทึกเรื่อง = Record Case | priority_high: ตั้งความเร่งด่วน = Set Priority | search: หาต้นเหตุ = Find Cause | build: ซ่อมหรือคืนเงิน = Fix or Refund | chat: ถามลูกค้า = Ask the Customer
+node: top c campaign: ขาย = Sales | เงื่อนไขบริการที่สัญญาไว้กับลูกค้า = Service terms promised to the customer
+node: left f person: ลูกค้า = Customers | แจ้งอาการ และยืนยันว่าหายแล้ว = Report the problem and confirm the fix
+node: right f engineering: ทีมผลิตภัณฑ์ = Product Team | รับเรื่องที่ซับซ้อนไปหาสาเหตุ = Takes complex cases to find the cause
+node: bl c payments: การเงิน = Finance | วงเงินคืนที่หน้างานอนุมัติเองได้ = Refund limit staff can approve themselves
+node: br o inventory_2: อะไหล่ = Spare Parts | ส่งชิ้นส่วนไปเปลี่ยน = Ships the replacement part
+edges: top-mid:c top-left:f top-right:f left-mid:f right-mid:f bl-mid:c br-mid:o right-br:f
+step: confirmation_number: รับแจ้ง = Ticket Log | Email / Portal / IoT | รับแจ้งปัญหาจากลูกค้า (ผ่านเว็บ/แอป) หรือจากเซ็นเซอร์ IoT ที่เครื่องจักร (Machine Alert) = Takes problems from customers (web or app) or from machine sensors
+step: alt_route: จัดลำดับและส่งต่อ = Auto Triage | Categorize & Assign | AI วิเคราะห์หัวข้อปัญหา จัดลำดับความสำคัญ (Priority) และส่งงานให้ทีมช่างที่เกี่ยวข้อง = AI reads the topic, sets the priority and assigns the right team
+step: search: หาสาเหตุ = Diagnosis | AI Suggest / KB Search | ระบบแนะนำวิธีการแก้ไขเบื้องต้น (Knowledge Base) ให้เจ้าหน้าที่ เพื่อความรวดเร็วในการแก้ปัญหา = Suggests a first fix from the knowledge base so staff solve it faster
+step: build: แก้ไข = Remediation | Execute Fix / Patch | ดำเนินการซ่อมแซม บันทึกเวลาที่ใช้ และอะไหล่ที่เบิกไปใช้ในการซ่อม = Does the repair and records the time and parts used
+step: check_circle: ปิดงาน = Closure | Verify & Survey | ตรวจสอบผลงาน ส่งแบบสอบถามความพึงพอใจให้ลูกค้า และปิดงานในระบบ = Checks the work, sends a satisfaction survey and closes the case
+see: Dashboard รวม SLA Monitoring เห็นว่าเคสไหนกำลังจะหลุดกำหนด (Breach) แบบ Real-time = One SLA dashboard shows in real time which case is about to miss its deadline
+alert: Escalate อัตโนมัติหากเคสมีความรุนแรงสูง (P1) หรือแก้ไม่ได้ตามเวลาที่กำหนด = Escalates automatically when a case is severe (P1) or not fixed in time
+fast: ใช้แชตบอตรับเรื่อง ตอบใน 1 นาทีจากเดิม 4 ชั่วโมง เรื่องที่ต้องให้ทีมผลิตภัณฑ์ตรวจเพิ่มจาก 30 เป็น 50 ต่อวัน = A chatbot answers in 1 minute instead of 4 hours. Cases for the product team rise from 30 to 50 a day
+jam: ทีมผลิตภัณฑ์ตรวจได้วันละ 35 เรื่อง ค้างวันละ 15 ห้าวันค้าง 75 เรื่อง ลูกค้าได้คำตอบเร็ว แต่ปัญหาหายช้าลง = The team can handle 35 a day. 15 pile up daily, 75 in five days: fast replies, slower fixes
+ask: ก่อนเปิดแชตบอต ทีมที่แก้ปัญหาจริงรับได้วันละกี่เรื่อง = Before the chatbot goes live: how many cases can the fixing team take a day?
+measure: จำนวนวันตั้งแต่แจ้งจนลูกค้ายืนยันว่าหาย = Days from report to the customer confirming the fix
+value: ลูกค้าที่มีปัญหา = The customer with a problem | กลับมาใช้งานได้ = Restore Customer Service | ปัญหาหายจริง และไม่ต้องเล่าซ้ำ = The problem is gone, with no need to repeat the story
+stage: มีคนรับเรื่อง = Accept the Issue | บริหารเรื่องแจ้ง = Case Management | สื่อสารกับลูกค้า = Customer Communication
+stage: แก้ที่ต้นเหตุ = Fix the Cause | *วิเคราะห์ปัญหา = Problem Diagnosis | ซ่อมและเปลี่ยนอะไหล่ = Repair and Parts
+stage: ลูกค้ายืนยัน = Confirm the Fix | บริหารการคืนเงิน = Refund Management | รับฟังความเห็น = Customer Feedback
+info: ลูกค้า · สินค้า · เรื่องแจ้ง · ต้นเหตุ · การคืนเงิน = Customer · Product · Case · Cause · Refund
+layers: ระดับบริการ และวงเงินคืนที่อนุมัติเองได้ = Service levels and refund limits | ลูกค้า สินค้า เรื่องแจ้ง ต้นเหตุ = Customer, product, case, cause | CRM แชตบอต คลังความรู้ ระบบอะไหล่ = CRM, chatbot, knowledge base, parts system | ระบบคอนแทกต์เซ็นเตอร์ และ API เชื่อมระบบ = Contact-centre platform and APIs
+adm: ตั้งเป้าที่วันที่ปัญหาหาย เลยไปจากเวลาตอบ = Goal: days until fixed, beyond reply time | แมปขั้นกับ capability แล้วพบว่าการวิเคราะห์ปัญหาเป็นคอขวด = Map stages to capabilities: diagnosis is the bottleneck | ต่อแชตบอตกับเรื่องแจ้งและคลังความรู้ = Connect the chatbot to cases and the knowledge base | เพิ่มกำลังวิเคราะห์ก่อน แล้วค่อยเปิดแชตบอตเต็ม = Add diagnosis capacity first, then open the chatbot fully | คุมกฎ: แชตบอตคืนเงินเกินวงเงินไม่ได้ = Keep the rule: the chatbot cannot exceed refund limits
+
+@r2r account_balance
+name: ตั้งแต่บันทึกบัญชีจนออกรายงาน (R2R) = Record to Report (R2R)
+short: บันทึกบัญชีถึงรายงาน = Record to report
+l1: database: บันทึก = Record | lock: ปิดงวด = Close | description: รายงาน = Report
+l2: assignment: บันทึกรายการ = Journal Entry | fact_check: กระทบยอด = Reconciliation | calendar_month: ปิดบัญชีสิ้นงวด = Period-End Close | description: จัดทำงบ = Financial Reporting
+l3: database: ลงบัญชี = Post Entries | search: เทียบยอด = Match Balances | receipt_long: ตั้งค้างจ่าย = Book Accruals | fact_check: สอบทานผล = Review Results | description: ออกงบ = Issue Statements
+node: top f groups: ผู้บริหาร = Management | รับรายงานไปตัดสินใจ และถามกลับ = Uses the report to decide and asks back
+node: left f shopping_cart: จัดซื้อและเจ้าหนี้ = Purchasing and Payables | ใบแจ้งหนี้และค่าใช้จ่ายค้างจ่าย = Invoices and expenses still owed
+node: right f storefront: ขายและลูกหนี้ = Sales and Receivables | รายได้และเงินที่ลูกค้าค้าง = Revenue and money customers owe
+node: bl c gavel: ตรวจสอบและภาษี = Audit and Tax | หลักฐานและกติกาที่ต้องผ่านก่อนปิดงวด = Evidence and rules to meet before closing
+node: br f warehouse: คลัง = Warehouse | ผลนับและมูลค่าสินค้าคงเหลือ = Stock count and value
+edges: top-mid:f left-mid:f right-mid:f bl-mid:c br-mid:f left-bl:c right-br:f
+step: database: รวบรวมรายการ = Data Capture | Sales / Expense / Bank | รวบรวมข้อมูลธุรกรรมการเงินทั้งหมดจากระบบขาย จัดซื้อ และธนาคาร = Collects all financial transactions from sales, purchasing and the bank
+step: compare_arrows: กระทบยอด = Reconciliation | Bank & GL Matching | กระทบยอดรายการธนาคารกับบัญชีแยกประเภท (GL) เพื่อตรวจสอบความถูกต้อง = Matches bank items with the general ledger to check they are right
+step: tune: ปรับปรุงรายการ = Adjustments | Accruals / FX Rate | ตั้งค้างรับ-ค้างจ่าย (Accruals) ปรับปรุงอัตราแลกเปลี่ยน และค่าเสื่อมราคา = Books accruals and adjusts exchange rates and depreciation
+step: layers: รวมงบ = Consolidation | Inter-company Elim. | รวมงบการเงินจากหลายบริษัทในเครือ และตัดรายการระหว่างกัน (Inter-company) = Combines group company accounts and removes inter-company items
+step: monitoring: ออกรายงาน = Financial Report | P&L / Balance Sheet | ออกงบกำไรขาดทุน งบดุล และรายงานวิเคราะห์ทางการเงินสำหรับผู้บริหารและผู้ถือหุ้น = Produces P&L, balance sheet and financial analysis for management and shareholders
+see: ลดเวลาปิดบัญชี (Month-end close) ด้วยการกระทบยอดอัตโนมัติ เห็นตัวเลขกำไร/ขาดทุน เร็วขึ้น = Automatic reconciliation shortens the month-end close, so profit and loss show sooner
+alert: แจ้งเตือนเมื่อพบรายการผิดปกติ (Anomaly Detection) เช่น ยอดค่าใช้จ่ายสูงผิดปกติ หรือรายการซ้ำซ้อน = Alerts on unusual items, such as very high expenses or duplicates
+fast: ใช้ระบบลงบัญชีอัตโนมัติ รายการที่จับคู่ไม่ได้และต้องถามหน่วยงานต้นทางเพิ่มจาก 100 เป็น 250 รายการต่อวัน = Posting is automated. Unmatched items needing answers from source teams rise from 100 to 250 a day
+jam: จัดซื้อ ขาย และคลังตอบได้รวมวันละ 150 รายการ ค้างวันละ 100 ห้าวันค้าง 500 รายการ ลงบัญชีเร็วขึ้น แต่ยังปิดงวดไม่ได้ = Purchasing, sales and warehouse can answer 150 a day. 100 pile up daily, 500 in five days: faster posting, but the period stays open
+ask: ก่อนลงบัญชีอัตโนมัติ หน่วยงานต้นทางตอบรายการสงสัยได้วันละกี่รายการ = Before automating posting: how many queries can source teams answer a day?
+measure: จำนวนวันตั้งแต่สิ้นเดือนจนได้รายงานที่ใช้ตัดสินใจได้ = Days from month end to a report people can decide on
+value: ผู้บริหารและผู้ใช้งบ = Management and users of the accounts | ได้ตัวเลขที่เชื่อถือได้ = Provide Trusted Financial Results | ถูกต้อง ทันใช้ตัดสินใจ และย้อนดูที่มาได้ = Correct, in time to decide, traceable to source
+stage: รายการครบ = Records Complete | บันทึกบัญชี = General Accounting | บัญชีเจ้าหนี้ลูกหนี้ = Payables and Receivables
+stage: ยอดตรงกัน = Balances Agreed | *จัดการรายการสงสัย = Exception Management | กระทบยอด = Reconciliation
+stage: ผลพร้อมใช้ = Results Ready | จัดทำงบ = Financial Reporting | วิเคราะห์ผล = Performance Analysis
+info: รายการบัญชี · ผังบัญชี · งวด · ศูนย์ต้นทุน · งบการเงิน = Journal · Chart of accounts · Period · Cost centre · Statement
+layers: นโยบายบัญชี และปฏิทินปิดงวด = Accounting policy and closing calendar | รายการบัญชี ผังบัญชี ศูนย์ต้นทุน = Journal, chart of accounts, cost centre | ERP บัญชี เครื่องมือกระทบยอด ระบบรายงาน = ERP finance, reconciliation and reporting tools | การเชื่อมระบบต้นทาง และการสำรองข้อมูล = Source-system integration and backup
+adm: ตั้งเป้าที่วันที่รายงานพร้อมใช้ เลยไปจากความเร็วลงบัญชี = Goal: the day the report is usable, beyond posting speed | แมปขั้นกับ capability แล้วพบว่าการจัดการรายการสงสัยเป็นคอขวด = Map stages to capabilities: exception handling is the bottleneck | ดักข้อมูลผิดที่ระบบต้นทาง ก่อนส่งเข้าบัญชี = Catch errors in the source system before posting | ลดรายการสงสัยที่ต้นทางก่อน แล้วค่อยลงบัญชีอัตโนมัติ = Cut errors at source first, then automate posting | คุมกฎ: คนบันทึกกับคนอนุมัติเป็นคนละคน = Keep the rule: one person records, another approves
+
+@i2m lightbulb
+name: ตั้งแต่ไอเดียจนวางขาย (I2M) = Idea to Market (I2M)
+short: พัฒนาสินค้า = Idea to market
+l1: lightbulb: คิด = Conceive | science: พัฒนา = Develop | rocket_launch: เปิดตัว = Launch
+l2: description: สรุปแนวคิด = Concept Brief | science: ออกแบบและคิดสูตร = Design & Formulation | calculate: คิดต้นทุน = Costing | verified: ขึ้นทะเบียน = Registration
+l3: search: รวมผลวิจัย = Collect Research | construction: ทำตัวต้นแบบ = Build Prototype | calculate: คำนวณ BOM = Calculate BOM | upload_file: ยื่นเอกสาร = File Documents | qr_code_2: สร้างรหัสสินค้า = Create SKU
+node: top f campaign: การตลาด = Marketing | ความต้องการของลูกค้า และแผนเปิดตัว = Customer needs and the launch plan
+node: left o science: วิจัยและพัฒนา = R&D | สูตร แบบ และตัวต้นแบบที่ทดสอบแล้ว = Tested formulas, designs and prototypes
+node: right f shopping_cart: จัดซื้อ = Procurement | ราคาและแหล่งวัตถุดิบ = Material prices and sources
+node: bl c payments: การเงิน = Finance | เพดานต้นทุนและราคาขาย = Limits on cost and selling price
+node: br c gavel: งานขึ้นทะเบียน = Regulatory | ใบอนุญาตที่ต้องได้ก่อนผลิตขาย = Licences needed before production for sale
+edges: top-mid:f top-left:f left-mid:o right-mid:f bl-mid:c br-mid:c left-bl:f right-br:f
+step: lightbulb: ตั้งแนวคิด = Concept / Idea | Market Research & Brief | รวบรวมไอเดียจากทีมการตลาดและผลวิจัยผู้บริโภค สร้างเป็น Concept Brief เพื่อตั้งต้นโครงการพัฒนาสินค้าใหม่ = Gathers marketing ideas and consumer research into a concept brief that starts the project
+step: science: ออกแบบสินค้า = Product Design | CAD / Formulation | ออกแบบบรรจุภัณฑ์ (CAD) หรือคิดสูตรการผลิต (Formula) พร้อมทำตัวต้นแบบ (Prototype) เพื่อทดสอบ = Designs the packaging or the formula and builds a prototype to test
+step: calculate: คิดต้นทุน = Costing (BOM) | Material & Labor Calc. | คำนวณต้นทุนการผลิต (Bill of Materials) ค่าแรง และโสหุ้ย เพื่อกำหนดราคาขายเบื้องต้น = Calculates materials, labour and overhead to set a first selling price
+step: verified: ขึ้นทะเบียน = Compliance | FDA / ISO / Registration | ยื่นจดทะเบียน อย. ขอใบรับรองมาตรฐาน (ISO/Halal) และตรวจสอบข้อกฎหมายก่อนผลิตจริง = Files the Thai FDA registration, gets ISO or Halal certificates and checks legal points before production
+step: rocket_launch: เปิดตัว = Market Launch | SKU Creation & Mktg | สร้าง Master Data ของสินค้า (SKU) ในระบบ ERP และเริ่มแคมเปญการตลาดเพื่อเปิดตัวสินค้า = Creates the product master data (SKU) in ERP and starts the launch campaign
+see: ติดตามสถานะการพัฒนาสินค้าใหม่ (NPD) ว่าติดอยู่ที่ขั้นตอนไหน (สูตรยังไม่ผ่าน / รอ อย. / รอราคาต้นทุน) = See where a new product is stuck: formula not passed, waiting for the FDA, or waiting for costing
+alert: แจ้งเตือนเมื่อต้นทุนสินค้า (BOM Cost) เกินงบประมาณที่ตั้งไว้ หรือเอกสารใบอนุญาตกำลังจะหมดอายุ = Alerts when product cost goes over budget or a licence is about to expire
+fast: ใช้ AI ช่วยคิดสูตร สูตรที่ผ่านการทดสอบเพิ่มจากเดือนละ 4 เป็น 10 สูตร = AI helps with formulas. Formulas that pass testing rise from 4 to 10 a month
+jam: ทีมขึ้นทะเบียนเตรียมเอกสารได้เดือนละ 5 สูตร ค้างเดือนละ 5 สามเดือนค้าง 15 สูตร สินค้าเปิดตัวไม่ทันฤดูขาย = The regulatory team can prepare 5 a month. 5 pile up monthly, 15 in three months, and launches miss the season
+ask: ก่อนเร่งคิดสูตร ทีมขึ้นทะเบียนรับได้เดือนละกี่สูตร = Before speeding up formulas: how many can the regulatory team handle a month?
+measure: จำนวนวันตั้งแต่อนุมัติแนวคิดจนขายชิ้นแรก = Days from approved concept to first sale
+value: ลูกค้าที่มองหาสินค้าใหม่ = A customer looking for something new | ได้สินค้าใหม่ที่ตอบโจทย์ = Obtain New Product | ปลอดภัย หาซื้อได้ ในราคาที่รับได้ = Safe, available, at an acceptable price
+stage: รู้ความต้องการ = Identify Need | วิจัยตลาด = Market Research | บริหารแนวคิด = Idea Management
+stage: สินค้าพร้อมขาย = Ready Product | *ขึ้นทะเบียนสินค้า = Product Registration | ออกแบบสินค้า = Product Design
+stage: หาซื้อได้ = Make Available | บริหารข้อมูลสินค้า = Product Data Management | เปิดตัวสินค้า = Launch Management
+info: แนวคิด · สูตร · BOM · ใบอนุญาต · รหัสสินค้า = Concept · Formula · BOM · Licence · SKU
+layers: ใครอนุมัติให้สินค้าผ่านแต่ละด่าน = Who lets a product pass each gate | สูตรแต่ละเวอร์ชัน BOM และเอกสารขึ้นทะเบียน = Formula versions, BOM, registration documents | PLM CAD ERP และระบบเอกสาร = PLM, CAD, ERP and document systems | ที่เก็บไฟล์แบบที่คุมสิทธิ์ และเครื่องมือห้องทดลอง = Access-controlled design storage and lab equipment
+adm: ตั้งเป้าที่วันแรกที่ขายได้ เลยไปจากวันที่สูตรเสร็จ = Goal: the first day of sale, beyond the day the formula is done | แมปขั้นกับ capability แล้วพบว่าการขึ้นทะเบียนเป็นคอขวด = Map stages to capabilities: registration is the bottleneck | เก็บข้อมูลที่ต้องใช้ขึ้นทะเบียนตั้งแต่ตอนคิดสูตร = Capture registration data while the formula is being designed | คัดสูตรและเพิ่มกำลังขึ้นทะเบียนก่อน แล้วค่อยเร่งคิดสูตร = Screen formulas and add registration capacity first, then speed up formulas | คุมกฎ: ใบอนุญาตยังไม่ครบ ยังไม่เปิดรหัสขาย = Keep the rule: no sales code until the licences are complete
+
+@l2c handshake
+name: ตั้งแต่ลูกค้าสนใจจนเซ็นสัญญา (L2C) = Lead to Contract (L2C)
+short: หาลูกค้าถึงสัญญา = Lead to contract
+l1: person_search: หาลูกค้า = Attract | request_quote: เสนอ = Propose | handshake: ปิดสัญญา = Close
+l2: person_add: เก็บผู้สนใจ = Lead Capture | filter_alt: คัดกรอง = Qualification | request_quote: ทำข้อเสนอ = Proposal | contract: ต่อรองและทำสัญญา = Negotiation & Contract
+l3: edit_note: บันทึกผู้สนใจ = Log Lead | leaderboard: ให้คะแนน = Score Lead | request_quote: ทำใบเสนอราคา = Create Quote | percent: ขออนุมัติส่วนลด = Request Discount | draw: เซ็นสัญญา = Sign Contract
+node: top f campaign: การตลาด = Marketing | ผู้สนใจจากเว็บ โฆษณา และโซเชียล = Leads from web, ads and social media
+node: left o support_agent: ฝ่ายขาย = Sales | คุยกับลูกค้าและทำข้อเสนอ = Talks to customers and prepares proposals
+node: right f engineering: ทีมส่งมอบ = Delivery Team | กำลังคนและวันที่เริ่มงานได้จริง = Real capacity and possible start dates
+node: bl c payments: การเงิน = Finance | เพดานส่วนลดและเงื่อนไขชำระเงิน = Discount limits and payment terms
+node: br c gavel: กฎหมาย = Legal | เงื่อนไขสัญญาที่บริษัทรับได้ = Contract terms the company can accept
+edges: top-mid:f top-left:f left-mid:o right-mid:f bl-mid:c br-mid:c left-bl:f
+step: person_add: เก็บผู้สนใจ = Lead Capture | Web Form / FB / LinkedIn | ดึงข้อมูลลูกค้าเป้าหมายอัตโนมัติจากทุกช่องทาง (Web, Ads, Social) เข้าสู่ระบบ CRM กลาง = Pulls leads from every channel (web, ads, social) into the central CRM
+step: leaderboard: คัดกรอง = Qualification | AI Scoring & Routing | ใช้ AI ประเมินคุณภาพลูกค้า (Lead Scoring) และจ่ายงานให้เซลส์ที่มีความเชี่ยวชาญดูแล = AI scores each lead and routes it to a salesperson with the right expertise
+step: request_quote: ทำใบเสนอราคา = Proposal Gen | Auto-Quote from CRM | สร้างใบเสนอราคาอัตโนมัติโดยดึงข้อมูลสินค้าและโปรโมชันล่าสุด ลดความผิดพลาด Human Error = Builds the quote from the latest products and promotions, with fewer human errors
+step: forum: ต่อรอง = Negotiation | Version Control & Appr. | ระบบติดตามการต่อรองราคา จัดเก็บประวัติการแก้ไข (Version Control) และส่งขออนุมัติส่วนลด = Tracks the negotiation, keeps every version and sends discounts for approval
+step: draw: เซ็นและปิดสัญญา = e-Sign & Close | Docusign → ERP Sync | เซ็นสัญญาออนไลน์ และ Sync ข้อมูลลูกค้าใหม่เข้าสู่ระบบ ERP เพื่อเตรียมเปิด Order ต่อไป = Signs online and syncs the new customer into ERP, ready to open orders
+see: เห็น Pipeline ทั้งหมดว่า Lead แต่ละรายอยู่ที่ขั้นตอนไหน นานเท่าไร (Aging) ช่วยดันยอดขายได้แม่นยำ = See where every lead is in the pipeline and for how long, to push sales precisely
+alert: แจ้งเตือนเมื่อสัญญาใกล้หมดอายุ หรือ Lead ค้างอยู่ในขั้นตอนเสนอนานผิดปกติ = Alerts when a contract is about to expire or a lead sits too long at the proposal step
+fast: ทำใบเสนอราคาเร็วขึ้น จาก 3 วันเหลือ 1 ชั่วโมง สัญญาที่ต้องตรวจเพิ่มจากสัปดาห์ละ 10 เป็น 25 ฉบับ = Quotes drop from 3 days to 1 hour. Contracts to review rise from 10 to 25 a week
+jam: ฝ่ายกฎหมายตรวจได้สัปดาห์ละ 12 ฉบับ ค้างสัปดาห์ละ 13 สี่สัปดาห์ค้าง 52 ฉบับ ลูกค้าที่ตกลงแล้วยังเริ่มงานไม่ได้ = Legal can review 12 a week. 13 pile up weekly, 52 in four weeks. Customers who said yes still cannot start
+ask: ก่อนเร่งทำใบเสนอราคา ฝ่ายกฎหมายตรวจได้สัปดาห์ละกี่ฉบับ = Before speeding up quotes: how many contracts can Legal review a week?
+measure: จำนวนวันตั้งแต่ลูกค้าติดต่อครั้งแรกจนเซ็นสัญญา = Days from first contact to signed contract
+value: ลูกค้าที่กำลังหาผู้ให้บริการ = A customer looking for a provider | ได้ข้อตกลงที่ทำได้จริง = Reach Workable Agreement | ขอบเขตชัด ราคาที่ตกลง วันเริ่มที่เชื่อได้ = Clear scope, agreed price, a start date to rely on
+stage: ได้คุยกับคนที่ใช่ = Connect | จัดการผู้สนใจ = Lead Management | คัดกรองลูกค้า = Customer Qualification
+stage: ได้ข้อเสนอ = Receive Proposal | ทำใบเสนอราคา = Quotation Management | บริหารราคา = Price Management
+stage: ตกลงเงื่อนไข = Agree Terms | *ตรวจสัญญา = Contract Review | อนุมัติส่วนลด = Discount Approval
+info: ผู้สนใจ · ลูกค้า · ใบเสนอราคา · ส่วนลด · สัญญา = Lead · Customer · Quote · Discount · Contract
+layers: อำนาจให้ส่วนลด และอำนาจลงนาม = Authority to discount and to sign | ผู้สนใจ ใบเสนอราคาแต่ละฉบับ และสัญญา = Leads, quote versions and contracts | CRM ระบบใบเสนอราคา ระบบสัญญา และ ERP = CRM, quoting, contract systems and ERP | การลงนามอิเล็กทรอนิกส์ และการเชื่อม CRM กับ ERP = E-signature and the CRM–ERP connection
+adm: ตั้งเป้าที่วันที่เซ็นสัญญา เลยไปจากวันที่ส่งใบเสนอราคา = Goal: the day the contract is signed, beyond the day the quote is sent | แมปขั้นกับ capability แล้วพบว่าการตรวจสัญญาเป็นคอขวด = Map stages to capabilities: contract review is the bottleneck | ให้ใบเสนอราคาใช้เงื่อนไขมาตรฐานชุดเดียวกับสัญญา = Let quotes use the same standard terms as the contract | แยกสัญญามาตรฐานออกจากสัญญาพิเศษก่อน แล้วค่อยเร่งใบเสนอราคา = Separate standard from special contracts first, then speed up quotes | คุมกฎ: ส่วนลดเกินเพดาน ต้องมีคนอนุมัติก่อนส่งลูกค้า = Keep the rule: a discount over the limit needs a person to approve before it goes out
+
+@links hub
+link: o2c f2p ยอดขายจริงกลับไปปรับพยากรณ์ = Actual sales feed the next forecast
+link: f2p p2pr แผนที่ตกลงแล้ว กลายเป็นตารางผลิต = The agreed plan becomes the production schedule
+link: p2pr p2p แผนผลิตบอกว่าต้องซื้ออะไร เมื่อไร = The production plan says what to buy and when
+link: p2p p2pr ของที่รับเข้าคลังแล้ว จึงเดินเครื่องได้ = Goods received let the line run
+link: h2r p2pr คนที่อบรมแล้ว จึงเปิดกะเพิ่มได้ = Trained people make an extra shift possible
+link: p2pr o2c ล็อตที่ผ่านการตรวจ จึงส่งให้ลูกค้าได้ = Released lots can be shipped to customers
+link: o2c i2r ของที่ส่งแล้วมีปัญหา กลายเป็นเรื่องที่ต้องแก้ = A problem with a delivered order becomes a case
+link: i2r p2pr ต้นเหตุที่พบ กลับไปแก้ที่สายผลิต = The cause found goes back to fix the line
+link: o2c r2r รายได้และลูกหนี้ เข้าบัญชี = Revenue and receivables go to the books
+link: p2p r2r ค่าใช้จ่ายและเจ้าหนี้ เข้าบัญชี = Expenses and payables go to the books
+link: h2r r2r ค่าจ้าง เข้าบัญชี = Payroll goes to the books
+link: r2r f2p ผลจริงเทียบงบ ใช้ตั้งงบสต็อกรอบใหม่ = Actual versus budget sets the next stock budget
+link: l2c o2c สัญญาที่เซ็นแล้ว จึงเปิดออเดอร์แรกได้ = A signed contract lets the first order open
+link: i2m p2pr สูตรและ BOM ที่อนุมัติแล้ว ใช้วางแผนผลิต = The approved formula and BOM feed the production plan
+link: i2m p2p วัตถุดิบใหม่ ต้องหาผู้ขายและเริ่มสั่งซื้อ = New materials need a supplier and a first order
+link: i2r i2m ปัญหาที่ลูกค้าแจ้งซ้ำ กลายเป็นไอเดียปรับสินค้า = Repeated customer problems become product ideas

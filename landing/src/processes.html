@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>วิเคราะห์ 9 กระบวนการตั้งแต่ต้นจนจบ | TH8</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="description" content="ดูแต่ละกระบวนการสองมุม: มีอะไรอยู่ข้างใน และต้องพึ่งพาใคร พร้อม 5 ขั้นที่งานวิ่งผ่าน จุดที่คนตัดสิน จุดที่งานไปกอง และการโยงเข้ากับ EA">
+{{OG}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+{{LANG_HEAD}}
+<script>document.documentElement.classList.add('js')</script>
+<style>{{CSS}}
+{{LANG_CSS}}
+.wrap{max-width:1160px}header nav a:focus-visible,main a:focus-visible,.lang button:focus-visible{outline:3px solid #F0797B;outline-offset:2px}
+.mi{width:26px;height:26px;fill:currentColor;flex:none;display:block}
+.hero h1{font-size:clamp(28px,4.2vw,46px);line-height:1.3;max-width:900px}.hero{padding-bottom:44px}
+.eng{display:flex;gap:16px;align-items:flex-start;margin-top:30px;border:1px solid #333;border-radius:16px;padding:18px 20px;background:rgba(20,20,20,.75);max-width:900px}.eng .mi{width:34px;height:34px;color:#F0797B}.eng b{font-size:18px}.eng p{margin:2px 0 0;color:#cfcfcf}
+main h2{line-height:1.35}.st{font-size:20px;line-height:1.4;margin:36px 0 14px}
+/* picker */
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 36px}.pk a{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font-weight:600;line-height:1.35;text-decoration:none}
+.pk .mi{color:var(--accent)}.pk a:hover{border-color:#8a8a8a}.pk a[aria-current]{background:#111;border-color:#111;color:#fff}.pk a[aria-current] .mi{color:#F0797B}html[lang=th] .duo .pk a[aria-current] bdi[lang=en]{color:#cfcfcf}
+/* one process */
+.js .proc:not(.on){display:none}.proc+.proc{margin-top:60px}
+.ph{display:flex;align-items:center;gap:14px;font-size:clamp(22px,3vw,30px);margin:0 0 20px;padding-top:26px;border-top:3px solid var(--ink)}.ph>b{background:var(--accent);color:#fff;border-radius:12px;min-width:46px;text-align:center;line-height:46px}.ph .mi{width:38px;height:38px;color:var(--accent)}
+html[lang=th] .duo .ph bdi[lang=en]{font-size:.62em;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}.two>*{min-width:0}
+.pn{background:var(--bg);border-radius:var(--r);padding:20px 18px}.cap{width:fit-content;margin:0 auto;padding:7px 28px;border-radius:999px;background:#111;color:#fff;text-align:center;font-size:19px;line-height:1.3}.cap.red{background:var(--accent);color:#fff!important}html[lang=th] .duo .cap bdi[lang=en]{color:#fff;margin:0}
+.sb{text-align:center;margin:10px 0 16px;font-weight:600;font-size:15px;line-height:1.4}
+.lv{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center}.lv+.lv{margin-top:26px;position:relative}.lv+.lv:before{content:'↓';position:absolute;left:calc(50% + 48px);top:-25px;transform:translateX(-50%);font-weight:700;line-height:1.5}
+.lv>p{margin:0;background:#4b4f55;color:#fff;border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.3}.lv>p b{display:block;font-size:17px}.lv0>p{background:#111}html[lang=th] .duo .lv>p bdi[lang=en]{color:#e2e2e2}
+.bx{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:7px;justify-self:center;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px}.lv0 .bx{width:66%;background:#111;color:#fff;border-color:#111}.lv1 .bx{width:80%}
+.bx>div{display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;font-size:13.5px;font-weight:600;line-height:1.3;border:1px solid var(--line);border-radius:9px;padding:9px 1px;min-width:0}.lv0 .bx>div{border:0;font-size:16px}html[lang=th] .duo .lv0 .bx bdi[lang=en]{color:#d6d6d6}
+.net{position:relative;height:520px}.wires{position:absolute;inset:0;width:100%;height:100%}.wires path{fill:none;stroke-width:2.5}.e-o{stroke:#111;stroke-width:4!important}.e-f{stroke:var(--accent);stroke-dasharray:7 5}.e-c{stroke:#7a7d83;stroke-dasharray:3 4}
+.nd{position:absolute;transform:translate(-50%,-50%);width:24%;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:8px 4px;display:grid;justify-items:center;text-align:center;font-size:14.5px;font-weight:600;line-height:1.3}.nd .mi{width:30px;height:30px}
+.nd-top{left:50%;top:10%}.nd-left{left:13%;top:27%}.nd-right{left:87%;top:27%}.nd-bl{left:25%;top:86%}.nd-br{left:75%;top:86%}
+.vs{position:absolute;left:21%;width:58%;top:53%;transform:translateY(-50%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.vs p{margin:0;background:var(--accent);color:#fff;padding:12px 8px 12px 20px;display:grid;justify-items:center;align-content:center;text-align:center;font-weight:600;font-size:14.5px;line-height:1.25;clip-path:polygon(0 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,0 100%,14px 50%)}html[lang=th] .duo .vs bdi[lang=en]{color:#fff}
+.lg{list-style:none;margin:14px 0 0;padding:14px 18px;border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;font-size:14px;line-height:1.35}.lg li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center}.lg b{display:block;font-size:15px}
+.k-o{border-top:4px solid #111}.k-f{border-top:3px dashed var(--accent)}.k-c{border-top:3px dotted #7a7d83}.k-v{height:20px;background:var(--accent);clip-path:polygon(0 0,80% 0,100% 50%,80% 100%,0 100%,20% 50%)}
+.s5{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.s5 li{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}.s5 li>*:not(.sh){margin:0 14px}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 12px;background:#111;color:#fff;padding:9px 14px}.sh b{background:var(--accent);border-radius:8px;min-width:30px;text-align:center;line-height:30px}.s5 h4{font-size:17px;line-height:1.35}.s5 small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:6px!important}.s5 li>p:last-child{font-size:15px;line-height:1.55;border-top:1px solid var(--line);margin:10px 14px 16px!important;padding-top:10px}
+.nt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.nt p{display:flex;gap:12px;margin:0;border:1px solid var(--line);border-radius:14px;padding:14px 16px;font-size:15px;line-height:1.55}.nt p>span>b{display:block;font-size:16px}.nt .mi{color:var(--accent)}
+.rl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}.rl div{background:var(--bg);border-radius:14px;padding:16px}.rl h4{margin:0 0 4px;font-size:15px;color:var(--muted)}.rl p{margin:0;line-height:1.55}.rl .who{background:var(--accent);color:#fff}.rl .who h4,html[lang=th] .duo .rl .who bdi[lang=en]{color:#fff}
+.dp,.xs{list-style:none;margin:0;padding:0;line-height:1.5}.dp li{display:grid;grid-template-columns:40px 130px 1fr;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.dp li:last-child{border-bottom:1px solid var(--line)}
+.xs{display:grid;gap:8px}.xs li{display:flex;gap:12px;background:var(--bg);border-radius:12px;padding:12px 14px}.xs .hot{background:var(--accent2)}.xs .hot .mi{color:var(--accent)}.xs .q{font-weight:600}.xs span>b{display:block}
+.ea{display:grid;grid-template-columns:1.55fr 1fr 1.25fr;gap:22px;border:2px solid var(--ink);border-radius:var(--r);padding:20px}.ea>div{min-width:0}.ea h4{margin:0 0 12px;font-size:17px;line-height:1.35}
+.vl{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.vl p{position:relative;margin:0;background:var(--bg);border-radius:10px;padding:10px;font-size:14px;line-height:1.4}.vl p+p:before{content:'→';position:absolute;left:-19px;top:50%;transform:translateY(-50%);color:var(--accent);font-weight:700}
+.cm{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.cm div{display:grid;gap:7px;align-content:start}.cm h5{margin:0;background:#111;color:#fff;font-size:14px;line-height:1.3;text-align:center;padding:9px 14px 9px 18px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%)}html[lang=th] .duo .cm h5 bdi[lang=en]{color:#d6d6d6}
+.cm p{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center;font-size:14px;line-height:1.35}.cm .hot{border-color:var(--accent);background:var(--accent2);font-weight:600}.cm em{display:block;font-style:normal;color:var(--accent-d);font-size:13px;margin-top:4px}html[lang=th] .duo .cm em bdi[lang=en]{display:inline;color:inherit;font-size:1em}html[lang=th] .cm em bdi[lang=en]:before{content:' / '}
+.inf{display:flex;gap:10px;margin:12px 0 0;font-size:14px;line-height:1.45}.inf span>b{display:block}
+.ea dl{margin:0;display:grid;gap:8px}.ea dl div{border-left:5px solid #4b4f55;background:var(--bg);border-radius:0 10px 10px 0;padding:8px 12px;font-size:14px;line-height:1.4}.ea dl div:first-child{border-color:var(--accent)}.ea dt{font-weight:600}.ea dd{margin:0}
+.ea ol{list-style:none;margin:0;padding:0}.ea ol li{display:grid;grid-template-columns:44px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.4}.ea ol li>b{background:#111;color:#fff;border-radius:8px;text-align:center;line-height:30px;height:30px}.ea ol p{margin:2px 0 0}
+.pg{display:flex;justify-content:space-between;gap:12px;margin-top:28px}.pg a{display:flex;gap:10px;align-items:center;min-height:48px;padding:8px 18px;border:1px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;line-height:1.3;text-decoration:none}.pg a:hover{border-color:#8a8a8a}
+/* connections and frames */
+.lk{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.lk li{border:1px solid #303030;border-radius:14px;padding:14px 16px;background:#1b1b1b}.lk div{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-start}.lk a{color:#fff;font-weight:600;line-height:1.35;text-underline-offset:4px;text-decoration-color:#666}.lk a:hover{text-decoration-color:#fff}.lk i{font-style:normal;color:#F0797B;font-weight:700}.lk p{margin:8px 0 0;color:#dcdcdc;line-height:1.5}
+.sub{color:var(--muted);margin:-8px 0 26px;max-width:760px}.dark .sub{color:#c9c9c9}
+.fm{display:grid;grid-template-columns:1fr 1.25fr;gap:28px;align-items:start}.fm>*{min-width:0}.fm-ea{border:2px solid var(--ink);border-radius:var(--r);padding:16px;display:grid;gap:8px;background:#fff}.fm-ea>b{text-align:center}.fm-ea div{display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:10px;padding:10px 14px;font-weight:600;line-height:1.3}.fm-ea .hot{background:var(--accent);color:#fff}html[lang=th] .duo .fm-ea .hot bdi[lang=en]{color:#fff}.fm-ea em{margin-left:auto;font-style:normal;font-size:13px}
+.fm-ea p{display:flex;gap:12px;margin:0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;line-height:1.45}.fm-ea p .mi{color:var(--accent)}.fm-ea p span>b{display:block}
+.fm dl{margin:0}.fm dl div{border-top:1px solid #cfcfcf;padding:12px 0}.fm dt{font-weight:700;font-size:17px}.fm dd{margin:0}
+.mp{width:100%;border-collapse:collapse;margin-top:26px;background:#fff;line-height:1.5}.mp th,.mp td{text-align:left;vertical-align:top;padding:12px 14px;border:1px solid var(--line)}.mp thead th{background:#111;color:#fff}html[lang=th] .duo .mp thead bdi[lang=en]{color:#d6d6d6}
+.src{font-size:14px;color:var(--muted);margin:28px 0 0;line-height:1.6}.cta-band{padding:28px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}.cta-band h2{margin:0}
+@media(max-width:1000px){.s5{grid-template-columns:1fr}.s5 li{display:grid;grid-template-columns:104px 1fr}.sh{grid-row:1/9;margin:0;flex-direction:column;justify-content:center}.s5 h4{padding-top:12px}.ea{grid-template-columns:1fr}.two{grid-template-columns:1fr}.lg{grid-template-columns:1fr 1fr}.ex{gap:0}}
+@media(max-width:860px){header nav a[href^="./"]{display:none}}
+@media(max-width:700px){.pk{grid-template-columns:1fr 1fr;gap:8px}.pk a{padding:9px 10px;gap:8px;font-size:15px}.nt,.rl,.lk,.fm{grid-template-columns:1fr}.mp thead{display:none}.mp,.mp tbody,.mp tr,.mp td,.mp th{display:block}.mp tr+tr{border-top:3px solid var(--ink)}.mp td:before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:var(--accent-d)}.mp td,.mp th{border-width:0 1px 1px}}
+@media(max-width:520px){header nav{gap:8px}header nav .fb{display:none!important}.pn{padding:16px 8px}.lv{grid-template-columns:1fr}.lv>p{display:flex;gap:8px;align-items:baseline;justify-content:center}.lv+.lv:before{left:50%}.lv0 .bx,.lv1 .bx,.lv2 .bx{width:100%}.lv2 .bx,.lv3 .bx{grid-template-columns:1fr 1fr}.lv3 .bx>div:last-child{grid-column:1/-1}.lv>p bdi[lang=en]{margin:0!important}
+.net{height:560px}.nd-top{top:11.5%}.nd{width:31%;font-size:13px}.nd-left{left:16%}.nd-right{left:84%}.vs{left:8%;width:84%}.vs p{font-size:13.5px;padding-left:18px}.lg{grid-template-columns:1fr}.dp li{grid-template-columns:32px 1fr;gap:2px 12px}.dp span{grid-column:2}.s5 li{grid-template-columns:62px 1fr}.sh{padding:9px 8px}.ea{padding:16px 12px}.vl{grid-template-columns:1fr;gap:26px}.vl p+p:before{content:'↓';left:50%;top:-13px}.cm h5{padding:9px 10px 9px 13px;font-size:13px}.cm{gap:5px}.cm p{padding:8px 4px;font-size:13px}.ph{gap:10px}.ph .mi{display:none}.pg a{padding:8px 12px;font-size:15px}}
+</style>
+</head>
+<body>
+{{SPRITE}}
+<header><div class="wrap"><a class="brand" href="./">{{LOGO}}<b>TH<span>8</span></b><em>[[AI ที่วัดผลได้||Measurable AI]]</em></a><nav><a href="./">[[หน้าแรก||Home]]</a><a href="./#solutions">[[โซลูชัน||Solutions]]</a><a href="./#flows">[[8 กระบวนการหลัก||Core processes]]</a><div class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="true">TH</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button></div><a class="cta" href="lot-fefo.html#check">[[ประเมินฟรี||Free check]]</a></nav></div></header>
+
+<main>
+<div class="hero-band"><div class="hero wrap">
+  <span class="tag">[[วิเคราะห์กระบวนการ||Process analysis]]</span>
+  <h1>[[มีผังลำดับชั้นของกระบวนการ ยังไม่ได้แปลว่ามีสถาปัตยกรรมกระบวนการ||A process hierarchy is not necessarily a process architecture]]</h1>
+  <p class="lead">[[9 กระบวนการตั้งแต่ต้นจนจบ ดูสองมุม: งานนี้มีอะไรอยู่ข้างใน และต้องพึ่งพาใคร พร้อม 5 ขั้นที่งานวิ่งผ่าน จุดที่คนตัดสิน และการโยงเข้ากับ EA||Nine end-to-end processes from two angles: what is inside the work, and who it depends on. With the five steps the work runs through, where people decide, and how it links to EA]]</p>
+  <div class="eng"><svg class="mi" aria-hidden="true"><use href="#i-sync"/></svg><div><b>TH8 Workflow Sync Engine™</b><p>[[กลไกกลางที่ทำให้งาน 1 เรื่องวิ่งครบทุกระบบโดยไม่ตกหล่นกลางทาง AI เตรียมข้อมูลและข้อเสนอ คนตัดสิน แล้วระบบจึงลงมือตามกติกา||The central mechanism that carries one piece of work through every system without dropping it. AI prepares the data and proposals, people decide, then the system acts within the rules]]</p></div></div>
+</div></div>
+
+<section class="duo" id="processes"><div class="wrap">
+  <div class="eyebrow">// 01 [[เลือกกระบวนการ||Choose a process]]</div>
+  {{PICKER}}
+  {{ARTICLES}}
+</div></section>
+
+<section class="dark duo" id="connect"><div class="wrap">
+  <div class="eyebrow">// 02 [[ความเชื่อมโยง||Connections]]</div><h2>[[ทั้ง 9 เส้นก็พึ่งพากันเองด้วย||The nine processes also depend on each other]]</h2>
+  {{LINKS}}
+</div></section>
+
+<section class="alt duo" id="frames"><div class="wrap">
+  <div class="eyebrow">// 03 [[กรอบที่ใช้||Frameworks]]</div><h2>[[EA, Business Architecture, BIZBOK และ TOGAF ต่อกันอย่างไร||How EA, Business Architecture, BIZBOK and TOGAF fit together]]</h2>
+  <div class="fm">
+    <div class="fm-ea"><b>Enterprise Architecture (EA)</b>
+      <div class="hot"><svg class="mi" aria-hidden="true"><use href="#i-account_tree"/></svg><span>[[ธุรกิจ||Business]]</span><em>Business Architecture</em></div>
+      <div><svg class="mi" aria-hidden="true"><use href="#i-database"/></svg><span>[[ข้อมูล||Data]]</span></div>
+      <div><svg class="mi" aria-hidden="true"><use href="#i-apps"/></svg><span>[[แอปพลิเคชัน||Application]]</span></div>
+      <div><svg class="mi" aria-hidden="true"><use href="#i-dns"/></svg><span>[[เทคโนโลยี||Technology]]</span></div>
+      <p><svg class="mi" aria-hidden="true"><use href="#i-menu_book"/></svg><span><b>BIZBOK</b>[[ช่วยวาดชั้นธุรกิจ||Helps draw the business layer]]</span></p>
+      <p><svg class="mi" aria-hidden="true"><use href="#i-sync"/></svg><span><b>TOGAF</b>[[ช่วยเปลี่ยนและกำกับทั้งสี่ชั้น||Helps change and govern all four layers]]</span></p>
+    </div>
+    <dl>
+      <div><dt>Enterprise Architecture (EA)</dt><dd>[[ภาพทั้งองค์กร ตั้งแต่ธุรกิจ ข้อมูล แอป ถึงเทคโนโลยี||The whole enterprise: business, data, applications, technology]]</dd></div>
+      <div><dt>Business Architecture</dt><dd>[[ชั้นธุรกิจของ EA ตอบว่าสร้างคุณค่าให้ใคร และต้องเก่งเรื่องอะไร||The business layer of EA: who gets value, and what we must be good at]]</dd></div>
+      <div><dt>BIZBOK Guide</dt><dd>[[ตำราของ Business Architecture Guild ให้ภาษาไว้วาดชั้นธุรกิจ เช่น value stream และ capability||The Business Architecture Guild body of knowledge: the language for the business layer, such as value streams and capabilities]]</dd></div>
+      <div><dt>TOGAF Standard</dt><dd>[[มาตรฐานของ The Open Group ให้ขั้นตอน (ADM) เปลี่ยนทั้งสี่ชั้นและกำกับดูแล||The Open Group standard: a method (ADM) to change and govern all four layers]]</dd></div>
+    </dl>
+  </div>
+  <table class="mp"><thead><tr><th>[[สิ่งที่เราวาด||What we draw]]</th><th>[[ในภาษา BIZBOK||In BIZBOK terms]]</th><th>[[ในภาษา TOGAF||In TOGAF terms]]</th></tr></thead><tbody>
+    <tr><th>[[ผังลำดับชั้น L0–L3||Process hierarchy L0–L3]]</th><td data-l="BIZBOK">[[กิจกรรมที่ทำให้แต่ละขั้นของ value stream เกิดขึ้นจริง||Activities that implement a value stream stage]]</td><td data-l="TOGAF">Process/Event/Control/Product catalog · Process Flow diagram</td></tr>
+    <tr><th>[[ผังสถาปัตยกรรม||Process architecture]]</th><td data-l="BIZBOK">[[ความสัมพันธ์ระหว่างขั้น capability และหน่วยงาน||Links between stages, capabilities and organisation]]</td><td data-l="TOGAF">Business Interaction matrix</td></tr>
+    <tr><th>[[ลูกศรแดงตรงกลาง||The red arrows in the middle]]</th><td data-l="BIZBOK">[[ใช้เป็นจุดเริ่มของ value stream ได้ แต่ต้องตั้งชื่อจากคุณค่าที่ผู้รับได้||A starting point for a value stream, renamed by the value received]]</td><td data-l="TOGAF">Value Stream/Capability matrix</td></tr>
+    <tr><th>[[จุดที่งานไปกอง||Where the work piles up]]</th><td data-l="BIZBOK">[[capability ที่ควรลงทุนก่อน||The capability to invest in first]]</td><td data-l="TOGAF">Phase E–F: roadmap</td></tr>
+  </tbody></table>
+  <p class="src">[[ตัวเลขในตัวอย่างทั้งหมดเป็นตัวเลขสมมติ · แนวคิดภาพสองมุมมาจาก “A Process Hierarchy Is Not Necessarily a Process Architecture” โดย Test Over Text ซึ่งไม่มีความเกี่ยวข้องกับ TH8 ส่วนกระบวนการอื่นและคำอธิบาย TH8 เรียบเรียงเพิ่ม · การโยงกับ BIZBOK และ TOGAF เป็นการตีความของ TH8||All numbers in the examples are made up. The two-view idea comes from “A Process Hierarchy Is Not Necessarily a Process Architecture” by Test Over Text, which is not affiliated with TH8; TH8 added the other processes and the explanations. The links to BIZBOK and TOGAF are TH8’s interpretation]]</p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="cta-band"><div><h2>[[ถ้าเร่งจุดหนึ่งในบริษัทของคุณ งานจะไปกองที่ทีมไหน||If you speed up one spot in your company, where will the work pile up?]]</h2><p style="margin:6px 0 0">[[เริ่มด้วยกัน: เลือกหนึ่งกระบวนการ แล้ววาดเส้นไปทุกแผนกที่มันพึ่งพา||Start with us: pick one process and draw every dependency]]</p></div>
+  <div><a class="btn" href="lot-fefo.html#check">[[ประเมินฟรีแล้วนัดคุย||Take the free check and book a talk]]</a></div></div>
+</div></section>
+</main>
+
+{{FOOTER}}
+<script>
+(() => {
+  const root = document.documentElement;
+  const TITLES = { th: document.title, en: 'Nine end-to-end processes, analysed | TH8' };
+{{LANG_JS}}
+  // One process at a time; the address (#o2c) says which, so each one can be linked to.
+  const procs = [...document.querySelectorAll('.proc')];
+  function show(scroll) {
+    const id = location.hash.slice(1);
+    const hit = procs.find(p => p.id === id);
+    if (id && !hit) return;
+    const now = hit || procs[0];
+    procs.forEach(p => p.classList.toggle('on', p === now));
+    document.querySelectorAll('[data-proc]').forEach(a => a.dataset.proc === now.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    if (hit && scroll) hit.scrollIntoView();
+  }
+  if (!procs.some(p => '#' + p.id === location.hash)) procs[0].classList.add('on');
+  show(true);
+  addEventListener('hashchange', () => show(true));
+})();
+</script>
+</body>
+</html>
