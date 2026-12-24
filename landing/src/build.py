@@ -4,7 +4,7 @@ FOUNDER_EN = "Nattapong · Co-founder, TH8"
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from icons import ICONS, HERO
 from mocks import MOCK
-import overview, processes
+import overview, processes, engine
 OUT = sys.argv[1]
 FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw97MvbP4EjsWU2UyLyUuiYa9sHq_eTsoR98ynP1Cu_Y4OqT5ozF0isxBefYTRVPLyo/exec"  # URL ที่ลงท้าย /exec จาก Google Apps Script (ดู landing/form/README.md)
 BASE_URL = "https://th8ai.wisejai.co/"
@@ -108,6 +108,18 @@ pr = bilingual(pr)
 assert "{{" not in pr and "[[" not in pr
 open(f"{OUT}/processes.html","w",encoding="utf-8").write(pr)
 print("wrote processes")
+
+# ---- TH8 Engine architecture map
+en = open(os.path.join(HERE,'engine.html'),encoding='utf-8').read()
+EN_TITLE = re.search(r'<title>([^<]*)</title>', en).group(1)
+EN_DESC = re.search(r'<meta name="description" content="([^"]*)"', en).group(1)
+for k,v in {"OG":og(html.unescape(EN_TITLE),html.unescape(EN_DESC),"engine.html"),"LANG_HEAD":lang_head,"LANG_CSS":lang_css,"LANG_JS":lang_js,"CSS":css,"LOGO":logo,"FOOTER":home_footer,
+            "NODES":engine.nodes(),"PANES":engine.panes(),"SPRITE":engine.sprite()}.items():
+    en = en.replace("{{"+k+"}}", v)
+en = bilingual(en)
+assert "{{" not in en and "[[" not in en
+open(f"{OUT}/engine.html","w",encoding="utf-8").write(en)
+print("wrote engine")
 
 # ---- privacy notice
 pv = open(os.path.join(HERE,'privacy.html'),encoding='utf-8').read()

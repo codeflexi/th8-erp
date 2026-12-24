@@ -201,12 +201,16 @@ def links():
     return f'<ul class="lk">{out}</ul>'
 
 
+def symbols(names):
+    """SVG <symbol> elements for the named icons."""
+    found = dict(re.findall(r'(?=<symbol id="i-(\w+)")(<symbol.*?</symbol>)', open(os.path.join(HERE, 'symbols.svg'), encoding='utf-8').read()))
+    missing = set(names) - set(found)
+    assert not missing, f'add to symbols.svg: {missing}'
+    return ''.join(found[i] for i in sorted(names))
+
+
 def sprite():
     """Inline icon sprite: only the icons used so far, so call this last."""
-    symbols = dict(re.findall(r'(?=<symbol id="i-(\w+)")(<symbol.*?</symbol>)', open(os.path.join(HERE, 'symbols.svg'), encoding='utf-8').read()))
-    missing = used_icons - set(symbols)
-    assert not missing, f'add to symbols.svg: {missing}'
     markers = ''.join(f'<marker id="m-{k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
                       f'<path d="M0 0L10 5L0 10z" fill="{c}"/></marker>' for k, c in (('o', '#111'), ('f', '#C8373A'), ('c', '#7a7d83')))
-    return ('<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + markers
-            + ''.join(symbols[i] for i in sorted(used_icons)) + '</defs></svg>')
+    return f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{markers}{symbols(used_icons)}</defs></svg>'
