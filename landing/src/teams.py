@@ -1,13 +1,34 @@
 """New teams page (teams.html): 3 teams (layer 3) -> 6 new roles (layer 2) -> the roles people hold today (layer 1).
 
 Text is (Thai, English). Teams, roles and their grouping follow the picture "How Roles Change With AI"
-by Jonny Tooze, which cites Gartner. What each role covers, what AI prepares and what people decide is TH8's own wording.
+by Jonny Tooze, which cites Gartner. The order of the teams (who goes to the customer first), what each role covers, what AI prepares and what people decide are TH8's own.
 """
 from overview import pair
 from processes import symbols
 
 TEAMS = [
-    dict(slug='product', name=('วิศวกรรม product', 'Product engineering'),
+    dict(slug='forward', when=('ไปก่อน · หางานที่คุ้มและวัดผลได้', 'Goes first · finds work worth doing and measures it'),
+         name=('วิศวกรรมที่ลงไปอยู่กับหน้า⁠งาน', 'Forward-deployed engineering'),
+         does=('ฝังตัวกับทีมธุรกิจ เปลี่ยน workflow AI ให้เป็นผลตอบแทน', 'Sits with business teams and turns AI workflows into a return'),
+         owns=('ผลที่วัดเป็นเงินของงานหนึ่งเรื่อง', 'The money result of one job'),
+         roles=[
+             dict(slug='ai-analyst', icon='checklist', name=('นักวิเคราะห์ความต้องการ AI', 'AI requirements analyst'),
+                  does=('แปลงงานจริงเป็นกติกา เคสทดสอบ และจุดที่ AI ต้องหยุดให้คนตัดสิน', 'Turns real work into rules, test cases and the points where AI must stop for a person'),
+                  now=[
+                      (('นักวิเคราะห์ธุรกิจ', 'Business analyst'), ('เก็บความต้องการ เขียนขั้นตอนงาน เชื่อมธุรกิจกับ IT', 'Gathers needs, writes up processes, links business and IT'),
+                       ('ถอดบทสัมภาษณ์เป็นขั้นตอน และหาข้อที่ขัดกัน', 'Turns interviews into steps and finds what conflicts'), ('กติกาข้อไหนถูก และใครเป็นเจ้าของ', 'Which rule is right, and who owns it')),
+                  ]),
+             dict(slug='forward-engineer', icon='computer', name=('วิศวกรที่ลงไปอยู่กับหน้างาน', 'Forward-deployed engineer'),
+                  does=('ต่อ AI เข้ากับระบบเดิมที่หน้างาน แก้จนทีมใช้ได้จริง และวัดผลก่อนหลัง', 'Connects AI to existing systems on site, adjusts it until the team really uses it, and measures before and after'),
+                  now=[
+                      (('หัวหน้าส่งมอบบริการ', 'Service delivery lead'), ('ดูแผนส่งมอบ ระดับบริการ และแก้ปัญหากับผู้ใช้', 'Runs delivery plans, service levels and issues with users'),
+                       ('สรุปสถานะ และเตือนงานที่เสี่ยงช้า', 'Status summaries and alerts on work at risk'), ('รับปากอะไรกับธุรกิจ และเมื่อไร', 'What to promise the business, and when')),
+                      (('สถาปนิกระบบ', 'Architect'), ('วางโครงระบบ การเชื่อมต่อ และมาตรฐาน', 'Sets system structure, integration and standards'),
+                       ('ร่างผังการเชื่อมต่อ และเทียบทางเลือก', 'Draft integration maps and option comparisons'), ('โครงไหนรับได้ทั้งความเสี่ยงและต้นทุน', 'Which structure is acceptable on risk and cost')),
+                  ]),
+         ]),
+    dict(slug='product', when=('ตามมา · สร้างสิ่งที่หน้างานต้องใช้', 'Comes next · builds what the work needs'),
+         name=('วิศวกรรม product', 'Product engineering'),
          does=('สร้างและส่งมอบ product ที่ผู้ใช้ใช้ได้จริง ตั้งแต่ต้นจนจบร่วมกับ AI', 'Builds and ships user-ready products from start to finish with AI'),
          owns=('สิ่งที่ลูกค้าหรือพนักงานเปิดใช้', 'What customers or staff actually use'),
          roles=[
@@ -28,26 +49,8 @@ TEAMS = [
                        ('ร่างเคสทดสอบ และรันซ้ำทุกครั้งที่แก้', 'Draft test cases, rerun after every change'), ('คุณภาพพอที่จะปล่อยหรือยัง', 'Whether quality is good enough to release')),
                   ]),
          ]),
-    dict(slug='forward', name=('วิศวกรรมที่ลงไปอยู่กับหน้างาน', 'Forward-deployed engineering'),
-         does=('ฝังตัวกับทีมธุรกิจ เปลี่ยน workflow AI ให้เป็นผลตอบแทน', 'Sits with business teams and turns AI workflows into a return'),
-         owns=('ผลที่วัดเป็นเงินของงานหนึ่งเรื่อง', 'The money result of one job'),
-         roles=[
-             dict(slug='ai-analyst', icon='checklist', name=('นักวิเคราะห์ความต้องการ AI', 'AI requirements analyst'),
-                  does=('แปลงงานจริงเป็นกติกา เคสทดสอบ และจุดที่ AI ต้องหยุดให้คนตัดสิน', 'Turns real work into rules, test cases and the points where AI must stop for a person'),
-                  now=[
-                      (('นักวิเคราะห์ธุรกิจ', 'Business analyst'), ('เก็บความต้องการ เขียนขั้นตอนงาน เชื่อมธุรกิจกับ IT', 'Gathers needs, writes up processes, links business and IT'),
-                       ('ถอดบทสัมภาษณ์เป็นขั้นตอน และหาข้อที่ขัดกัน', 'Turns interviews into steps and finds what conflicts'), ('กติกาข้อไหนถูก และใครเป็นเจ้าของ', 'Which rule is right, and who owns it')),
-                  ]),
-             dict(slug='forward-engineer', icon='computer', name=('วิศวกรที่ลงไปอยู่กับหน้างาน', 'Forward-deployed engineer'),
-                  does=('ต่อ AI เข้ากับระบบเดิมที่หน้างาน แก้จนทีมใช้ได้จริง และวัดผลก่อนหลัง', 'Connects AI to existing systems on site, adjusts it until the team really uses it, and measures before and after'),
-                  now=[
-                      (('หัวหน้าส่งมอบบริการ', 'Service delivery lead'), ('ดูแผนส่งมอบ ระดับบริการ และแก้ปัญหากับผู้ใช้', 'Runs delivery plans, service levels and issues with users'),
-                       ('สรุปสถานะ และเตือนงานที่เสี่ยงช้า', 'Status summaries and alerts on work at risk'), ('รับปากอะไรกับธุรกิจ และเมื่อไร', 'What to promise the business, and when')),
-                      (('สถาปนิกระบบ', 'Architect'), ('วางโครงระบบ การเชื่อมต่อ และมาตรฐาน', 'Sets system structure, integration and standards'),
-                       ('ร่างผังการเชื่อมต่อ และเทียบทางเลือก', 'Draft integration maps and option comparisons'), ('โครงไหนรับได้ทั้งความเสี่ยงและต้นทุน', 'Which structure is acceptable on risk and cost')),
-                  ]),
-         ]),
-    dict(slug='platform', name=('ทีมแพลตฟอร์ม AI', 'AI platform team'),
+    dict(slug='platform', when=('รองรับ · ทำให้ใช้ซ้ำได้หลายงาน', 'Supports · makes it reusable across jobs'),
+         name=('ทีมแพลตฟอร์ม AI', 'AI platform team'),
          does=('สร้าง กำกับ และขยายระบบ AI กับ agent ที่ใช้ร่วมกัน', 'Builds, governs and scales the shared AI and agent stack'),
          owns=('ระบบกลางที่ทุกทีมใช้ได้อย่างปลอดภัย', 'A shared system every team can use safely'),
          roles=[
@@ -86,7 +89,7 @@ def tree():
         for r in t['roles']:
             now = ''.join(f'<li><a class="b b1" href="#{r["slug"]}">{pair(name)}</a></li>' for name, *_ in r['now'])
             roles += f'<li><a class="b b2" href="#{r["slug"]}">{ico(r["icon"])}<span>{pair(r["name"])}</span></a><ul>{now}</ul></li>'
-        out += f'<li class="t{n}"><a class="b b3" href="#{t["slug"]}"><span>{pair(t["name"])}</span></a><ul>{roles}</ul></li>'
+        out += f'<li class="t{n}"><a class="b b3" href="#{t["slug"]}"><i>{n}</i><span>{pair(t["name"])}<small>{pair(t["when"])}</small></span></a><ul>{roles}</ul></li>'
     return f'<ul class="tree">{out}</ul>'
 
 
@@ -101,7 +104,7 @@ def details():
             roles += (f'<div class="role" id="{r["slug"]}"><div class="rh"><span class="trio" aria-hidden="true">{ico("person")}{ico(r["icon"])}{ico("smart_toy")}</span>'
                       f'<div><p class="k">{pair(ROLE)}</p><h4>{pair(r["name"])}</h4><p>{pair(r["does"])}</p></div></div>'
                       f'<p class="from">{pair(NOW)}</p>{rows}</div>')
-        out += (f'<article class="team t{n}" id="{t["slug"]}"><header class="th"><div><h3>{pair(t["name"])}</h3><p>{pair(t["does"])}</p></div>'
+        out += (f'<article class="team t{n}" id="{t["slug"]}"><header class="th"><div><p class="when">{n}. {pair(t["when"])}</p><h3>{pair(t["name"])}</h3><p>{pair(t["does"])}</p></div>'
                 f'<p class="own"><b>{pair(OWNS)}</b>{pair(t["owns"])}</p></header>{roles}</article>')
     return out
 
