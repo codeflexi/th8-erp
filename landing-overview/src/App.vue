@@ -2,18 +2,19 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import logo from './logo.svg?raw'
 import { LINKS } from './content.js'
+import { lang, t } from './i18n.js'
 import HomeView from './views/HomeView.vue'
 import DemoView from './views/DemoView.vue'
 import ProcurementView from './views/ProcurementView.vue'
 
 const PAGES = { demo: DemoView, procurement: ProcurementView }
 const year = new Date().getFullYear()
-const nav = [
-  ['layers', 'สายงาน'],
-  ['solutions', 'เริ่มตรงไหน'],
-  ['engine', 'วิธีทำงาน'],
-  ['flows', '8 กระบวนการ'],
-]
+const nav = computed(() => [
+  ['layers', t('สายงาน', 'Layers')],
+  ['solutions', t('เริ่มตรงไหน', 'Where to start')],
+  ['engine', t('วิธีทำงาน', 'How it works')],
+  ['flows', t('8 กระบวนการ', '8 processes')],
+])
 
 // #demo and #procurement are pages; any other hash is a section of the home page.
 // The slash is dropped so links in the old site's form (#/demo) still work.
@@ -35,23 +36,27 @@ onBeforeUnmount(() => removeEventListener('hashchange', sync))
 <template>
   <header class="top">
     <div class="wrap bar">
-      <a class="brand" href="#top" aria-label="TH8 กลับหน้าแรก">
-        <span class="logo" v-html="logo"></span><b>TH<i>8</i></b><em>AI ที่วัดผลได้</em>
+      <a class="brand" href="#top" :aria-label="t('TH8 กลับหน้าแรก', 'TH8, back to home')">
+        <span class="logo" v-html="logo"></span><b>TH<i>8</i></b><em>{{ t('AI ที่วัดผลได้', 'Measurable AI') }}</em>
       </a>
       <nav>
         <a v-for="[id, label] in nav" :key="id" :href="'#' + id">{{ label }}</a>
       </nav>
-      <a class="btn small" :href="LINKS.check" target="_blank" rel="noopener">ประเมินฟรี</a>
+      <div class="lang" role="group" aria-label="ภาษา / Language">
+        <button lang="th" :aria-pressed="lang === 'th'" @click="lang = 'th'">ไทย</button>
+        <button lang="en" :aria-pressed="lang === 'en'" @click="lang = 'en'">EN</button>
+      </div>
+      <a class="btn small" :href="LINKS.check" target="_blank" rel="noopener">{{ t('ประเมินฟรี', 'Free check') }}</a>
     </div>
   </header>
   <main><component :is="page" /></main>
   <footer>
     <div class="wrap foot">
-      <div><b>TH8 · AI ที่วัดผลได้ สำหรับองค์กรไทย</b><br />เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย</div>
+      <div><b>{{ t('TH8 · AI ที่วัดผลได้ สำหรับองค์กรไทย', 'TH8 · Measurable AI for Thai organisations') }}</b><br />{{ t('เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย', 'Start with one value stream, measure before and after, then expand') }}</div>
       <div class="foot-links">
-        <a :href="LINKS.site" target="_blank" rel="noopener">เว็บหลัก</a>
-        <a :href="LINKS.privacy" target="_blank" rel="noopener">ประกาศความเป็นส่วนตัว</a>
-        <a :href="LINKS.facebook" target="_blank" rel="noopener">เพจ Facebook</a>
+        <a :href="LINKS.site" target="_blank" rel="noopener">{{ t('เว็บหลัก', 'Main site') }}</a>
+        <a :href="LINKS.privacy" target="_blank" rel="noopener">{{ t('ประกาศความเป็นส่วนตัว', 'Privacy notice (Thai)') }}</a>
+        <a :href="LINKS.facebook" target="_blank" rel="noopener">{{ t('เพจ Facebook', 'Facebook page') }}</a>
         <span>© {{ year }} TH8</span>
       </div>
     </div>

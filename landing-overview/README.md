@@ -2,7 +2,8 @@
 
 ชุดใหม่ที่ทำจาก [th8-ai-landing-page-v2](https://github.com/codeflexi/th8-ai-landing-page-v2) (สร้าง ธ.ค. 2025 แก้ล่าสุด 16 ม.ค. 2026) ชุดเดิมไม่ถูกแก้ และชุดนี้ยังไม่ได้ขึ้นโดเมนจริง
 
-- `src/content.js` ข้อความเกือบทั้งหมดและลิงก์
+- สองภาษา: ปุ่ม ไทย / EN บนเมนู ข้อความในหน้าเขียนคู่กันแบบ `t('ไทย', 'English')` ส่วนรายการยาวอยู่ใน `src/content.th.js` และ `src/content.en.js`
+- `src/content.js` ลิงก์ทั้งหมด
 - `src/views/` หน้าแรก, `#demo`, `#procurement`
 - `npm install && npm run build` ได้ `dist/index.html` ไฟล์เดียว เปิดด้วยดับเบิลคลิกได้
 
