@@ -9,6 +9,14 @@
 {{OG}}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+// Language: ?lang=en in the link wins, then the visitor's last choice, then Thai. Set before first paint.
+(() => {
+  let l = new URLSearchParams(location.search).get('lang');
+  try { l ? localStorage.setItem('th8-lang', l) : l = localStorage.getItem('th8-lang'); } catch (e) {}
+  document.documentElement.lang = l === 'en' ? 'en' : 'th';
+})();
+</script>
 <style>{{CSS}}
 .hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.2;max-width:780px}
 .hero h1 span{color:var(--accent)}
@@ -34,66 +42,135 @@
 .cta-band h2{margin:0}
 @media(max-width:860px){.loop,.engine{grid-template-columns:1fr 1fr}.loop div:nth-child(3){border-left:0}.loop div:nth-child(n+3){border-top:1px solid #2a2a2a}.engine div:nth-child(odd){border-left:0;padding-left:0}.engine div{padding-bottom:16px}}
 @media(max-width:640px){.sol,.principles{grid-template-columns:1fr}.sol a+a{border-left:0;border-top:2px solid var(--ink)}.principles div+div{border-left:0;padding-left:0}}
+/* language: <bdi lang> pairs. Sections marked .duo show both languages in Thai mode */
+html[lang=th] bdi[lang=en],html[lang=en] bdi[lang=th]{display:none}
+html[lang=th] .duo bdi[lang=en]{display:block;font-size:.82em;font-weight:400;line-height:1.45;color:#5f6368;margin-top:2px}
+html[lang=th] .duo.dark bdi[lang=en]{color:#b5b5b5}
+html[lang=th] .duo .eyebrow bdi[lang=en]{display:inline;font:inherit;color:inherit}html[lang=th] .duo .eyebrow bdi[lang=en]:before{content:' / '}
+.lang{display:flex;border:1px solid #444;border-radius:10px;overflow:hidden}.lang button{background:none;border:0;color:#bdbdbd;font:600 13px/1 inherit;font-family:inherit;min-width:42px;min-height:38px;cursor:pointer}.lang button[aria-pressed=true]{background:#fff;color:#111}
+header nav{white-space:nowrap;gap:18px}html[lang=en] .brand em{display:none}.founder .btn{margin:0 6px 10px 0}.founder .fb-btn{margin-left:0}
+/* layers, processes, ways of working */
+.ov-sub{color:var(--muted);margin:-8px 0 26px;max-width:720px}.dark .ov-sub{color:#c9c9c9}
+.ov-layers{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start}.ov-layers>*{min-width:0}
+.ov-side{display:grid;gap:10px}.ov-side button{display:flex;align-items:center;gap:14px;text-align:left;font:inherit;font-weight:600;line-height:1.4;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:56px;cursor:pointer}
+.ov-side b{flex:none;width:30px;height:30px;border-radius:8px;background:var(--bg);display:grid;place-items:center}
+.ov-side button:hover{border-color:#8a8a8a}.ov-side button[aria-pressed=true]{background:#111;border-color:#111;color:#fff}.ov-side button[aria-pressed=true] b{background:var(--accent)}html[lang=th] .ov-side button[aria-pressed=true] bdi[lang=en]{color:#cfcfcf}
+.ov-layers .ov-panel{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px;box-shadow:var(--sh)}
+.ov-panel h3{margin:0;font-size:22px;line-height:1.4}.ov-panel h4{margin:18px 0 8px;font-size:15px;color:var(--muted)}
+.ov-panel ul{margin:0;padding:0;list-style:none}.ov-panel ul li{position:relative;padding-left:20px;margin:7px 0}.ov-panel ul li:before{content:'';position:absolute;left:2px;top:.65em;width:8px;height:8px;border-radius:2px;background:var(--accent)}
+.ov-panel dl{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:16px}.ov-panel dt{color:var(--muted);font-size:14px}.ov-panel dd{margin:2px 0 0}.ov-panel dt bdi[lang=en]{margin:0!important}
+.ov-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}.ov-tabs button{font:inherit;font-size:16px;line-height:1.35;color:#eee;background:none;border:1px solid #555;border-radius:12px;padding:8px 12px;min-height:46px;cursor:pointer}.ov-tabs button:hover{border-color:#fff}.ov-tabs button[aria-pressed=true]{background:#fff;border-color:#fff;color:#111;font-weight:600}html[lang=th] .ov-tabs button[aria-pressed=true] bdi[lang=en]{color:#5f6368}
+.ov-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:0;padding:0;list-style:none}.ov-steps li,.ov-roles div{border:1px solid #303030;border-radius:14px;padding:16px;min-width:0}.ov-steps li{background:#1b1b1b}
+.ov-steps b{color:#F0797B}.ov-steps strong{display:block;font-size:18px;line-height:1.4}.ov-steps p{margin:6px 0 0;font-size:15px;line-height:1.5;color:#c9c9c9}
+.ov-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}.ov-roles h4{margin:0 0 6px;color:#c9c9c9;font-size:15px}.ov-roles p{margin:0}.ov-roles .who{background:var(--accent);border-color:var(--accent)}.ov-roles .who h4,html[lang=th] .duo .ov-roles .who bdi[lang=en]{color:#fff}
+.ov-more{margin:18px 0 0}.ov-more a{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:8px 20px;border-radius:12px;background:#fff;color:#111;font-weight:600;line-height:1.3;text-decoration:none}.ov-more a:after{content:'→';color:var(--accent);font-weight:700}.ov-more a:hover{background:#e9e9e9}.ov-more a:focus-visible{outline:3px solid #F0797B;outline-offset:2px}html[lang=th] .duo .ov-more bdi[lang=en]{color:#5f6368;display:inline;margin-left:8px}
+.ov-dna{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.ov-dna b{font-size:40px;line-height:1.2;color:var(--accent)}.ov-dna h3{margin:2px 0 6px;font-size:19px;line-height:1.4}.ov-dna p{margin:0;color:var(--muted)}
+.ov-panel[hidden]{display:none}.lang button:focus-visible,.ov-side button:focus-visible,.ov-tabs button:focus-visible{outline:3px solid #F0797B;outline-offset:2px}
+@media(max-width:940px){header nav{gap:12px}header nav a[href^="#"]{display:none}}
+@media(max-width:860px){.ov-layers{grid-template-columns:1fr}.ov-dna{grid-template-columns:1fr 1fr}.ov-tabs{grid-template-columns:1fr 1fr}.ov-steps{grid-template-columns:1fr}}
+@media(max-width:640px){.ov-panel dl,.ov-roles{grid-template-columns:1fr}.ov-layers .ov-panel{padding:20px}}
+@media(max-width:480px){header nav{gap:8px}header nav .fb{display:none!important}.ov-dna{gap:20px 16px}}
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="./">{{LOGO}}<b>TH<span>8</span></b><em>AI ที่วัดผลได้</em></a><nav><a href="#solutions">โซลูชัน</a><a href="#engine">วิธีทำงาน</a><a href="#principles">หลักการ</a><a class="fb" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener" aria-label="Facebook TH8"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg><span>Facebook</span></a><a class="cta" href="lot-fefo.html#check">ประเมินฟรี</a></nav></div></header>
+<header><div class="wrap"><a class="brand" href="./">{{LOGO}}<b>TH<span>8</span></b><em>[[AI ที่วัดผลได้||Measurable AI]]</em></a><nav><a href="#solutions">[[โซลูชัน||Solutions]]</a><a href="#layers">[[สายงาน||Layers]]</a><a href="#engine">[[วิธีทำงาน||How it works]]</a><a href="#flows">[[กระบวนการ||Processes]]</a><a href="#principles">[[หลักการ||Principles]]</a><div class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="true">TH</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button></div><a class="fb" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener" aria-label="Facebook TH8"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg><span>Facebook</span></a><a class="cta" href="lot-fefo.html#check">[[ประเมินฟรี||Free check]]</a></nav></div></header>
 
 <div class="hero-band"><div class="hero wrap">
-  <span class="tag">TH8 · AI และระบบงานที่วัดผลได้ สำหรับองค์กรไทย</span>
-  <h1>เริ่มจากงานเดียว วัดก่อนและหลัง <span>เห็นผลแล้วค่อยขยาย</span></h1>
-  <p class="lead">TH8 ช่วยองค์กรหาจุดที่ AI และระบบงานสร้างมูลค่าจริงตลอดสายงาน ลองกับงานจริง วัดผลเป็นตัวเงิน โดยไม่ต้องรื้อระบบที่ใช้อยู่</p>
-  <a class="btn" href="#solutions">ดูโซลูชัน</a><a class="btn ghost" href="lot-fefo.html#check">ประเมินความพร้อมฟรี 2 นาที</a>
+  <span class="tag">[[TH8 · AI และระบบงานที่วัดผลได้ สำหรับองค์กรไทย||TH8 · Measurable AI and systems for Thai organisations]]</span>
+  <h1>[[เริ่มจากงานเดียว วัดก่อนและหลัง||Start with one job. Measure before and after.]] <span>[[เห็นผลแล้วค่อยขยาย||Expand when it works]]</span></h1>
+  <p class="lead">[[TH8 ช่วยองค์กรหาจุดที่ AI และระบบงานสร้างมูลค่าจริงตลอดสายงาน ลองกับงานจริง วัดผลเป็นตัวเงิน โดยไม่ต้องรื้อระบบที่ใช้อยู่||TH8 helps you find where AI and better systems create real value along the value stream, test it on real work, and measure the result in money, without replacing the systems you use]]</p>
+  <a class="btn" href="#solutions">[[ดูโซลูชัน||See solutions]]</a><a class="btn ghost" href="lot-fefo.html#check">[[ประเมินความพร้อมฟรี 2 นาที||Free 2-minute check (in Thai)]]</a>
   <div class="loop">
-    <div><b>01 · เลือก</b><span>Value stream เดียว</span><p>งานที่เสียเงินชัดที่สุด</p></div>
-    <div><b>02 · วัดก่อน</b><span>Baseline เป็นตัวเลข</span><p>fill rate, ของหมดอายุ, เวลา</p></div>
-    <div><b>03 · ลงมือ</b><span>Pilot กับงานจริง</span><p>บนระบบเดิมของลูกค้า</p></div>
-    <div><b>04 · วัดหลัง</b><span>ขยายเมื่อคุ้ม</span><p>ผลเป็นเงิน แล้วค่อยต่อยอด</p></div>
+    <div><b>[[01 · เลือก||01 · Choose]]</b><span>[[Value stream เดียว||One value stream]]</span><p>[[งานที่เสียเงินชัดที่สุด||The job that clearly loses the most money]]</p></div>
+    <div><b>[[02 · วัดก่อน||02 · Measure before]]</b><span>[[Baseline เป็นตัวเลข||A baseline in numbers]]</span><p>[[fill rate, ของหมดอายุ, เวลา||Fill rate, expired goods, time]]</p></div>
+    <div><b>[[03 · ลงมือ||03 · Pilot]]</b><span>[[Pilot กับงานจริง||Pilot on real work]]</span><p>[[บนระบบเดิมของลูกค้า||On your current systems]]</p></div>
+    <div><b>[[04 · วัดหลัง||04 · Measure after]]</b><span>[[ขยายเมื่อคุ้ม||Expand when it pays off]]</span><p>[[ผลเป็นเงิน แล้วค่อยต่อยอด||Results in money first, then build on it]]</p></div>
   </div>
 </div></div>
 
 <section id="solutions"><div class="wrap">
-  <div class="eyebrow">// 01 โซลูชัน</div><h2>เริ่มจากธุรกิจที่มีสต็อก</h2>
+  <div class="eyebrow">[[// 01 โซลูชัน||// 01 Solutions]]</div><h2>[[เริ่มจากธุรกิจที่มีสต็อก||Starting with businesses that hold stock]]</h2>
   <div class="sol">
-    <a href="lot-fefo.html"><span class="k">FOR · ผู้จัดจำหน่ายสินค้ามีวันหมดอายุ</span>{{I_EXPIRED}}<h3>Lot / FEFO และ Recall</h3><p>หยิบของตามวันหมดอายุ ตามล็อตย้อนกลับได้ และรู้ว่ายืนยันกับลูกค้าได้เท่าไร</p><ul><li>อาหาร เครื่องสำอาง อาหารเสริม เวชภัณฑ์</li><li>พนักงาน 20–200 คน</li></ul><span class="go">ดูรายละเอียด</span></a>
-    <a href="peak-flow.html"><span class="k">FOR · ผู้ใช้ PEAK หรือ FlowAccount</span>{{I_SHEET}}<h3>ชั้นคุมสต็อกและออเดอร์</h3><p>บัญชีไม่ต้องเปลี่ยน เพิ่ม ATP การจัดการของขาด จุดสั่งซื้อ และการอนุมัติ ต่อบนระบบที่ใช้อยู่</p><ul><li>ธุรกิจซื้อมาขายไปที่มีสต็อก</li><li>ข้อมูลกระจายหลายไฟล์</li></ul><span class="go">ดูรายละเอียด</span></a>
+    <a href="lot-fefo.html"><span class="k">[[FOR · ผู้จัดจำหน่ายสินค้ามีวันหมดอายุ||FOR · Distributors of goods that expire]]</span>{{I_EXPIRED}}<h3>[[Lot / FEFO และ Recall||Lots, FEFO and recall]]</h3><p>[[หยิบของตามวันหมดอายุ ตามล็อตย้อนกลับได้ และรู้ว่ายืนยันกับลูกค้าได้เท่าไร||Pick by expiry date, trace every lot back, and know how much you can promise customers]]</p><ul><li>[[อาหาร เครื่องสำอาง อาหารเสริม เวชภัณฑ์||Food, cosmetics, supplements, medical supplies]]</li><li>[[พนักงาน 20–200 คน||20–200 staff]]</li></ul><span class="go">[[ดูรายละเอียด||See details (in Thai)]]</span></a>
+    <a href="peak-flow.html"><span class="k">[[FOR · ผู้ใช้ PEAK หรือ FlowAccount||FOR · PEAK or FlowAccount users]]</span>{{I_SHEET}}<h3>[[ชั้นคุมสต็อกและออเดอร์||A control layer for stock and orders]]</h3><p>[[บัญชีไม่ต้องเปลี่ยน เพิ่ม ATP การจัดการของขาด จุดสั่งซื้อ และการอนุมัติ ต่อบนระบบที่ใช้อยู่||Keep your accounting. Add available-to-promise, shortage handling, reorder points and approvals on top]]</p><ul><li>[[ธุรกิจซื้อมาขายไปที่มีสต็อก||Trading businesses that hold stock]]</li><li>[[ข้อมูลกระจายหลายไฟล์||Data spread across many files]]</li></ul><span class="go">[[ดูรายละเอียด||See details (in Thai)]]</span></a>
   </div>
 </div></section>
 
-<section class="alt" id="engine"><div class="wrap">
-  <div class="eyebrow">// 02 วิธีทำงาน</div><h2>AI เสนอ คนตัดสิน ระบบคุม</h2>
-  <p style="color:var(--muted);margin:-6px 0 24px;max-width:720px">แนวทางที่ใช้ใน pilot: ทำงานต่อบนระบบเดิมของลูกค้า ทุกการเปลี่ยนแปลงต้องผ่านกติกาและผู้อนุมัติ และบันทึกไว้ที่เดียว</p>
+<section class="alt duo" id="layers"><div class="wrap">
+  <div class="eyebrow">// 02 [[สายงาน||Layers]]</div><h2>[[สายงานที่ต้องต่อกัน 4 ชั้น||Four layers of work that must connect]]</h2>
+  <p class="ov-sub">[[ตัวเลขที่ผู้บริหารเห็นควรมาจากงานเดียวกับที่หน้างานทำ เลือกชั้นเพื่อดูว่า AI ช่วยเตรียมอะไร และใครเป็นคนตัดสิน||The numbers executives see should come from the same work the front line does. Pick a layer to see what AI prepares and who decides]]</p>
+  {{LAYERS}}
+</div></section>
+
+<section id="engine"><div class="wrap">
+  <div class="eyebrow">[[// 03 วิธีทำงาน||// 03 How it works]]</div><h2>[[AI เสนอ คนตัดสิน ระบบคุม||AI proposes, people decide, the system controls]]</h2>
+  <p style="color:var(--muted);margin:-6px 0 24px;max-width:720px">[[แนวทางที่ใช้ใน pilot: ทำงานต่อบนระบบเดิมของลูกค้า ทุกการเปลี่ยนแปลงต้องผ่านกติกาและผู้อนุมัติ และบันทึกไว้ที่เดียว||How we run a pilot: we work on top of your current systems, every change passes the rules and an approver, and everything is logged in one place]]</p>
   <div class="engine">
-    <div><b>01</b><h4>Context</h4><p>ข้อมูลและความหมายของธุรกิจ สินค้า ลูกค้า ล็อต</p></div>
-    <div><b>02</b><h4>Rules</h4><p>กติกาที่มีเวอร์ชันและทดสอบได้ เช่น FEFO วงเงินอนุมัติ</p></div>
-    <div><b>03</b><h4>Agents</h4><p>เสนอทางเลือก เช่น แบ่งส่ง โอนคลัง สั่งซื้อ</p></div>
-    <div class="human"><b>04</b><h4>คนตัดสิน</h4><p>ผู้มีสิทธิ์อนุมัติหรือปฏิเสธข้อเสนอ</p></div>
-    <div><b>05</b><h4>Control</h4><p>สิทธิ์ การอนุมัติ และ log กลาง ก่อนลงบัญชี</p></div>
+    <div><b>01</b><h4>Context</h4><p>[[ข้อมูลและความหมายของธุรกิจ สินค้า ลูกค้า ล็อต||Business data and what it means: products, customers, lots]]</p></div>
+    <div><b>02</b><h4>Rules</h4><p>[[กติกาที่มีเวอร์ชันและทดสอบได้ เช่น FEFO วงเงินอนุมัติ||Versioned, testable rules, such as FEFO and approval limits]]</p></div>
+    <div><b>03</b><h4>Agents</h4><p>[[เสนอทางเลือก เช่น แบ่งส่ง โอนคลัง สั่งซื้อ||Propose options, such as split delivery, transfer or purchase]]</p></div>
+    <div class="human"><b>04</b><h4>[[คนตัดสิน||People decide]]</h4><p>[[ผู้มีสิทธิ์อนุมัติหรือปฏิเสธข้อเสนอ||Authorised people approve or reject each proposal]]</p></div>
+    <div><b>05</b><h4>Control</h4><p>[[สิทธิ์ การอนุมัติ และ log กลาง ก่อนลงบัญชี||Permissions, approvals and a central log before posting]]</p></div>
   </div>
+  <p style="margin:26px 0 0"><a class="btn" href="engine.html">[[ดูผังสถาปัตยกรรม TH8 Engine||See the TH8 Engine architecture]] →</a></p>
+</div></section>
+
+<section class="dark duo" id="flows"><div class="wrap">
+  <div class="eyebrow">// 04 [[กระบวนการ||Processes]]</div><h2>[[8 กระบวนการหลัก และจุดที่คนต้องตัดสิน||Eight core processes, and where people decide]]</h2>
+  <p class="ov-sub">[[ใช้เป็นแผนที่คุยกันว่างานของคุณติดตรงไหน ไม่ได้แปลว่าต้องทำพร้อมกันทั้งหมด||A map for discussing where your work gets stuck. It does not mean doing everything at once]]</p>
+  {{FLOWS}}
+</div></section>
+
+<section class="duo" id="dna"><div class="wrap">
+  <div class="eyebrow">// 05 [[วิธีคิด||How we think]]</div><h2>[[วิธีทำงาน 4 ข้อ ต่อกันเป็นคำว่า THAILAND||Four ways we work, spelling THAILAND]]</h2>
+  {{DNA}}
 </div></section>
 
 <section class="dark" id="principles"><div class="wrap">
-  <div class="eyebrow">// 03 หลักการ</div><h2>สิ่งที่ TH8 ยึดในทุกโปรเจกต์</h2>
+  <div class="eyebrow">[[// 06 หลักการ||// 06 Principles]]</div><h2>[[สิ่งที่ TH8 ยึดในทุกโปรเจกต์||What TH8 holds to in every project]]</h2>
   <div class="principles">
-    <div><h4>วัดเป็นเงิน</h4><p>ทุก pilot มีตัวเลขก่อนและหลัง ถ้าไม่คุ้มก็หยุด</p></div>
-    <div><h4>ไม่รื้อระบบเดิม</h4><p>บัญชีและข้อมูลหลักอยู่ที่เดิม TH8 วางชั้นงานต่อด้านบน</p></div>
-    <div><h4>ขยายทีละขั้น</h4><p>เริ่ม value stream เดียว เห็นผลแล้วค่อยขยายทั้งองค์กร</p></div>
+    <div><h4>[[วัดเป็นเงิน||Measured in money]]</h4><p>[[ทุก pilot มีตัวเลขก่อนและหลัง ถ้าไม่คุ้มก็หยุด||Every pilot has numbers from before and after. If it does not pay off, we stop]]</p></div>
+    <div><h4>[[ไม่รื้อระบบเดิม||No system replacement]]</h4><p>[[บัญชีและข้อมูลหลักอยู่ที่เดิม TH8 วางชั้นงานต่อด้านบน||Accounting and master data stay in place. TH8 adds a layer on top]]</p></div>
+    <div><h4>[[ขยายทีละขั้น||One step at a time]]</h4><p>[[เริ่ม value stream เดียว เห็นผลแล้วค่อยขยายทั้งองค์กร||Start with one value stream, see results, then expand across the organisation]]</p></div>
   </div>
 </div></section>
 
 <section id="founder"><div class="wrap founder">
   <div class="f-art"><img src="img/founder-arms.webp" alt="{{FOUNDER}}" width="360" loading="lazy"></div>
-  <div><div class="eyebrow">// 04 ผู้ร่วมก่อตั้ง</div><h2>คุยกับผู้ร่วมก่อตั้งโดยตรง 30 นาที</h2>
-  <p style="color:var(--muted);font-size:18px">เล่าปัญหาสต็อกหรือออเดอร์ของคุณ เราจะช่วยดูว่าควรเริ่มจาก value stream ไหน และจะวัดผลเป็นเงินอย่างไร ถ้ายังไม่คุ้มที่จะทำ เราจะบอกตรง ๆ</p>
-  <div class="f-name">{{FOUNDER}}</div><br>
-  <a class="btn" href="lot-fefo.html#check">ประเมินฟรีแล้วนัดคุย</a> <a class="fb-btn" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener">ทักทางเพจ Facebook</a></div>
+  <div><div class="eyebrow">[[// 07 ผู้ร่วมก่อตั้ง||// 07 Co-founder]]</div><h2>[[คุยกับผู้ร่วมก่อตั้งโดยตรง 30 นาที||Talk directly with the co-founder for 30 minutes]]</h2>
+  <p style="color:var(--muted);font-size:18px">[[เล่าปัญหาสต็อกหรือออเดอร์ของคุณ เราจะช่วยดูว่าควรเริ่มจาก value stream ไหน และจะวัดผลเป็นเงินอย่างไร ถ้ายังไม่คุ้มที่จะทำ เราจะบอกตรง ๆ||Tell us about your stock or order problems. We will help you see which value stream to start with and how to measure the result in money. If it is not worth doing yet, we will say so]]</p>
+  <div class="f-name">[[{{FOUNDER}}||{{FOUNDER_EN}}]]</div><br>
+  <a class="btn" href="lot-fefo.html#check">[[ประเมินฟรีแล้วนัดคุย||Take the free check and book a talk]]</a> <a class="fb-btn" href="https://www.facebook.com/th8ai.th/" target="_blank" rel="noopener">[[ทักทางเพจ Facebook||Message us on Facebook]]</a></div>
 </div></section>
 
 <section><div class="wrap">
-  <div class="cta-band"><div><div class="eyebrow">// 05 เริ่มต้น</div><h2>ประเมินความพร้อมฟรี 2 นาที</h2><p style="color:var(--muted);margin:6px 0 0">รู้คะแนน 6 ด้าน และรับ Excel template 3 ตัวทันที</p></div>
-  <div><a class="btn" href="lot-fefo.html#check">เริ่มประเมิน</a></div></div>
+  <div class="cta-band"><div><div class="eyebrow">[[// 08 เริ่มต้น||// 08 Get started]]</div><h2>[[ประเมินความพร้อมฟรี 2 นาที||Free 2-minute readiness check]]</h2><p style="color:var(--muted);margin:6px 0 0">[[รู้คะแนน 6 ด้าน และรับ Excel template 3 ตัวทันที||See your score in 6 areas and get 3 Excel templates right away. The check and templates are in Thai]]</p></div>
+  <div><a class="btn" href="lot-fefo.html#check">[[เริ่มประเมิน||Start the check]]</a></div></div>
 </div></section>
 
 {{FOOTER}}
+<script>
+(() => {
+  const root = document.documentElement;
+  const TITLES = { th: document.title, en: 'TH8 · Measurable AI for Thai organisations' };
+  function setLang(l) {
+    root.lang = l;
+    document.title = TITLES[l];
+    document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+  }
+  document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => {
+    setLang(b.dataset.lang);
+    try { localStorage.setItem('th8-lang', b.dataset.lang); } catch (e) {}
+  }));
+  setLang(root.lang);
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    const group = b.dataset.tab.split('-')[0];
+    document.querySelectorAll(`[data-tab^="${group}-"]`).forEach(x => {
+      x.setAttribute('aria-pressed', x === b);
+      document.getElementById(x.dataset.tab).hidden = x !== b;
+    });
+  }));
+})();
+</script>
 </body>
 </html>

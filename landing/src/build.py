@@ -1,8 +1,10 @@
 import json, html, sys, re
 FOUNDER = "นัฐพงษ์ มหามาตร · ผู้ร่วมก่อตั้ง TH8"  # ชื่อและตำแหน่งที่แสดงบนเว็บ
+FOUNDER_EN = "Nattapong · Co-founder, TH8"
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from icons import ICONS, HERO
 from mocks import MOCK
+import overview, processes, engine
 OUT = sys.argv[1]
 FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw97MvbP4EjsWU2UyLyUuiYa9sHq_eTsoR98ynP1Cu_Y4OqT5ozF0isxBefYTRVPLyo/exec"  # URL ที่ลงท้าย /exec จาก Google Apps Script (ดู landing/form/README.md)
 BASE_URL = "https://th8ai.wisejai.co/"
@@ -75,11 +77,49 @@ logo = re.search(r'(<svg class="logo".*?</svg>)', src, re.S).group(1)
 footer = re.search(r'(<footer>.*?</footer>)', src, re.S).group(1)
 home = open(os.path.join(HERE,'home.html'),encoding='utf-8').read()
 HOME_DESC = re.search(r'<meta name="description" content="([^"]*)"', home).group(1)
-for k,v in {"OG":og("TH8 · AI ที่วัดผลได้ สำหรับองค์กรไทย",html.unescape(HOME_DESC),""),"CSS":css,"FOUNDER":html.escape(FOUNDER),"LOGO":logo,"FOOTER":footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
+home_footer = footer  # the footer is shared with Thai-only pages, so only the home copy gets English
+for th, en in {"AI ที่วัดผลได้ สำหรับองค์กรไทย":"Measurable AI for Thai organisations",
+               "เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย":"Start with one value stream, measure before and after, then expand",
+               "ประกาศความเป็นส่วนตัว":"Privacy notice (in Thai)","ติดตามเพจ TH8 บน Facebook":"Follow TH8 on Facebook"}.items():
+    assert th in home_footer, th
+    home_footer = home_footer.replace(th, f"[[{th}||{en}]]")
+for k,v in {"OG":og("TH8 · AI ที่วัดผลได้ สำหรับองค์กรไทย",html.unescape(HOME_DESC),""),"CSS":css,"FOUNDER":html.escape(FOUNDER),"FOUNDER_EN":html.escape(FOUNDER_EN),"LAYERS":overview.layers(),"FLOWS":overview.flows(),"DNA":overview.dna(),"LOGO":logo,"FOOTER":home_footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
     home = home.replace("{{"+k+"}}", v)
-assert "{{" not in home
+def bilingual(page):  # [[ไทย||English]]
+    return re.sub(r"\[\[(.*?)\|\|(.*?)\]\]", r'<bdi lang="th">\1</bdi><bdi lang="en">\2</bdi>', page)
+# the process page reuses the home page's language switch
+lang_head = re.search(r'(<script>\n// Language:.*?</script>)', home, re.S).group(1)
+lang_css = re.search(r'(/\* language: .*?)\n/\* layers, processes', home, re.S).group(1)
+lang_js = re.search(r'(  function setLang.*?  setLang\(root\.lang\);)', home, re.S).group(1)
+home = bilingual(home)
+assert "{{" not in home and "[[" not in home
 open(f"{OUT}/index.html","w",encoding="utf-8").write(home)
 print("wrote index")
+
+# ---- detailed process analysis
+pr = open(os.path.join(HERE,'processes.html'),encoding='utf-8').read()
+PR_TITLE = re.search(r'<title>([^<]*)</title>', pr).group(1)
+PR_DESC = re.search(r'<meta name="description" content="([^"]*)"', pr).group(1)
+processes.used_icons.update(re.findall(r'href="#i-(\w+)"', pr))
+for k,v in {"OG":og(html.unescape(PR_TITLE),html.unescape(PR_DESC),"processes.html"),"LANG_HEAD":lang_head,"LANG_CSS":lang_css,"LANG_JS":lang_js,"CSS":css,"LOGO":logo,"FOOTER":home_footer,
+            "PICKER":processes.picker(),"ARTICLES":processes.articles(),"LINKS":processes.links(),"SPRITE":processes.sprite()}.items():
+    pr = pr.replace("{{"+k+"}}", v)
+pr = bilingual(pr)
+assert "{{" not in pr and "[[" not in pr
+open(f"{OUT}/processes.html","w",encoding="utf-8").write(pr)
+print("wrote processes")
+
+# ---- TH8 Engine architecture map
+en = open(os.path.join(HERE,'engine.html'),encoding='utf-8').read()
+EN_TITLE = re.search(r'<title>([^<]*)</title>', en).group(1)
+EN_DESC = re.search(r'<meta name="description" content="([^"]*)"', en).group(1)
+for k,v in {"OG":og(html.unescape(EN_TITLE),html.unescape(EN_DESC),"engine.html"),"LANG_HEAD":lang_head,"LANG_CSS":lang_css,"LANG_JS":lang_js,"CSS":css,"LOGO":logo,"FOOTER":home_footer,
+            "NODES":engine.nodes(),"PANES":engine.panes(),"SPRITE":engine.sprite()}.items():
+    en = en.replace("{{"+k+"}}", v)
+en = bilingual(en)
+assert "{{" not in en and "[[" not in en
+open(f"{OUT}/engine.html","w",encoding="utf-8").write(en)
+print("wrote engine")
 
 # ---- privacy notice
 pv = open(os.path.join(HERE,'privacy.html'),encoding='utf-8').read()
