@@ -4,7 +4,7 @@ FOUNDER_EN = "Nattapong · Co-founder, TH8"
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from icons import ICONS, HERO
 from mocks import MOCK
-import overview, processes, engine
+import overview, processes, engine, teams
 OUT = sys.argv[1]
 FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw97MvbP4EjsWU2UyLyUuiYa9sHq_eTsoR98ynP1Cu_Y4OqT5ozF0isxBefYTRVPLyo/exec"  # URL ที่ลงท้าย /exec จาก Google Apps Script (ดู landing/form/README.md)
 BASE_URL = "https://th8ai.wisejai.co/"
@@ -96,30 +96,22 @@ assert "{{" not in home and "[[" not in home
 open(f"{OUT}/index.html","w",encoding="utf-8").write(home)
 print("wrote index")
 
-# ---- detailed process analysis
-pr = open(os.path.join(HERE,'processes.html'),encoding='utf-8').read()
-PR_TITLE = re.search(r'<title>([^<]*)</title>', pr).group(1)
-PR_DESC = re.search(r'<meta name="description" content="([^"]*)"', pr).group(1)
-processes.used_icons.update(re.findall(r'href="#i-(\w+)"', pr))
-for k,v in {"OG":og(html.unescape(PR_TITLE),html.unescape(PR_DESC),"processes.html"),"LANG_HEAD":lang_head,"LANG_CSS":lang_css,"LANG_JS":lang_js,"CSS":css,"LOGO":logo,"FOOTER":home_footer,
-            "PICKER":processes.picker(),"ARTICLES":processes.articles(),"LINKS":processes.links(),"SPRITE":processes.sprite()}.items():
-    pr = pr.replace("{{"+k+"}}", v)
-pr = bilingual(pr)
-assert "{{" not in pr and "[[" not in pr
-open(f"{OUT}/processes.html","w",encoding="utf-8").write(pr)
-print("wrote processes")
+# ---- bilingual sub-pages, same header, footer and language switch as the home page
+def subpage(name, parts):
+    page = open(os.path.join(HERE,f'{name}.html'),encoding='utf-8').read()
+    title = re.search(r'<title>([^<]*)</title>', page).group(1)
+    desc = re.search(r'<meta name="description" content="([^"]*)"', page).group(1)
+    for k,v in {"OG":og(html.unescape(title),html.unescape(desc),f"{name}.html"),"LANG_HEAD":lang_head,"LANG_CSS":lang_css,"LANG_JS":lang_js,"CSS":css,"LOGO":logo,"FOOTER":home_footer,**parts}.items():
+        page = page.replace("{{"+k+"}}", v)
+    page = bilingual(page)
+    assert "{{" not in page and "[[" not in page
+    open(f"{OUT}/{name}.html","w",encoding="utf-8").write(page)
+    print("wrote", name)
 
-# ---- TH8 Engine architecture map
-en = open(os.path.join(HERE,'engine.html'),encoding='utf-8').read()
-EN_TITLE = re.search(r'<title>([^<]*)</title>', en).group(1)
-EN_DESC = re.search(r'<meta name="description" content="([^"]*)"', en).group(1)
-for k,v in {"OG":og(html.unescape(EN_TITLE),html.unescape(EN_DESC),"engine.html"),"LANG_HEAD":lang_head,"LANG_CSS":lang_css,"LANG_JS":lang_js,"CSS":css,"LOGO":logo,"FOOTER":home_footer,
-            "NODES":engine.nodes(),"PANES":engine.panes(),"SPRITE":engine.sprite()}.items():
-    en = en.replace("{{"+k+"}}", v)
-en = bilingual(en)
-assert "{{" not in en and "[[" not in en
-open(f"{OUT}/engine.html","w",encoding="utf-8").write(en)
-print("wrote engine")
+processes.used_icons.update(re.findall(r'href="#i-(\w+)"', open(os.path.join(HERE,'processes.html'),encoding='utf-8').read()))
+subpage("processes", {"PICKER":processes.picker(),"ARTICLES":processes.articles(),"LINKS":processes.links(),"SPRITE":processes.sprite()})
+subpage("engine", {"NODES":engine.nodes(),"PANES":engine.panes(),"SPRITE":engine.sprite()})
+subpage("teams", {"TREE":teams.tree(),"DETAILS":teams.details(),"SPRITE":teams.sprite()})
 
 # ---- privacy notice
 pv = open(os.path.join(HERE,'privacy.html'),encoding='utf-8').read()

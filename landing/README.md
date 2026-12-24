@@ -9,3 +9,4 @@
 - Home page is bilingual (TH/EN switch, or link with `?lang=en`). In `src/home.html` write text as `[[ไทย||English]]`; the layers, processes and THAILAND sections come from `src/overview.py`. The process analysis page is bilingual too; the rest are Thai only.
 - `site/processes.html` — detailed analysis of nine processes, linked from the home page (`processes.html#o2c`). Text lives in `src/processes.txt`, layout in `src/processes.py` and `src/processes.html`, icons in `src/symbols.svg` (Material Symbols, Apache 2.0). Who-decides text is shared with the home page through `src/overview.py`.
 - `site/engine.html` — clickable TH8 Engine architecture map, linked from section 03 of the home page. Boxes, links and the made-up deduction example live in `src/engine.py`, layout in `src/engine.html`.
+- `site/teams.html` — new teams with AI (3 teams → 6 new roles → today's roles), linked from section 05 of the home page. Text in `src/teams.py`, layout in `src/teams.html`.

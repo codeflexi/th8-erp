@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทีมทำงานใหม่เมื่อมี AI | TH8</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="description" content="3 ทีมใหม่ 6 บทบาทใหม่ และบทบาทวันนี้ย้ายไปอยู่ตรงไหน ดูว่าแต่ละบทบาทครอบคลุมงานอะไร AI ช่วยเตรียมอะไร และคนยังตัดสินอะไร">
+{{OG}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+{{LANG_HEAD}}
+<style>{{CSS}}
+{{LANG_CSS}}
+.wrap{max-width:1160px}a:focus-visible,button:focus-visible{outline:3px solid #F0797B;outline-offset:2px}
+.mi{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.hero{padding-bottom:48px}.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.2}.hero h1 span{color:var(--accent);white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);max-width:720px;margin-top:32px;border:1px solid #333;border-radius:16px;overflow:hidden;background:rgba(20,20,20,.75)}.facts div{padding:16px 18px}.facts div+div{border-left:1px solid #333}.facts b{display:block;font-size:30px;line-height:1.1}.facts span{color:#cfcfcf;font-size:15px;line-height:1.4;display:block;margin-top:4px}.facts .hl{background:var(--accent)}.facts .hl span{color:#fff}
+main h2{line-height:1.35}
+.t1{--t:var(--accent);--tint:var(--accent2)}.t2{--t:#111;--tint:#ececec}.t3{--t:#5c5f66;--tint:#f4f4f4}
+/* map: teams on the left, today's roles on the right */
+.cols,.tree>li,.tree>li>ul>li{display:grid;gap:56px}.cols,.tree>li{grid-template-columns:minmax(0,1fr) minmax(0,2.25fr)}.cols>div,.tree>li>ul>li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:56px}
+.cols{margin:26px 0 14px;font-weight:600;line-height:1.35}.cols i{font-style:normal;display:block;font-size:14px;color:var(--accent-d)}
+.tree,.tree ul{list-style:none;margin:0;padding:0}.tree li{position:relative;align-items:center}.tree>li{padding:22px 0;border-top:1px solid var(--line)}.tree>li>ul>li{padding:8px 0}.tree>li>ul>li>ul>li{padding:4px 0}
+.b{position:relative;display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;border:1.5px solid var(--t);border-radius:12px;padding:12px 16px;line-height:1.35;transition:box-shadow .2s}.b:hover{box-shadow:0 0 0 3px var(--tint),0 10px 22px -12px rgba(0,0,0,.5)}
+.b3{background:var(--t);color:#fff;font-size:21px;font-weight:700;min-height:118px;padding:18px 20px}html[lang=th] .duo .b3 bdi[lang=en]{color:#fff}.b3 i{font-style:normal;font-size:34px;line-height:1}.b3 small{display:block;font-size:15px;font-weight:400;line-height:1.4;margin-top:8px}html[lang=th] .duo .b3 small bdi[lang=en]{display:none}.b2{background:var(--tint);font-size:17px;font-weight:600;min-height:72px}.b2 .mi{color:var(--t)}.b1{background:#fff;border-color:#bdbdbd;font-size:16px;min-height:50px;padding:9px 14px;flex-wrap:wrap;gap:0;align-content:center}.b1 bdi{flex-basis:100%}
+.tree a+ul>li:before,.tree a+ul>li:after,.b3:after,.b2:after{content:'';position:absolute;background:var(--t)}
+.tree a+ul>li:before{left:-28px;width:28px;top:50%;height:2px;margin-top:-1px}.tree a+ul>li:after{left:-29px;width:2px;top:0;bottom:0}.tree a+ul>li:first-child:after{top:50%}.tree a+ul>li:last-child:after{bottom:50%}.b3:after,.b2:after{left:100%;width:28px;top:50%;height:2px;margin-top:-1px}
+.sm{display:flex;gap:18px;align-items:center;margin-top:8px;padding:16px 20px;border:2px dashed #a9a9a9;border-radius:14px;line-height:1.55}.sm b{flex:none}.sm p{margin:0;color:#333}
+/* details */
+.team{background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:28px}.th{background:var(--t);color:#fff;padding:24px 28px;display:flex;justify-content:space-between;gap:28px;align-items:center;position:static}.th h3{margin:0;font-size:27px;line-height:1.35;color:#fff}.th p{margin:4px 0 0;line-height:1.5;color:#fff}.th .when{margin:0 0 4px;font-size:15px;font-weight:600}.th .own{flex:0 0 270px;border-left:1px solid rgba(255,255,255,.45);padding-left:20px;margin:0}.own b{display:block;font-size:14px}
+.role{padding:26px 28px}.role+.role{border-top:1px solid var(--line)}.role:target{box-shadow:inset 5px 0 0 var(--t)}.rh{display:flex;gap:22px;align-items:center}.rh p{margin:0;line-height:1.55}.rh h4{margin:0 0 2px;font-size:21px;line-height:1.35}.k{font-size:14px;font-weight:600;color:var(--accent-d)}
+.trio{display:flex;gap:10px;align-items:center;padding:14px 16px;border-radius:12px;background:var(--tint)}.trio .mi{width:28px;height:28px}.trio .mi:nth-child(2){width:22px;color:#666}.trio .mi:last-child{color:var(--accent)}
+.from{margin:20px 0 0;font-size:14px;font-weight:600;color:var(--muted)}.row{display:grid;grid-template-columns:1fr 1.5fr 1.35fr 1.35fr;gap:20px;padding:14px 0;border-top:1px solid var(--line);margin-top:8px}.row+.row{margin-top:0}.row h5{margin:0;font-size:17px;line-height:1.4}.row p{margin:0;line-height:1.5;font-size:16px}.row b{display:block;font-size:14px;color:var(--muted)}.row .h{font-weight:600}.row .h b{color:var(--accent-d)}
+.meet{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;list-style:none;margin:24px 0 0;padding:0}.meet li{border:1px solid var(--line);border-top:5px solid var(--t);border-radius:14px;padding:20px}.meet .k,.meet dt{font-size:14px;font-weight:600}.meet .k{margin:0}.meet h3{margin:2px 0 12px;font-size:20px;line-height:1.4}.meet dl{margin:0;line-height:1.5}.meet dt{color:var(--muted)}.meet dd{margin:0 0 12px}.meet dd:last-child{margin:0}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;list-style:none;margin:0;padding:0}.how li{border:1px solid #303030;background:#1b1b1b;border-radius:14px;padding:18px}.how b{color:#F0797B}.how h3{margin:2px 0 6px;font-size:19px;line-height:1.4}.how p{margin:0;color:#dcdcdc;font-size:16px;line-height:1.55}
+.src{font-size:14px;color:var(--muted);margin:24px 0 0;line-height:1.6}.cta-band{padding:28px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}.cta-band h2{margin:0}
+@media(max-width:860px){header nav a[href^="./"]{display:none}.row{grid-template-columns:1fr 1fr;gap:12px 20px}.row h5{grid-column:1/-1}.row .c{grid-column:1/-1}.th{flex-direction:column;align-items:flex-start;gap:14px}.th .own{flex:none;border:0;padding:0}.how,.meet{grid-template-columns:1fr}
+.cols,.cols>div,.tree>li,.tree>li>ul>li{gap:32px}.tree a+ul>li:before{left:-16px;width:16px}.tree a+ul>li:after{left:-17px}.b3:after,.b2:after{width:16px}}
+@media(max-width:700px){/* stacked: each layer is indented under the one above */
+.cols{display:none}.tree>li,.tree>li>ul>li{display:block}.b3{min-height:0}.tree a+ul{padding-left:26px}.tree>li>ul>li>ul{margin-top:4px}.tree>li>ul>li{padding:10px 0 0}.b3:after,.b2:after{display:none}
+.tree a+ul>li:after,.tree a+ul>li:first-child:after{top:0;bottom:0}.tree>li>ul>li:before{top:46px}.tree>li>ul>li:last-child:after{bottom:auto;height:47px}.tree>li>ul>li>ul>li:last-child:after{bottom:50%}
+.sm{flex-direction:column;align-items:flex-start;gap:4px}.rh{flex-direction:column;align-items:flex-start;gap:12px}.role,.th{padding:20px}}
+@media(max-width:520px){header nav{gap:8px}.hero h1 span{white-space:normal}.facts div{padding:14px 10px}.facts span{font-size:14px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+{{SPRITE}}
+<header><div class="wrap"><a class="brand" href="./">{{LOGO}}<b>TH<span>8</span></b><em>[[AI ที่วัดผลได้||Measurable AI]]</em></a><nav><a href="./">[[หน้าแรก||Home]]</a><a href="./#dna">[[วิธีคิด||How we think]]</a><a href="./engine.html">TH8 Engine</a><div class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="true">TH</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button></div><a class="cta" href="lot-fefo.html#check">[[ประเมินฟรี||Free check]]</a></nav></div></header>
+
+<main>
+<div class="hero-band"><div class="hero wrap">
+  <span class="tag">[[ทีมทำงานใหม่||New teams]]</span>
+  <h1>[[บทบาทที่เคยแยกกัน รวมเป็น||Separate roles come together as]] <span>[[3 ทีมที่ทำงานกับ AI||3 teams that work with AI]]</span></h1>
+  <p class="lead">[[เริ่มจากทีมปลายทาง แล้วย้อนดูว่าต้องมีบทบาทใหม่อะไร และคนที่ทำงานอยู่วันนี้ครอบคลุมงานส่วนไหนแล้วบ้าง ทุกบทบาทใช้หลักเดียวกัน: AI เตรียม คนตัดสิน||Start from the teams you want, then work back to the new roles they need and the work your people already cover today. Every role follows one principle: AI prepares, people decide]]</p>
+  <div class="facts"><div class="hl"><b>3</b><span>[[ทีมใหม่||new teams]]</span></div><div><b>6</b><span>[[บทบาทใหม่||new roles]]</span></div><div><b>12</b><span>[[บทบาทวันนี้||roles today]]</span></div></div>
+</div></div>
+
+<section class="duo" id="map"><div class="wrap">
+  <div class="eyebrow">// 01 [[ภาพรวม||Overview]]</div><h2>[[เรียงตามลำดับที่ลงมือ แล้วย้อนกลับมาถึงบทบาทวันนี้||In the order they start work, then back to today’s roles]]</h2>
+  <div class="cols"><div style="display:block"><i>[[ชั้น 3||Layer 3]]</i>[[ทีมใหม่||New teams]]</div><div><div><i>[[ชั้น 2||Layer 2]]</i>[[บทบาทใหม่||New roles]]</div><div><i>[[ชั้น 1||Layer 1]]</i>[[บทบาทวันนี้||Today’s roles]]</div></div></div>
+  {{TREE}}
+  <div class="sm"><b>[[สครัมมาสเตอร์||Scrum master]]</b><p>[[ภาพต้นฉบับไม่ได้โยงบทบาทนี้ไปทีมใด มุมมองของ TH8 คืองานจัดจังหวะทีมและแก้สิ่งที่ติดขัดยังจำเป็น จึงควรกำหนดว่าใครในแต่ละทีมรับไป||The source picture does not link this role to any team. TH8’s view: keeping the team’s rhythm and clearing blockers still matters, so each team should name who takes it on]]</p></div>
+</div></section>
+
+<section class="alt" id="mapping"><div class="wrap">
+  <div class="eyebrow">// 02 [[งานที่ครอบคลุม||Work covered]]</div><h2>[[แต่ละบทบาทใหม่ ครอบคลุมงานเดิมอะไรบ้าง||What existing work each new role covers]]</h2>
+  {{DETAILS}}
+</div></section>
+
+<section id="meet"><div class="wrap">
+  <div class="eyebrow">// 03 [[ใครไปคุยกับลูกค้า||Who meets the customer]]</div><h2>[[ทีมหน้างานไปก่อน เข้าใจงานก่อนคุยเรื่องระบบ||The forward-deployed team goes first: understand the work before talking about systems]]</h2>
+  <ol class="meet">
+    <li class="t1"><p class="k">[[นัดแรก||First meeting]]</p><h3>[[เข้าใจงานจริง||Understand the real work]]</h3><dl><dt>[[ใครนำ||Who leads]]</dt><dd>[[นักวิเคราะห์ความต้องการ AI||AI requirements analyst]]</dd><dt>[[คุยเรื่องอะไร||What to cover]]</dt><dd>[[งานที่ติดขัด กติกาที่ใช้ จุดที่คนต้องตัดสิน และตัวเลขก่อนเริ่ม||Where work gets stuck, the rules in use, where people decide, and the numbers before starting]]</dd><dt>[[ฝั่งลูกค้าที่ควรอยู่||Who should join from the customer]]</dt><dd>[[เจ้าของงานและการเงิน||The process owner and finance]]</dd></dl></li>
+    <li class="t1"><p class="k">[[นัดที่สอง||Second meeting]]</p><h3>[[ดูหน้างานและระบบเดิม||See the work and current systems]]</h3><dl><dt>[[ใครนำ||Who leads]]</dt><dd>[[วิศวกรที่ลงไปอยู่กับหน้างาน||Forward-deployed engineer]]</dd><dt>[[คุยเรื่องอะไร||What to cover]]</dt><dd>[[ข้อมูลที่มี การเชื่อมต่อ สิทธิ์ และอะไรทำได้จริง||The data available, integration, permissions, and what is really possible]]</dd><dt>[[ฝั่งลูกค้าที่ควรอยู่||Who should join from the customer]]</dt><dd>[[เจ้าของงานและ IT||The process owner and IT]]</dd></dl></li>
+    <li class="t2"><p class="k">[[ช่วง pilot||During the pilot]]</p><h3>[[สร้างและวัดผล||Build and measure]]</h3><dl><dt>[[ใครนำ||Who leads]]</dt><dd>[[วิศวกรหน้างานคนเดิม||The same forward-deployed engineer]]</dd><dt>[[คุยเรื่องอะไร||What to cover]]</dt><dd>[[ทีม product เข้ามาเมื่อต้องทำหน้าจอหรือเครื่องมือให้ผู้ใช้ แล้ววัดผลเทียบกับก่อนเริ่ม||The product team joins when users need a screen or tool, and results are compared with the starting numbers]]</dd><dt>[[ฝั่งลูกค้าที่ควรอยู่||Who should join from the customer]]</dt><dd>[[ผู้ใช้จริงและผู้อนุมัติ||The real users and the approver]]</dd></dl></li>
+  </ol>
+  <p class="src">[[ทีมเล็กใช้คนเดียวถือสองบทบาทแรกได้ แต่ควรแยกเป็นสองนัด||In a small team one person can hold the first two roles, but keep the two meetings separate]]</p>
+</div></section>
+
+<section class="dark duo"><div class="wrap">
+  <div class="eyebrow">// 04 [[ใช้ผังนี้อย่างไร||How to use this]]</div><h2>[[เริ่มจากงานหนึ่งเรื่อง ไม่ใช่เริ่มจากผังองค์กร||Start with one job, not the org chart]]</h2>
+  <ol class="how">
+    <li><b>1</b><h3>[[ใส่ชื่อคนวันนี้||Put in today’s names]]</h3><p>[[ใครทำงานแต่ละช่องอยู่ หนึ่งคนถือหลายบทบาทได้ ไม่จำเป็นต้องจ้างครบทุกช่อง||Who does each piece of work now? One person can hold several roles, and you do not need to hire for every box]]</p></li>
+    <li><b>2</b><h3>[[หาช่องที่ว่าง||Find the gaps]]</h3><p>[[งานไหนยังไม่มีคนรับ โดยเฉพาะเจ้าของกติกา และคนที่หยุด agent ได้||Which work has no owner yet? Look first at who owns the rules and who can stop an agent]]</p></li>
+    <li><b>3</b><h3>[[ลองกับงานเดียว||Try it on one job]]</h3><p>[[นับว่าส่งต่อกันกี่มือและรอกี่วัน ก่อนและหลังเปลี่ยน แล้วค่อยขยาย||Count the handovers and waiting days before and after the change, then expand]]</p></li>
+  </ol>
+</div></section>
+
+<section><div class="wrap">
+  <div class="cta-band"><div><h2>[[งานหนึ่งชิ้นในทีมคุณ ส่งต่อกันกี่มือก่อนถึงลูกค้า||How many hands does one piece of work pass through before it reaches your customer?]]</h2><p style="margin:6px 0 0">[[เล่างานหนึ่งเรื่องให้ฟัง แล้วเราช่วยนับมือที่ส่งต่อและวันที่รอไปด้วยกัน||Tell us about one job, and we will count the handovers and waiting days together]]</p></div>
+  <div><a class="btn" href="lot-fefo.html#check">[[ประเมินฟรีแล้วนัดคุย||Take the free check and book a talk]]</a></div></div>
+  <p class="src">[[ชื่อทีม บทบาท และการจับกลุ่มเรียบเรียงจากภาพ “How Roles Change With AI” โดย Jonny Tooze ซึ่งอ้างอิง Gartner ส่วนลำดับทีม งานที่ครอบคลุม สิ่งที่ AI เตรียม และสิ่งที่คนตัดสิน เป็นข้อเสนอของ TH8 ไม่ใช่ข้อมูลจาก Gartner · TH8 ไม่มีความเกี่ยวข้องกับ Jonny Tooze และ Gartner||Team names, roles and grouping are adapted from the picture “How Roles Change With AI” by Jonny Tooze, which cites Gartner. The order of the teams, the work covered, what AI prepares and what people decide are TH8’s suggestions, not Gartner’s. TH8 is not affiliated with Jonny Tooze or Gartner]]</p>
+</div></section>
+</main>
+
+{{FOOTER}}
+<script>
+(() => {
+  const root = document.documentElement;
+  const TITLES = { th: document.title, en: 'New teams for working with AI | TH8' };
+{{LANG_JS}}
+})();
+</script>
+</body>
+</html>
