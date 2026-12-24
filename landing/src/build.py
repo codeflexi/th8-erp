@@ -1,8 +1,10 @@
 import json, html, sys, re
 FOUNDER = "นัฐพงษ์ มหามาตร · ผู้ร่วมก่อตั้ง TH8"  # ชื่อและตำแหน่งที่แสดงบนเว็บ
+FOUNDER_EN = "Nattapong · Co-founder, TH8"
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from icons import ICONS, HERO
 from mocks import MOCK
+import overview
 OUT = sys.argv[1]
 FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw97MvbP4EjsWU2UyLyUuiYa9sHq_eTsoR98ynP1Cu_Y4OqT5ozF0isxBefYTRVPLyo/exec"  # URL ที่ลงท้าย /exec จาก Google Apps Script (ดู landing/form/README.md)
 BASE_URL = "https://th8ai.wisejai.co/"
@@ -75,9 +77,16 @@ logo = re.search(r'(<svg class="logo".*?</svg>)', src, re.S).group(1)
 footer = re.search(r'(<footer>.*?</footer>)', src, re.S).group(1)
 home = open(os.path.join(HERE,'home.html'),encoding='utf-8').read()
 HOME_DESC = re.search(r'<meta name="description" content="([^"]*)"', home).group(1)
-for k,v in {"OG":og("TH8 · AI ที่วัดผลได้ สำหรับองค์กรไทย",html.unescape(HOME_DESC),""),"CSS":css,"FOUNDER":html.escape(FOUNDER),"LOGO":logo,"FOOTER":footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
+home_footer = footer  # the footer is shared with Thai-only pages, so only the home copy gets English
+for th, en in {"AI ที่วัดผลได้ สำหรับองค์กรไทย":"Measurable AI for Thai organisations",
+               "เริ่มจาก value stream เดียว วัดก่อนและหลัง เห็นผลแล้วค่อยขยาย":"Start with one value stream, measure before and after, then expand",
+               "ประกาศความเป็นส่วนตัว":"Privacy notice (in Thai)","ติดตามเพจ TH8 บน Facebook":"Follow TH8 on Facebook"}.items():
+    assert th in home_footer, th
+    home_footer = home_footer.replace(th, f"[[{th}||{en}]]")
+for k,v in {"OG":og("TH8 · AI ที่วัดผลได้ สำหรับองค์กรไทย",html.unescape(HOME_DESC),""),"CSS":css,"FOUNDER":html.escape(FOUNDER),"FOUNDER_EN":html.escape(FOUNDER_EN),"LAYERS":overview.layers(),"FLOWS":overview.flows(),"DNA":overview.dna(),"LOGO":logo,"FOOTER":home_footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
     home = home.replace("{{"+k+"}}", v)
-assert "{{" not in home
+home = re.sub(r"\[\[(.*?)\|\|(.*?)\]\]", r'<bdi lang="th">\1</bdi><bdi lang="en">\2</bdi>', home)  # [[ไทย||English]]
+assert "{{" not in home and "[[" not in home
 open(f"{OUT}/index.html","w",encoding="utf-8").write(home)
 print("wrote index")
 
