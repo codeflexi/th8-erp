@@ -49,6 +49,11 @@ BY_SLUG = {p['slug']: p for p in PROCESSES}
 FLOW = {f['slug']: f for f in overview.FLOWS}
 assert set(FLOW) <= set(BY_SLUG), 'home page links to a process that has no analysis'
 
+# Processes follow the order in processes.txt, three to a group; the home page uses the same order.
+GROUPS = [('หาลูกค้าและสร้างรายได้', 'Win customers and earn'), ('เตรียมของให้พอขาย', 'Have enough to sell'),
+          ('ดูแลหลังขายและงานหลังบ้าน', 'After-sales and back office')]
+assert len(PROCESSES) == 3 * len(GROUPS)
+
 LEVELS = [('L0', ('กระบวนการใหญ่', 'Macro process')), ('L1', ('กระบวนการ', 'Process')),
           ('L2', ('กระบวนการย่อย', 'Subprocess')), ('L3', ('กิจกรรม', 'Activity'))]
 LINES = [('o', ('เส้นทางงาน', 'Operational flow'), ('งานและของ', 'Work and material')),
@@ -175,8 +180,12 @@ def article(n, p):
 
 
 def picker():
-    return '<nav class="pk" aria-label="เลือกกระบวนการ / Choose a process">' + ''.join(
-        f'<a href="#{p["slug"]}" data-proc="{p["slug"]}">{ico(p["icon"])}<span>{pair(split_pair(p["short"]))}</span></a>' for p in PROCESSES) + '</nav>'
+    out = ''
+    for g, title in enumerate(GROUPS):
+        items = ''.join(f'<a href="#{p["slug"]}" data-proc="{p["slug"]}"><b>{n + 1}</b>{ico(p["icon"])}<span>{pair(split_pair(p["short"]))}</span></a>'
+                        for n, p in enumerate(PROCESSES) if n // 3 == g)
+        out += f'<p>{pair(title)}</p><div>{items}</div>'
+    return f'<nav class="pk" aria-label="เลือกกระบวนการ / Choose a process">{out}</nav>'
 
 
 def articles():
