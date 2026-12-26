@@ -2,9 +2,11 @@
 
 Text is (Thai, English). CASES drive the diagram: each one fills every box and takes one lane.
 """
+import html
 import re
 from overview import pair
 from processes import symbols
+from pilot_parts import PARTS, STATUS
 
 LANES = {  # lane: icon, name, rule outcome, who acts, what happens
     'pass': ('check_circle', ('อยู่ในเกณฑ์', 'Within the limit'), ('ไปต่อได้ ตามเกณฑ์ที่คนตกลงไว้ก่อนแล้ว', 'Goes on, under a limit people agreed beforehand')),
@@ -58,16 +60,6 @@ STAGES = [
 ]
 GATE, YOU_GET = ('จุดหยุดได้', 'Stop point'), ('สิ่งที่คุณได้', 'What you get')
 
-IT = [
-    (('AI เข้าถึงข้อมูลอะไรบ้าง', 'What data can AI reach?'), ('ใช้บัญชีผู้ใช้ของตัวเองแบบอ่านอย่างเดียว เห็นเฉพาะข้อมูลที่งานนี้ใช้ ข้อมูลอยู่บน cloud หรือ server ที่องค์กรอนุมัติ', 'It uses its own read-only account and sees only what this job needs. Data stays on the cloud or servers you have approved')),
-    (('อะไรเขียนลง ERP ได้', 'What can write to the ERP?'), ('มีทางเข้าเดียว คือ API ของชั้นกติกา รับเฉพาะรายการที่ผ่านเกณฑ์หรือมีคนอนุมัติแล้ว ไม่แก้โครงสร้าง ERP เดิม', 'One route only: the rules layer’s API. It accepts items that are within limits or approved by a person. The ERP itself is not customised')),
-    (('ถ้าส่งซ้ำ รายการจะซ้ำไหม', 'If something is sent twice, is it posted twice?'), ('แต่ละรายการมีรหัสกันซ้ำ ส่งมาอีกครั้งจะได้ผลเดิม ไม่ลงบัญชีเพิ่ม', 'Each item has a unique key. Sending it again returns the same result and posts nothing new')),
-    (('ถ้ามีข้อความหลอก AI ในเอกสาร', 'What if a document tries to trick the AI?'), ('มีการตรวจข้อความก่อนถึง AI และถึงจะหลอกได้ AI ก็ยังทำได้แค่เสนอ กติกากับสิทธิ์อยู่นอกตัว AI', 'Text is checked before it reaches the AI. Even if a trick gets through, the AI can only propose, because rules and permissions sit outside it')),
-    (('ถ้า ERP ยังเปิด API ไม่ได้', 'What if the ERP has no API yet?'), ('เริ่มจากไฟล์ export เพื่อวัดและลองกับข้อมูลเก่าได้ แต่การลงรายการอัตโนมัติต้องรอการเชื่อมต่อที่ IT อนุมัติ', 'Exported files are enough to measure and to test on past data. Automatic posting waits for a connection IT has approved')),
-    (('เรื่อง PDPA', 'What about personal data (PDPA)?'), ('ตัดข้อมูลส่วนบุคคลที่งานไม่ใช้ออกตั้งแต่ต้น และให้ผู้ดูแลข้อมูลหรือที่ปรึกษากฎหมายของคุณตรวจก่อนใช้งานจริง', 'Personal data the job does not need is removed at the start. Your data protection officer or legal adviser reviews it before go-live')),
-]
-
-
 def ico(name):
     return f'<svg class="mi" aria-hidden="true"><use href="#i-{name}"/></svg>'
 
@@ -119,11 +111,49 @@ def stages():
     return f'<ol class="stg">{out}</ol>'
 
 
-def questions():
-    return ''.join(f'<details><summary>{pair(q)}</summary><p>{pair(a)}</p></details>' for q, a in IT)
+GROUPS = [  # the seven supporting parts, by what they are allowed to do
+    (('อ่านและเสนอ', 'Read and propose'), ('แตะบัญชีไม่ได้', 'Cannot touch the books'), (3, 4, 5)),
+    (('คัดกรองและตัดสิน', 'Screen and decide'), ('กติกากับคนเป็นผู้ให้ผ่าน', 'Rules and people let items through'), (6, 7)),
+    (('บันทึกและลงจริง', 'Record and post'), ('ลงได้ทางเดียว ครั้งเดียว', 'One route, posted once'), (8, 9)),
+]
+WAYS = [('ส่งเอกสารหรือคำถาม', 'Documents and questions'), ('แต่ละขั้นเรียกใช้ส่วนข้างล่าง', 'Each step calls on the parts below'), ('ทุกส่วนส่งตัวเลขมาวัดที่เดียว', 'Every part sends its numbers to one place')]
+LABELS = dict(what=('ข้างในทำอะไรบ้าง', 'What it does'), sample=('ตัวอย่างข้อมูล (สมมติ)', 'Sample data (made up)'), ex=('กับใบแจ้งหนี้ ฿104,000', 'With the ฿104,000 invoice'),
+              risk=('ถ้าพลาด', 'What can go wrong'), guard=('กันอย่างไร', 'How it is prevented'), owner=('ใครดูแล', 'Who looks after it'), ask=('คำถามที่เราจะถามคุณ', 'What we will ask you'),
+              tech=('ชื่อในแบบเทคนิค', 'Names in the technical design'), prev=('ก่อนหน้า', 'Back'), next=('ถัดไป', 'Next'), map=('กลับไปที่ผัง', 'Back to the map'))
+
+
+def box(i, cls=''):
+    p = PARTS[i]
+    points = ''.join(f'<li>{pair(name)}</li>' for name, _ in p['items'])
+    return (f'<button type="button" class="pt {cls}" data-part="{i}" aria-controls="part-{i + 1}" aria-pressed="{"false" if i else "true"}">'
+            f'<span class="ph"><i>{i + 1}</i>{ico(p["icon"])}<b>{pair(p["name"])}</b></span><ul>{points}</ul></button>')
+
+
+def way(n):
+    return f'<p class="way">↓ {pair(WAYS[n])}</p>'
+
+
+def architecture():
+    groups = ''.join(f'<div class="gp g{n}"><p class="gh"><b>{pair(name)}</b>{pair(note)}</p>{"".join(box(i) for i in ids)}</div>' for n, (name, note, ids) in enumerate(GROUPS))
+    return f'<div class="arch" id="arch">{box(0, "wide")}{way(0)}<div class="mid">{box(1)}{box(2, "core")}</div>{way(1)}<div class="gps">{groups}</div>{way(2)}{box(10, "wide dk")}</div>'
+
+
+def details():
+    L, out = LABELS, ''
+    for i, p in enumerate(PARTS):
+        items = ''.join(f'<li><b>{pair(name)}</b><span>{pair(text)}</span></li>' for name, text in p['items'])
+        rows = ''.join(f'<div><dt>{pair(k)}</dt><dd>{pair(v)}</dd></div>' for k, v in p['sample'])
+        nav = ''.join(f'<button type="button" data-part="{t}">{pair(L[k])}: {t + 1} {pair(PARTS[t]["name"])}</button>' for t, k in ((i - 1, 'prev'), (i + 1, 'next')) if 0 <= t < len(PARTS))
+        out += (f'<article class="dt" id="part-{i + 1}"{" hidden" if i else ""}><div class="dh"><i>{i + 1}</i><div><h3>{pair(p["name"])}</h3><p>{pair(p["role"])}</p></div><span class="stt {p["status"]}">{pair(STATUS[p["status"]])}</span></div>'
+                f'<div class="db"><div><h4>{pair(L["what"])}</h4><ul class="it">{items}</ul></div>'
+                f'<div class="dx"><div class="exb"><h4>{pair(L["ex"])}</h4><p>{pair(p["ex"])}</p></div><h4>{pair(L["sample"])}</h4><dl>{rows}</dl></div></div>'
+                f'<div class="df"><div><h4>{pair(L["risk"])}</h4><p>{pair(p["risk"][0])}</p></div><div><h4>{pair(L["guard"])}</h4><p>{pair(p["risk"][1])}</p></div>'
+                f'<div><h4>{pair(L["owner"])}</h4><p>{pair(p["owner"])}</p></div><div><h4>{pair(L["ask"])}</h4><p>{pair(p["ask"])}</p></div></div>'
+                f'<p class="tc"><b>{pair(L["tech"])}</b> <code>{html.escape(p["tech"])}</code></p><div class="nv">{nav}<a href="#arch">↑ {pair(L["map"])}</a></div></article>')
+    return out
 
 
 def parts(template):
-    body = {'TABS': tabs(), 'FLOW': flow(), 'RIGHTS': rights(), 'STAGES': stages(), 'QUESTIONS': questions()}
+    body = {'TABS': tabs(), 'FLOW': flow(), 'RIGHTS': rights(), 'STAGES': stages(), 'ARCH': architecture(), 'DETAILS': details()}
     names = set(re.findall(r'href="#i-(\w+)"', template + ''.join(body.values())))
     return {**body, 'SPRITE': f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{symbols(names)}</defs></svg>'}
