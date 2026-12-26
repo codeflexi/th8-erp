@@ -1,4 +1,5 @@
-"""DRAFT v2 of src/engine.py: AI proposes, rules screen, people decide what is over the limit.
+"""TH8 Engine architecture map (engine-v2.html), the version the site links to: AI proposes, rules screen,
+people decide what is over the limit. engine.py is the earlier page, kept unchanged at engine.html.
 
 Text is (Thai, English). NODES are the boxes on the map; `at` is (column, first row, last row),
 `links` are the boxes that light up with it. TRACE walks one made-up deduction note through the map.

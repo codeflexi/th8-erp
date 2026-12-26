@@ -4,7 +4,7 @@ FOUNDER_EN = "Nattapong · Co-founder, TH8"
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from icons import ICONS, HERO
 from mocks import MOCK
-import overview, processes, engine, teams
+import overview, processes, engine, engine_v2, pilot, teams
 OUT = sys.argv[1]
 FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw97MvbP4EjsWU2UyLyUuiYa9sHq_eTsoR98ynP1Cu_Y4OqT5ozF0isxBefYTRVPLyo/exec"  # URL ที่ลงท้าย /exec จาก Google Apps Script (ดู landing/form/README.md)
 BASE_URL = "https://th8ai.wisejai.co/"
@@ -111,6 +111,8 @@ def subpage(name, parts):
 processes.used_icons.update(re.findall(r'href="#i-(\w+)"', open(os.path.join(HERE,'processes.html'),encoding='utf-8').read()))
 subpage("processes", {"PICKER":processes.picker(),"ARTICLES":processes.articles(),"LINKS":processes.links(),"SPRITE":processes.sprite()})
 subpage("engine", {"NODES":engine.nodes(),"PANES":engine.panes(),"SPRITE":engine.sprite()})
+subpage("engine-v2", {"NODES":engine_v2.nodes(),"PANES":engine_v2.panes(),"SPRITE":engine_v2.sprite()})
+subpage("pilot", pilot.parts(open(os.path.join(HERE,'pilot.html'),encoding='utf-8').read()))
 subpage("teams", {"TREE":teams.tree(),"DETAILS":teams.details(),"SPRITE":teams.sprite()})
 
 # ---- privacy notice
