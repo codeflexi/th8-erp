@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ผังสถาปัตยกรรม TH8 Engine | TH8</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="description" content="ผังเดียวที่เห็นว่าเป้าหมาย งาน ข้อมูล และระบบเดิม ต่อกับ Context, Rules, Agents และคนตัดสินอย่างไร พร้อมตัวอย่างไล่ใบหักหนึ่งใบผ่านทุกชั้น">
+{{OG}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+{{LANG_HEAD}}
+<style>{{CSS}}
+{{LANG_CSS}}
+.wrap{max-width:1160px}a:focus-visible,button:focus-visible{outline:3px solid #F0797B;outline-offset:2px}
+.mi{width:24px;height:24px;fill:currentColor;flex:none;display:block}
+.hero{padding-bottom:48px}.hero h1{font-size:clamp(34px,5.4vw,60px);line-height:1.2}.hero h1 span{color:var(--accent);white-space:nowrap}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);max-width:720px;margin-top:32px;border:1px solid #333;border-radius:16px;overflow:hidden;background:rgba(20,20,20,.75)}.facts div{padding:16px 18px}.facts div+div{border-left:1px solid #333}.facts b{display:block;font-size:30px;line-height:1.1}.facts span{color:#cfcfcf;font-size:15px;line-height:1.4;display:block;margin-top:4px}.facts .hl{background:var(--accent)}.facts .hl span{color:#fff}
+main h2{line-height:1.35}
+.prin{list-style:none;margin:28px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:10px 34px}.prin li{position:relative;display:flex;align-items:center;gap:10px;border:1px solid #444;border-radius:12px;padding:10px 16px;background:rgba(20,20,20,.75);color:#fff;line-height:1.35}.prin li+li:before{content:'→';position:absolute;left:-26px;color:#F0797B;font-weight:700}.prin .hot{background:var(--accent);border-color:var(--accent)}
+@media(max-width:620px){.prin{flex-direction:column;gap:22px}.prin li+li:before{content:'↓';left:20px;top:-24px}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:20px}.bar .btn{display:inline-flex;align-items:center;gap:8px;margin:0;min-height:48px;padding:10px 20px;line-height:1.3}.bar p{margin:0 0 0 6px;color:var(--muted);line-height:1.4}.bar .btn bdi{color:inherit!important}
+html[lang=th] .duo .bar .btn bdi[lang=en]{display:none}
+.mw{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
+.map{position:relative;display:grid;grid-template-columns:44px minmax(0,1.15fr) minmax(0,1fr) 52px 50px 50px 50px;grid-template-rows:auto repeat(7,minmax(84px,auto));gap:7px}
+.hd{font-size:14px;font-weight:600;line-height:1.35;color:var(--muted);align-self:end;padding:0 2px 2px}.hd.e{color:var(--accent-d)}.hd.c{text-align:center}
+.n{grid-column:var(--c);grid-row:var(--r);font:inherit;color:var(--ink);text-align:left;background:#fff;border:1px solid #cfcfcf;border-radius:12px;padding:10px 14px;display:flex;gap:12px;align-items:center;cursor:pointer;transition:opacity .25s,background .25s,border-color .25s,box-shadow .25s}
+.n{scroll-margin:120px 0 24px}.n span{min-width:0}.n b{display:block;font-size:17px;line-height:1.3}.n small{display:block;font-size:14px;line-height:1.4;color:var(--muted);margin-top:2px}.n i{font-style:normal;font-weight:600;color:var(--muted);width:20px;text-align:center;flex:none}.n:hover{border-color:var(--ink)}
+.n-goal{background:#111;border-color:#111;color:#fff}.n-goal small,html[lang=th] .duo .n-goal bdi[lang=en]{color:#cfcfcf}.n-goal .mi{color:#F0797B}
+.n-edge{border:2px dashed #a9a9a9;background:transparent}
+.n-engine{background:var(--accent2);border:1.5px solid var(--accent)}.n-engine b,.n-engine .mi{color:var(--accent-d)}.n-engine small{color:#3a3a3a}
+.n-human{border:3px solid var(--accent)}.n-human b,.n-human .mi{color:var(--accent-d)}.n em{display:inline-block;font-style:normal;font-size:13px;line-height:1.35;font-weight:600;margin-top:6px;padding:3px 10px;border-radius:12px;background:var(--bg)}
+.n-value,.n-control,.n-pillar{flex-direction:column;justify-content:center;padding:14px 4px;gap:12px}.n-value b,.n-control b,.n-pillar b{writing-mode:vertical-rl;font-size:16px;white-space:nowrap}html[lang=th] .duo .n-value bdi[lang=en],html[lang=th] .duo .n-control bdi[lang=en]{display:none}
+.n-value{border:2px solid var(--ink)}.n-value .mi:first-child{margin-bottom:auto}.n-value b{margin-bottom:auto}
+.n-control{background:var(--accent);border-color:var(--accent);color:#fff}
+.n-pillar{justify-content:flex-start;background:repeating-linear-gradient(180deg,#f1f1f1 0 10px,#fafafa 10px 20px);border-color:var(--line)}.n-pillar .mi{color:var(--muted)}
+.map.dim .n{opacity:.22}.map.dim .n.on{opacity:1;box-shadow:0 10px 22px -12px rgba(0,0,0,.45)}.map .n[aria-pressed=true]{outline:3px solid #111;outline-offset:2px}
+.tok{position:absolute;z-index:2;width:18px;height:18px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 6px rgba(200,55,58,.25),0 4px 14px rgba(0,0,0,.3);transform:translate(-50%,-50%);transition:left .7s cubic-bezier(.6,.05,.3,1),top .7s cubic-bezier(.6,.05,.3,1);pointer-events:none}.tok[hidden]{display:none}
+.panel{position:sticky;top:92px;background:var(--bg);border-radius:var(--r);padding:20px;min-height:420px;line-height:1.55}.pane p{margin:0 0 12px}.pane h3{margin:0 0 10px;font-size:23px;line-height:1.35}.pane .k,.pane .k2{color:var(--accent-d);font-size:14px;font-weight:600;margin-bottom:6px}.pane .k2{color:var(--muted);margin-top:14px}.pane .q{font-weight:600;font-size:17px}
+.exm{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}.exm>b{display:block;font-size:14px;color:var(--accent-d);margin-bottom:4px}
+.chips,.nav{display:flex;flex-wrap:wrap;gap:8px}.chips button,.nav button{font:inherit;font-size:15px;line-height:1.3;color:var(--ink);background:#fff;border:1px solid #bdbdbd;border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer}.chips button:hover,.nav button:hover{border-color:var(--ink)}.nav{margin-top:18px}.nav button{flex:1;font-weight:600}.nav button:last-child{background:#111;color:#fff;border-color:#111}.nav button:disabled{opacity:.35;cursor:default}
+html[lang=th] .duo .chips bdi[lang=en],html[lang=th] .duo .nav bdi[lang=en]{display:none}
+.prog{display:flex;gap:4px;margin:0 0 14px}.prog i{flex:1;height:5px;border-radius:5px;background:#d5d5d5}.prog .on{background:var(--accent)}
+.lgd{display:flex;flex-wrap:wrap;gap:10px 22px;list-style:none;margin:18px 0 0;padding:0;font-size:15px;line-height:1.4}.lgd li{display:flex;gap:9px;align-items:center}.lgd i{width:16px;height:16px;border-radius:4px;border:1px solid #cfcfcf;flex:none}.lgd .a{background:var(--accent);border-color:var(--accent)}.lgd .b{border:2px solid var(--ink)}.lgd .c{background:repeating-linear-gradient(180deg,#d9d9d9 0 3px,#fff 3px 6px)}html[lang=th] .duo .lgd bdi[lang=en]{display:inline;margin-left:6px}
+.note{margin:12px 0 0;color:var(--muted);line-height:1.55;max-width:800px}
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.why .mi{width:36px;height:36px;color:var(--accent)}.why h3{font-size:19px;line-height:1.4;margin:10px 0 6px}.why p{margin:0;line-height:1.6;color:#333}
+.ld{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;list-style:none;margin:0;padding:0}.ld li{border:1px solid #303030;background:#1b1b1b;border-radius:14px;padding:16px}.ld b{color:#F0797B}.ld h3{margin:2px 0 6px;font-size:18px;line-height:1.4}.ld p{margin:0;color:#dcdcdc;font-size:15px;line-height:1.5}.ld .hot{background:var(--accent);border-color:var(--accent)}.ld .hot b,.ld .hot p,html[lang=th] .duo .ld .hot bdi[lang=en]{color:#fff}
+.src{font-size:14px;color:var(--muted);margin:24px 0 0;line-height:1.6}.cta-band{padding:28px;display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}.cta-band h2{margin:0}
+/* one column: a chosen box or step stays in view as a sheet over the map */
+@media(max-width:1080px){.mw{grid-template-columns:1fr}.panel{min-height:0;position:static}.panel.act{position:sticky;top:auto;bottom:8px;z-index:3;max-height:46vh;overflow:auto;box-shadow:0 -8px 30px rgba(0,0,0,.22);border:1px solid #cfcfcf;padding:16px 16px 0}.act .pane{padding-bottom:16px}.act .nav{position:sticky;bottom:0;background:var(--bg);padding:10px 0;margin:8px 0 -16px}.act h3{font-size:20px}}
+@media(max-width:860px){header nav a[href^="./"]{display:none}.ld{grid-template-columns:1fr}}
+@media(max-width:700px){.why{grid-template-columns:1fr}.map{grid-template-columns:34px minmax(0,1.1fr) minmax(0,1fr) 34px;grid-template-rows:auto repeat(7,minmax(76px,auto));gap:6px}.hd.p,.hd.c,.hd:first-child{display:none}.n{padding:9px;gap:8px}.n b{font-size:15px;overflow-wrap:anywhere}.n small{font-size:13px}.n i{display:none}.n-engine,.n-human{flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.n-value,.n-control{padding:12px 2px}.n-pillar{grid-column:1/-1;grid-row:auto;flex-direction:row;min-height:48px;padding:10px 14px}.n-pillar b{writing-mode:horizontal-tb}}
+@media(max-width:520px){header nav{gap:8px}.facts div{padding:14px 10px}.facts span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.n,.tok{transition:none}}
+</style>
+</head>
+<body>
+{{SPRITE}}
+<header><div class="wrap"><a class="brand" href="./">{{LOGO}}<b>TH<span>8</span></b><em>[[ระบบงานที่วัดผลได้||Measurable work systems]]</em></a><nav><a href="./">[[หน้าแรก||Home]]</a><a href="./#engine">[[วิธีทำงาน||How it works]]</a><a href="./processes.html">[[กระบวนการ||Processes]]</a><div class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="true">TH</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button></div><a class="cta" href="lot-fefo.html#check">[[ประเมินฟรี||Free check]]</a></nav></div></header>
+
+<main>
+<div class="hero-band"><div class="hero wrap">
+  <span class="tag">[[สถาปัตยกรรม||Architecture]]</span>
+  <h1>[[ทุกชั้นขององค์กร ต่อ⁠กันที่||Every layer of the organisation connects at the]] <span>TH8 Engine</span></h1>
+  <p class="lead">[[เป้าหมาย งาน ข้อมูล และระบบ มักอยู่คนละเอกสาร คนละทีม AI agent จึงไม่รู้ว่ากติกาอยู่ไหน และเรื่องไหนเกินเกณฑ์จนต้องให้คนตัดสิน TH8 Engine ร้อยทุกชั้นเข้าด้วยกัน ทดสอบก่อนใช้กับเงินจริง และวัดทั้งผลที่ได้และต้นทุน โดยไม่ต้องเปลี่ยนระบบเดิม||Goals, work, data and systems often sit in different documents and teams, so AI agents do not know where the rules are or which cases are over the limit and need a person. TH8 Engine joins every layer, tests before real money is involved, and measures both gain and cost, without replacing your systems]]</p>
+  <ol class="prin"><li><svg class="mi" aria-hidden="true"><use href="#i-smart_toy"/></svg><b>[[AI เสนอ||AI proposes]]</b></li><li><svg class="mi" aria-hidden="true"><use href="#i-rule"/></svg><b>[[กติกาคัดกรอง||Rules screen]]</b></li><li class="hot"><svg class="mi" aria-hidden="true"><use href="#i-person_check"/></svg><b>[[คนตัดสินเรื่องที่เกินเกณฑ์||People decide what is over the limit]]</b></li></ol>
+  <div class="facts"><div><b>1</b><span>[[เป้าหมายที่วัดเป็นเงิน||goal, measured in money]]</span></div><div class="hl"><b>6</b><span>[[ส่วนของ TH8 Engine||parts of TH8 Engine]]</span></div><div><b>5</b><span>[[ขั้นเริ่มทำ agent มาท้ายสุด||steps to start, agents last]]</span></div></div>
+</div></div>
+
+<section class="duo" id="map-section"><div class="wrap">
+  <div class="eyebrow">// 01 [[ผังสถาปัตยกรรม||Architecture map]]</div><h2>[[บนคือเป้า ซ้ายคือองค์กร กลางคือ Engine ขวาคือสิ่งที่คุมทุกชั้น||Goal on top, your organisation on the left, the Engine in the middle, and on the right what governs every layer]]</h2>
+  <div class="bar"><button type="button" class="btn" id="play"><svg class="mi" aria-hidden="true"><use href="#i-play_arrow"/></svg><span data-when="idle">[[ไล่ใบหักหนึ่งใบผ่านทุกชั้น||Follow one deduction note through every layer]]</span><span data-when="playing" hidden>[[หยุดชั่วคราว||Pause]]</span></button><button type="button" class="btn ghost" id="reset">[[ดูทั้งภาพ||Show the whole map]]</button><p>[[หรือแตะกล่องไหนก็ได้ เพื่อดูว่าต่อกับอะไร||Or tap any box to see what it connects to]]</p></div>
+  <div class="mw">
+    <div>
+      <div class="map" id="map">
+        <div class="hd" style="grid-column:1">[[วัด||Value]]</div><div class="hd" style="grid-column:2">[[องค์กรของคุณ||Your organisation]]</div><div class="hd e" style="grid-column:3">TH8 Engine</div><div class="hd c" style="grid-column:4">[[คุม||Control]]</div><div class="hd p c" style="grid-column:5/8">[[เสาที่ตัดผ่านทุกชั้น||Pillars]]</div>
+        {{NODES}}
+        <span class="tok" id="tok" aria-hidden="true" hidden></span>
+      </div>
+      <ul class="lgd"><li><i></i><span>[[องค์กรของคุณ||Your organisation]]</span></li><li><i class="a"></i><span>TH8 Engine</span></li><li><i class="b"></i><span>[[วัดผลได้และต้นทุน||Gain and cost]]</span></li><li><i class="c"></i><span>[[เสาที่ตัดผ่านทุกชั้น||Pillars across every layer]]</span></li></ul>
+      <p class="note">[[Engine รันบนระบบและ cloud ที่องค์กรอนุมัติแล้ว ส่วน Governance คือคนที่กำหนดกติกา และ Control คือระบบที่บังคับใช้กติกาทุกครั้ง||The Engine runs on systems and cloud you have already approved. Governance is the people who set the rules; Control is the system that enforces them every time]]</p>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite">
+      <div class="pane" id="pane-overview"><p class="k">[[อ่านผังนี้อย่างไร||How to read this map]]</p><p>[[แถบดำบนสุดคือตัวเลขที่ผู้บริหารดู กล่องขาวห้าชั้นคือสิ่งที่องค์กรมีอยู่แล้ว กล่องเส้นประล่างสุดคือคู่ค้าและลูกค้า ซึ่งเป็นจุดที่เงินรั่วบ่อย||The black band is the numbers executives watch. The five white boxes are what you already have. The dashed box at the bottom is partners and customers, where money often leaks]]</p><p>[[สีแดงคือ TH8 Engine: Agents เสนอโดยอ่านจาก Context แล้ว Rules คัดกรอง และคนตัดสินเรื่องที่เกินเกณฑ์ โดย Control ทดสอบและบังคับใช้กติกา แล้ว Value วัดผลได้กับต้นทุน ส่งกลับไปที่เป้าหมาย||Red is TH8 Engine: Agents read Context and propose, Rules screen, and people decide what is over the limit. Control tests and enforces the rules, then Value measures gain against cost and sends the result back to the goal]]</p></div>
+      {{PANES}}
+    </aside>
+  </div>
+</div></section>
+
+<section class="alt duo"><div class="wrap">
+  <div class="eyebrow">// 02 [[สิ่งที่ผังนี้ช่วย||What it gives you]]</div>
+  <div class="why">
+    <div><svg class="mi" aria-hidden="true"><use href="#i-person_check"/></svg><h3>[[คนตัดสินมีที่ทำงานชัด||A clear place for people to decide]]</h3><p>[[เรื่องที่อยู่ในเกณฑ์ไปต่อได้เลย เรื่องที่เกินเกณฑ์เข้าคิวของคนที่มีอำนาจ พร้อมหลักฐานและกำหนดเวลา เหตุผลที่คนตัดสินย้อนกลับไปปรับกติกา งานจึงไม่กองที่คนเหมือนเดิม||Anything within the limits goes straight on. Anything over them goes to someone with authority, with evidence and a deadline. Their reasons improve the rules, so work stops piling up on people]]</p></div>
+    <div><svg class="mi" aria-hidden="true"><use href="#i-fact_check"/></svg><h3>[[ทดสอบก่อนใช้กับเงินจริง||Tested before real money]]</h3><p>[[agent และกติกาต้องผ่านชุดเคสทดสอบก่อนเปิดใช้ กติกาใหม่ลองรันกับข้อมูลเก่าก่อนเปลี่ยน||Agents and rules pass a set of test cases before go-live. New rules are tried on past data before they change]]</p></div>
+    <div><svg class="mi" aria-hidden="true"><use href="#i-savings"/></svg><h3>[[วัดทั้งผลได้และต้นทุน||Both gain and cost measured]]</h3><p>[[เริ่มจาก baseline ที่การเงินรับรอง แล้ววัดเงินที่ได้กลับเทียบกับต้นทุน AI ต่อเคส ผลกลับไปจัดลำดับงานรอบถัดไป||Start from a baseline finance has signed off, then compare the money that comes back with the AI cost per case. The result sets the next priorities]]</p></div>
+  </div>
+</div></section>
+
+<section class="dark duo"><div class="wrap">
+  <div class="eyebrow">// 03 [[ลำดับที่ควรทำ||Where to start]]</div><h2>[[เริ่มจากงานเดียว แล้วใส่ agent เป็นขั้นสุดท้าย||Start with one job, and add agents last]]</h2>
+  <ol class="ld">
+    <li><b>1</b><h3>[[วัด baseline||Measure a baseline]]</h3><p>[[งานหนึ่งเรื่อง วันนี้ใช้เวลาเท่าไร หลุดเท่าไร||One job: how long it takes today, and how much slips through]]</p></li>
+    <li><b>2</b><h3>[[รวบรวมกติกา||Collect the rules]]</h3><p>[[กติกาของงานนั้นอยู่ที่เดียว มีเจ้าของ||All the rules for that job in one place, with an owner]]</p></li>
+    <li><b>3</b><h3>[[ใส่บริบท||Add context]]</h3><p>[[เท่าที่งานนั้นต้องใช้ ไม่ทำทั้งองค์กร||Only what that job needs, not the whole organisation]]</p></li>
+    <li><b>4</b><h3>[[จุดอนุมัติและ log||Approvals and log]]</h3><p>[[เรื่องที่เกินเกณฑ์ใครตัดสิน ตอบภายในกี่วัน บันทึกทุกขั้น||Who decides what is over the limit, in how many days, with every step logged]]</p></li>
+    <li class="hot"><b>5</b><h3>[[ใส่ agent||Add agents]]</h3><p>[[มาเป็นอย่างสุดท้าย เมื่อทุกอย่างข้างบนพร้อม||Last, once everything before it is ready]]</p></li>
+  </ol>
+  <p class="more"><a class="btn" href="pilot.html">[[ดูข้างใน pilot หนึ่งงาน||See inside one pilot]] →</a></p>
+</div></section>
+
+<section><div class="wrap">
+  <div class="cta-band"><div><h2>[[งานไหนในองค์กรของคุณ ที่กติกายังอยู่ในหัวคนมากที่สุด||Which job in your organisation still has most of its rules in people’s heads?]]</h2><p style="margin:6px 0 0">[[เล่างานหนึ่งเรื่องให้ฟัง แล้วเราดูด้วยกันว่าควรเริ่มที่ขั้นไหน||Tell us about one job, and we will work out together which step to start from]]</p></div>
+  <div><a class="btn" href="lot-fefo.html#check">[[ประเมินฟรีแล้วนัดคุย||Take the free check and book a talk]]</a></div></div>
+  <p class="src">[[TH8 Engine เป็นแบบที่จะสร้างใน pilot ไม่ใช่ซอฟต์แวร์สำเร็จรูป ตัว AI หน้าจออนุมัติ และการต่อกับ ERP จริงสร้างร่วมกับลูกค้าแต่ละราย ใน pilot ใช้เครื่องมือที่องค์กรอนุมัติเป็นหลัก · ตัวอย่างใบหัก ฿260,000 และกำหนดเวลา 3 วันทำการเป็นกรณีสมมติ ไม่ใช่ข้อมูลลูกค้า||TH8 Engine is a design to be built in a pilot, not off-the-shelf software. The AI, the approval screen and the connection to a live ERP are built with each customer. Pilots mainly use tools you have already approved. The ฿260,000 deduction note and the 3-working-day deadline are made up, not customer data]]</p>
+</div></section>
+</main>
+
+{{FOOTER}}
+<script>
+(() => {
+  const root = document.documentElement;
+  const TITLES = { th: document.title, en: 'TH8 Engine architecture map | TH8' };
+{{LANG_JS}}
+  const $ = id => document.getElementById(id);
+  const map = $('map'), panel = $('panel'), tok = $('tok'), play = $('play');
+  const boxes = [...map.querySelectorAll('.n')], panes = [...panel.querySelectorAll('.pane')];
+  const steps = panes.filter(p => p.id.startsWith('step-')).length;
+  const box = id => boxes.find(b => b.dataset.id === id);
+  let timer = null, step = -1;
+
+  function stop() {
+    clearInterval(timer); timer = null;
+    label('idle');
+  }
+  function label(state) {
+    play.querySelectorAll('[data-when]').forEach(s => { s.hidden = s.dataset.when !== state; });
+    play.querySelector('use').setAttribute('href', state === 'playing' ? '#i-pause' : '#i-play_arrow');
+  }
+  function render(paneId, on, pressed) {
+    panes.forEach(p => { p.hidden = p.id !== paneId; });
+    panel.classList.toggle('act', on.length > 0);
+    panel.scrollTop = 0;
+    map.classList.toggle('dim', on.length > 0);
+    boxes.forEach(b => { b.classList.toggle('on', on.includes(b.dataset.id)); b.setAttribute('aria-pressed', b.dataset.id === pressed); });
+  }
+  function moveToken() {
+    tok.hidden = step < 0;
+    if (step < 0) return;
+    const b = box($('step-' + step).dataset.on.split(' ')[0]);
+    tok.style.left = b.offsetLeft + b.offsetWidth - 12 + 'px';
+    tok.style.top = b.offsetTop + 12 + 'px';
+  }
+  function overview() { stop(); step = -1; render('pane-overview', [], ''); moveToken(); }
+  function open(id) { stop(); step = -1; render('pane-' + id, box(id).dataset.on.split(' '), id); moveToken(); }
+  function goTo(n) {
+    step = n;
+    const on = $('step-' + n).dataset.on.split(' ');
+    render('step-' + n, on, '');
+    moveToken();
+    const b = box(on[0]), behavior = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
+    if (innerWidth <= 1080) scrollTo({ top: b.getBoundingClientRect().top + scrollY - 110, behavior });
+    else if (b.dataset.id !== 'val') b.scrollIntoView({ block: 'nearest', behavior });
+  }
+  play.addEventListener('click', () => {
+    if (timer) return stop();
+    goTo(step < 0 || step === steps - 1 ? 0 : step + 1);
+    label('playing');
+    timer = setInterval(() => step + 1 < steps ? goTo(step + 1) : stop(), 5000);
+  });
+  $('reset').addEventListener('click', overview);
+  map.addEventListener('click', e => { const b = e.target.closest('.n'); if (b) open(b.dataset.id); });
+  panel.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.go) open(b.dataset.go);
+    else { stop(); goTo(+b.dataset.step); }
+  });
+  new ResizeObserver(moveToken).observe(map);
+})();
+</script>
+</body>
+</html>
