@@ -4,7 +4,7 @@ FOUNDER_EN = "Nattapong · Co-founder, TH8"
 import os; HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from icons import ICONS, HERO
 from mocks import MOCK
-import overview, processes, engine, engine_v2, pilot, teams
+import overview, processes, engine, engine_v2, pilot, teams, technical
 OUT = sys.argv[1]
 FORM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw97MvbP4EjsWU2UyLyUuiYa9sHq_eTsoR98ynP1Cu_Y4OqT5ozF0isxBefYTRVPLyo/exec"  # URL ที่ลงท้าย /exec จาก Google Apps Script (ดู landing/form/README.md)
 BASE_URL = "https://th8ai.wisejai.co/"
@@ -83,7 +83,11 @@ for th, en in {"AI ที่วัดผลได้ สำหรับองค
                "ประกาศความเป็นส่วนตัว":"Privacy notice (in Thai)","ติดตามเพจ TH8 บน Facebook":"Follow TH8 on Facebook"}.items():
     assert th in home_footer, th
     home_footer = home_footer.replace(th, f"[[{th}||{en}]]")
-for k,v in {"OG":og("TH8 · AI ที่วัดผลได้ สำหรับองค์กรไทย",html.unescape(HOME_DESC),""),"CSS":css,"FOUNDER":html.escape(FOUNDER),"FOUNDER_EN":html.escape(FOUNDER_EN),"LAYERS":overview.layers(),"FLOWS":overview.flows(),"DNA":overview.dna(),"LOGO":logo,"FOOTER":home_footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
+# technical.html: one quiet link in the home page footer only, not in any menu (owner's request)
+privacy = '[[ประกาศความเป็นส่วนตัว||Privacy notice (in Thai)]]</a><br>'
+assert home_footer.count(privacy) == 1
+front_footer = home_footer.replace(privacy, privacy + '<a href="technical.html" style="color:#9a9a9a;text-decoration:none">[[เอกสารเทคนิค||Technical brief]]</a><br>')
+for k,v in {"OG":og("TH8 · AI ที่วัดผลได้ สำหรับองค์กรไทย",html.unescape(HOME_DESC),""),"CSS":css,"FOUNDER":html.escape(FOUNDER),"FOUNDER_EN":html.escape(FOUNDER_EN),"LAYERS":overview.layers(),"FLOWS":overview.flows(),"DNA":overview.dna(),"LOGO":logo,"FOOTER":front_footer,"I_EXPIRED":ICONS["expired"],"I_SHEET":ICONS["mismatch"]}.items():
     home = home.replace("{{"+k+"}}", v)
 def bilingual(page):  # [[ไทย||English]]
     return re.sub(r"\[\[(.*?)\|\|(.*?)\]\]", r'<bdi lang="th">\1</bdi><bdi lang="en">\2</bdi>', page)
@@ -113,6 +117,7 @@ subpage("processes", {"PICKER":processes.picker(),"ARTICLES":processes.articles(
 subpage("engine", {"NODES":engine.nodes(),"PANES":engine.panes(),"SPRITE":engine.sprite()})
 subpage("engine-v2", {"NODES":engine_v2.nodes(),"PANES":engine_v2.panes(),"SPRITE":engine_v2.sprite()})
 subpage("pilot", pilot.parts(open(os.path.join(HERE,'pilot.html'),encoding='utf-8').read()))
+subpage("technical", technical.parts(open(os.path.join(HERE,'technical.html'),encoding='utf-8').read()))
 subpage("teams", {"TREE":teams.tree(),"DETAILS":teams.details(),"SPRITE":teams.sprite()})
 
 # ---- privacy notice
