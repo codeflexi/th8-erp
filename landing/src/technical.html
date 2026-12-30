@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>เอกสารเทคนิคของ pilot | TH8</title>
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<meta name="description" content="สถาปัตยกรรม API กติกา ข้อมูล การต่อ ERP ความปลอดภัย และแผนติดตั้งของ pilot TH8 สำหรับพาร์ตเนอร์และทีม IT">
+{{OG}}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+{{LANG_HEAD}}
+<style>{{CSS}}
+{{LANG_CSS}}
+.wrap{max-width:1240px}a:focus-visible,button:focus-visible,summary:focus-visible,pre:focus-visible{outline:3px solid #F0797B;outline-offset:2px}
+.mi{width:24px;height:24px;fill:currentColor;flex:none;display:block}[hidden]{display:none!important}
+.hero{padding-bottom:44px}.hero h1{font-size:clamp(32px,4.6vw,52px);line-height:1.25;max-width:900px}.hero .lead{max-width:820px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin:24px 0 0;padding:0;list-style:none;color:#dcdcdc;font-size:16px}.meta b{color:#fff}
+.lay{display:grid;grid-template-columns:250px minmax(0,1fr);gap:56px;padding-top:44px;padding-bottom:64px;align-items:start}
+.toc{position:sticky;top:88px;max-height:calc(100vh - 110px);overflow:auto;font-size:15px;line-height:1.45}.toc summary{font-weight:700;cursor:pointer;padding:6px 0 10px}.toc ol{margin:0;padding:0 0 0 26px;border-top:1px solid var(--line);padding-top:10px}.toc li{padding:4px 0}.toc li::marker{color:var(--muted)}.toc a{color:#3f4247;text-decoration:none}.toc a:hover{color:var(--accent-d);text-decoration:underline}
+.doc>section{padding:0 0 52px;scroll-margin-top:90px}.doc>section+section{border-top:2px solid #111;padding-top:34px}
+.doc h2{display:flex;gap:14px;align-items:baseline;font-size:29px;line-height:1.35;margin:0 0 14px}.doc h2 i{font-style:normal;color:var(--accent);min-width:28px}.doc h3{font-size:20px;line-height:1.4;margin:34px 0 10px}.doc h4{font-size:16px;margin:22px 0 4px}
+.doc p{max-width:800px;margin:0 0 14px}.doc ul.pl{max-width:800px;margin:0 0 14px;padding-left:20px}.doc ul.pl li+li{margin-top:6px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}p code,td code,th code,li code,dd code{background:#f1f1f1;border-radius:5px;padding:1px 5px}
+pre{margin:0;background:#161616;color:#ececec;border-radius:12px;padding:18px 20px;overflow:auto;line-height:1.55;font-size:14px}pre code{background:none!important;padding:0!important;font-size:14px;overflow-wrap:normal}
+.tb{width:100%;border-collapse:collapse;margin:8px 0 22px;line-height:1.5;font-size:16px}.tb th,.tb td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-top:1px solid var(--line)}.tb thead th{border-top:0;border-bottom:2px solid #111;font-size:14px;color:#3f4247;padding-top:4px}.tb tbody tr:first-child>*{border-top:0}.tb tbody th{font-weight:600;width:24%}.tb .lab{display:none}.nar tbody th{width:56px}.nar td:nth-child(2){width:22%}
+.st{display:inline-block;white-space:nowrap;border-radius:7px;padding:2px 10px;font-size:14px;font-weight:600;line-height:1.5;border:1.5px solid #111}.st.tested{background:#111;color:#fff}.st.build{border:1.5px dashed var(--accent);color:var(--accent-d)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+.six{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 36px}.six li{border-top:1px solid var(--line);padding:14px 0}.six b{display:block;font-size:18px;line-height:1.4}
+.note{border:1.5px solid var(--accent);background:var(--accent2);border-radius:12px;padding:14px 18px;max-width:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:8px 0 22px}.two>*{min-width:0}.two h4{margin-top:0}
+/* architecture: three columns, three rows; the middle column is TH8's zone */
+.map{display:grid;grid-template-columns:minmax(0,1fr) 92px minmax(0,1.5fr) 92px minmax(0,1fr);margin:10px 0 14px}
+.zone{grid-column:3;grid-row:1/5;background:var(--accent2);border:2px solid var(--accent);border-radius:18px}.zh{grid-column:3;grid-row:1;z-index:1;padding:14px 18px 0;font-weight:600;line-height:1.4;color:var(--accent-d)}
+.bx{z-index:1;border:1.5px solid #bdbdbd;border-radius:12px;background:#fff;padding:14px 16px;line-height:1.45;font-size:15px;align-self:center;margin:12px 0}.bx b{display:flex;gap:9px;align-items:center;font-size:17px;margin-bottom:4px}.bx .mi{color:var(--accent)}.in{margin:12px 16px;border-color:var(--accent);position:relative}.erp{grid-column:5;grid-row:3/5;background:#111;color:#fff;border-color:#111;align-self:stretch;display:flex;flex-direction:column;justify-content:center}.erp .mi{color:#F0797B}
+.r1{grid-row:2}.r2{grid-row:3}.r3{grid-row:4}.a{grid-column:1}.b{grid-column:3}.c{grid-column:5}
+.in+.in:before{content:''}.dn:after{content:'↓';position:absolute;left:50%;bottom:-25px;font-weight:700;color:var(--accent-d);line-height:1}
+.fl{align-self:center;text-align:center;font-weight:700;font-size:15px;line-height:1.2;color:#111}.fl.l{grid-column:2}.fl.r{grid-column:4}.fl span{display:block;height:2px;background:#555;margin:5px 8px;position:relative}.fl .to:after,.fl .both:after,.fl .fr:before,.fl .both:before{content:'';position:absolute;top:-5px;border:6px solid transparent}.fl .to:after,.fl .both:after{right:-7px;border-left-color:#555}.fl .fr:before,.fl .both:before{left:-7px;border-right-color:#555}.fl span+b,.fl b+span+b{display:block}.fl b+b{margin-top:12px;display:block}
+.tabs{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 16px}.tabs button{font:inherit;font-weight:600;line-height:1.35;color:var(--ink);background:#fff;border:1.5px solid #bdbdbd;border-radius:12px;padding:9px 16px;min-height:46px;cursor:pointer}.tabs button:hover{border-color:#111}.tabs button[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
+.sc{border:1.5px solid #111;border-radius:14px;padding:20px 22px}.sc dl{display:grid;grid-template-columns:repeat(3,auto);justify-content:start;gap:8px 44px;margin:0 0 16px}.sc dt{font-size:14px;color:var(--muted)}.sc dd{margin:0;font-weight:600}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s}.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;padding:9px 0;border-top:1px solid var(--line);line-height:1.55}.steps li:before{content:counter(s);font-weight:700;color:var(--accent-d)}.res{background:var(--bg);border-radius:10px;padding:12px 16px;margin:12px 0 0!important;max-width:none!important}
+.ops{list-style:none;margin:0;padding:0}.ops li{display:grid;grid-template-columns:58px minmax(0,1.75fr) minmax(0,1.1fr) 165px;gap:14px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);line-height:1.5;font-size:16px}.ops code{background:none!important;padding:0!important}.ops code{font-size:14px;overflow-wrap:normal}.ops b{font-size:14px;color:var(--accent-d)}.ops .scp{color:#4d5056}
+.rl{list-style:none;margin:8px 0 22px;padding:0;border-bottom:1px solid var(--line)}.rl li{border-top:1px solid var(--line)}.rl summary{display:grid;grid-template-columns:18px 100px 1fr auto;gap:12px;align-items:baseline;padding:11px 0;cursor:pointer;line-height:1.5;list-style:none}.rl summary::-webkit-details-marker{display:none}.rl summary:before{content:'+';font-weight:700}.rl [open]>summary:before{content:'−'}.rl code{background:none!important;padding:0!important}.rl pre{margin:0 0 14px;white-space:pre-wrap}.rl em{font-style:normal;font-weight:600;font-size:14px;border-radius:7px;padding:2px 10px;border:1.5px solid #111}.rl em.bl{background:#111;color:#fff}
+.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;list-style:none;margin:10px 0 22px;padding:0}.modes li{position:relative;border:1.5px solid #bdbdbd;border-radius:12px;padding:14px 16px;line-height:1.5;font-size:15px}.modes b{display:block;font-size:17px}.modes li+li:before{content:'→';position:absolute;left:-22px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--accent-d)}.modes li:last-child{background:#111;border-color:#111;color:#fff}
+.chk{display:grid;grid-template-columns:1fr 1fr;gap:8px 40px}.chk h3{margin:18px 0 4px}.chk ul{list-style:none;margin:0;padding:0}.chk li{position:relative;padding:10px 0 10px 32px;border-top:1px solid var(--line);line-height:1.5}.chk li:before{content:'';position:absolute;left:2px;top:14px;width:15px;height:15px;border:2px solid #111;border-radius:4px}
+.faq details{border-top:1px solid var(--line)}.faq summary{font-weight:600;font-size:18px;line-height:1.45;padding:14px 0;cursor:pointer}.faq p{padding:0 0 8px 20px}
+.src{font-size:14px;color:var(--muted);line-height:1.6}.src a,.doc p a{color:var(--accent-d)}
+.pr{font:inherit;font-size:15px;font-weight:600;background:none;color:#fff;border:1.5px solid #777;border-radius:10px;padding:8px 16px;min-height:44px;cursor:pointer;margin-top:22px}.pr:hover{border-color:#fff}
+@media(max-width:1080px){.lay{grid-template-columns:minmax(0,1fr);gap:28px}.toc{position:static;max-height:none;border:1.5px solid var(--line);border-radius:12px;padding:8px 18px}.toc ol{columns:2}}
+@media(max-width:860px){header nav a[href^="./"]{display:none}.two,.six,.chk{grid-template-columns:minmax(0,1fr)}.modes{grid-template-columns:1fr;gap:28px}.modes li+li:before{content:'↓';left:18px;top:-24px;transform:none}
+.map{grid-template-columns:minmax(0,1fr)}.map>*{grid-column:1!important;grid-row:auto!important}.zone{display:none}.zh{padding:10px 0 0;order:2}.in{margin:14px 0;border-width:2px;background:var(--accent2)}.bx{margin:6px 0}.in.dn:after{display:none}.fl{padding:3px 0;text-align:left;padding-left:18px}.fl span{display:none}.fl:before{content:"↕ "}.fl b+b{display:inline;margin:0 0 0 10px}
+.map .a.r1{order:1}.map .l.r1{order:3}.map .b.r1{order:4}.map .r.r1{order:5}.map .c.r1{order:6}.map .a.r2{order:7}.map .l.r2{order:8}.map .b.r2{order:9}.map .r.r2{order:10}.map .b.r3{order:11}.map .r.r3{order:12}.map .erp{order:13}.map .l.r3{order:14}.map .a.r3{order:15}
+.ops li{grid-template-columns:58px minmax(0,1fr);gap:2px 10px;padding:12px 0}.ops li>:nth-child(n+3){grid-column:2}}
+@media(max-width:760px){.tb thead{display:none}.tb,.tb tbody,.tb tr,.tb th,.tb td{display:block;width:auto!important}.tb tr{border-top:1px solid #bdbdbd;padding:14px 0}.tb tbody th,.tb td{border:0;padding:0 0 8px}.tb tbody th{font-size:17px}.tb .lab{display:block;font-size:14px;color:var(--muted)}.toc ol{columns:1}.sc{padding:16px}.sc dl{grid-template-columns:1fr}.rl summary{grid-template-columns:18px 1fr auto}.rl summary span{grid-column:2/-1;grid-row:2}.doc h2{font-size:25px}}
+@media(max-width:520px){header nav{gap:8px}}
+@media print{header,.toc,.tabs,.pr,footer{display:none!important}.hero-band{background:none!important}.hero,.hero *{color:#111!important}.lay{display:block;padding:0}.sc[hidden]{display:block!important;margin-top:12px}.doc>section{padding-bottom:20px}.tb tr,.sc,.bx,.steps li{break-inside:avoid}pre{background:#f4f4f4;color:#111;max-height:none!important;white-space:pre-wrap}.hero-band:before,.hero-band:after{display:none!important}.tb{font-size:14px}body{font-size:14px;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+{{SPRITE}}
+<header><div class="wrap"><a class="brand" href="./">{{LOGO}}<b>TH<span>8</span></b><em>[[ระบบงานที่วัดผลได้||Measurable work systems]]</em></a><nav><a href="pilot.html">[[ฉบับอ่านง่าย||Plain version]]</a><div class="lang" role="group" aria-label="ภาษา / Language"><button type="button" data-lang="th" lang="th" aria-pressed="true">TH</button><button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button></div></nav></div></header>
+
+<main>
+<div class="hero-band"><div class="hero wrap">
+  <span class="tag">[[สำหรับพาร์ตเนอร์และทีม IT||For partners and IT teams]]</span>
+  <h1>[[เอกสารเทคนิคของ pilot||Pilot technical brief]]</h1>
+  <p class="lead">[[pilot ทำงานบน ERP เดิมของคุณอย่างไร ข้อมูลไปที่ไหน ใครอนุมัติอะไร และทีม IT ต้องเตรียมอะไร||How the pilot runs on your existing ERP, where data goes, who approves what, and what your IT team needs to prepare]]</p>
+  <ul class="meta"><li><b>[[ร่าง 0.1||Draft 0.1]]</b></li><li>[[ปรับปรุง 30 ธันวาคม 2569||Updated 30 December 2026]]</li><li>[[ตัวอย่างทั้งหน้าใช้งานเทียบใบแจ้งหนี้||Every example uses invoice matching]]</li></ul>
+  <button type="button" class="pr" id="print">[[พิมพ์หรือบันทึกเป็น PDF||Print or save as PDF]]</button>
+</div></div>
+
+<div class="wrap lay">
+<nav class="toc" aria-label="สารบัญ / Contents"><details open><summary>[[สารบัญ||Contents]]</summary><ol>{{TOC}}</ol></details></nav>
+<div class="doc">
+
+<section id="summary">{{H_summary}}
+  <p>[[TH8 เพิ่มชั้นกติกาไว้ระหว่างผู้เสนอรายการกับ ERP ผู้เสนอเป็น AI หรือคนก็ได้ ทุกรายการผ่านทางเดียวกัน||TH8 adds a rules layer between whoever proposes an entry and the ERP. The proposer can be AI or a person, and every entry takes the same route]]</p>
+  <ul class="six">
+    <li><b>[[AI ไม่มีสิทธิ์ลงบัญชี||AI has no right to post]]</b>[[ส่งได้แค่ข้อเสนอพร้อมหลักฐาน||It can only submit a proposal with evidence]]</li>
+    <li><b>[[กติกาใช้ข้อมูลจาก ERP||Rules use ERP data]]</b>[[ไม่ใช้ตัวเลขที่ผู้เสนอบอกมาเป็นข้อเท็จจริง||Numbers from the proposer are never taken as fact]]</li>
+    <li><b>[[เกินเกณฑ์ คนตัดสิน||Over the limit, a person decides]]</b>[[ผู้เสนออนุมัติเรื่องของตัวเองไม่ได้||Nobody approves their own request]]</li>
+    <li><b>[[ลงบัญชีครั้งเดียว||Posted once]]</b>[[ส่งซ้ำหรือสายหลุดก็ไม่เกิดรายการซ้อน||A resend or dropped connection does not create a second entry]]</li>
+    <li><b>[[บันทึกแก้ย้อนหลังไม่ได้||Records cannot be rewritten]]</b>[[รู้ว่าใครเสนอ ใช้กติการุ่นไหน ใครตัดสิน||Shows who proposed, which rule version applied and who decided]]</li>
+    <li><b>[[ERP ยังเป็นตัวจริง||The ERP stays the source of truth]]</b>[[ไม่แก้โครงสร้างบัญชี และถอด TH8 ออกได้||The accounting structure is unchanged, and TH8 can be removed]]</li>
+  </ul>
+  <h3>[[อะไรพร้อมแล้ว อะไรยังไม่พร้อม||What is ready and what is not]]</h3>
+  <p class="note">[[สิ่งที่มีวันนี้คือสเปกและต้นแบบที่ทดสอบกับ ERP จำลอง ยังไม่ใช่ระบบที่เปิดใช้งานได้ทันที ป้ายสถานะบอกว่าแต่ละส่วนอยู่ขั้นไหน||What exists today is a specification and a reference engine tested on a simulated ERP. It is not a system you can switch on. Labels show how far each part has come]]</p>
+  {{READY}}
+</section>
+
+<section id="scope">{{H_scope}}
+  <p>[[pilot ทำหนึ่งสายงาน และเริ่มจากงานเดียวในสายนั้น เลือกงานที่มีเจ้าของ มีข้อมูลย้อนหลังอย่างน้อย 6 เดือน และมีรายการมากพอให้เห็นผลใน 4 สัปดาห์||A pilot covers one value stream and starts with one job in it. Pick a job with an owner, at least 6 months of past data, and enough volume to show a result in 4 weeks]]</p>
+  {{SCOPE}}
+  <p>[[สองสายแรกมีกติกาตั้งต้นและทดสอบแล้ว Plan-to-fulfil มีบางส่วน เช่น การวางแผนวัสดุ ส่วนการจัดสรรสินค้าและ Record-to-report ต้องเขียนกติกาใหม่||The first two have starter rules that are tested. Plan-to-fulfil is partly covered, such as material planning. Stock allocation and record-to-report need new rules]]</p>
+  <h3>[[ต้นแบบวันนี้ยังไม่ครอบคลุม||Not covered by the current prototype]]</h3>
+  <ul class="pl">
+    <li>[[การกลับรายการ ใบลดหนี้ และการคืนสินค้าจากลูกค้า ให้ทำใน ERP โดยตรง||Reversals, credit notes and customer returns: do these directly in the ERP]]</li>
+    <li>[[เงินมัดจำ จ่ายล่วงหน้า และการจ่ายหนึ่งครั้งหลายใบ||Deposits, prepayments and one payment for several invoices]]</li>
+    <li>[[หลายสกุลเงิน การนำเข้า และการจ้างผลิตภายนอก||Multiple currencies, imports and subcontracting]]</li>
+    <li>[[ใบแจ้งหนี้ค่าบริการที่ไม่มีใบรับของ||Service invoices without a goods receipt]]</li>
+    <li>[[หลายบริษัทในฐานข้อมูลเดียว||Several companies in one database]]</li>
+  </ul>
+</section>
+
+<section id="architecture">{{H_architecture}}
+  <p>[[กรอบสีแดงคือส่วนที่ TH8 เพิ่ม ทุกอย่างนอกกรอบเป็นระบบที่คุณมีหรือเลือกใช้ รหัส F1–F7 ตรงกับตารางเส้นทางข้อมูลด้านล่าง||The red frame is what TH8 adds. Everything outside it is a system you already have or choose. Codes F1–F7 match the data flow table below]]</p>
+  <div class="map">
+    <div class="zone" aria-hidden="true"></div>
+    <div class="zh">[[TH8 ในคลาวด์หรือเซิร์ฟเวอร์ที่คุณอนุมัติ||TH8, in a cloud or server you approve]]</div>
+    <div class="bx a r1"><b><svg class="mi" aria-hidden="true"><use href="#i-groups"/></svg>[[ผู้ใช้และอีเมล||Users and email]]</b>[[ส่งเอกสาร และตัดสินเรื่องในคิว||Send documents and decide on queued items]]</div>
+    <div class="fl l r1"><b>F1</b><span class="to"></span></div>
+    <div class="bx in b r1 dn"><b><svg class="mi" aria-hidden="true"><use href="#i-description"/></svg>[[รับ อ่าน และเสนอ||Receive, read, propose]]</b>[[เก็บต้นฉบับ อ่านเอกสาร สร้างข้อเสนอพร้อมหลักฐาน||Keeps originals, reads documents, builds a proposal with evidence]]</div>
+    <div class="fl r r1"><b>F3</b><span class="both"></span></div>
+    <div class="bx c r1"><b><svg class="mi" aria-hidden="true"><use href="#i-smart_toy"/></svg>[[โมเดล AI||AI model]]</b>[[ผู้ให้บริการที่ IT อนุมัติ||A provider IT approves]]</div>
+    <div class="bx a r2"><b><svg class="mi" aria-hidden="true"><use href="#i-key"/></svg>[[ระบบล็อกอินองค์กร||Company sign-in]]</b>[[ตัวตนและกลุ่มสิทธิ์||Identity and access groups]]</div>
+    <div class="fl l r2"><b>F2</b><span class="both"></span></div>
+    <div class="bx in b r2 dn"><b><svg class="mi" aria-hidden="true"><use href="#i-rule"/></svg>[[กติกาและคิวคนตัดสิน||Rules and review queue]]</b>[[ผ่าน ส่งให้คนดู หรือห้าม||Pass, send to a person, or block]]</div>
+    <div class="fl r r2"><b>F4</b><span class="fr"></span></div>
+    <div class="bx a r3"><b><svg class="mi" aria-hidden="true"><use href="#i-dashboard"/></svg>[[รายงานและระบบอื่น||Reports and other systems]]</b>[[รับผลหลัง ERP ยืนยัน||Get results once the ERP confirms]]</div>
+    <div class="fl l r3"><b>F7</b><span class="fr"></span></div>
+    <div class="bx in b r3"><b><svg class="mi" aria-hidden="true"><use href="#i-sync"/></svg>[[สะพานลงรายการ||Posting bridge]]</b>[[ลงครั้งเดียว ถามผล กระทบยอด และส่ง event||Posts once, checks results, reconciles and sends events]]</div>
+    <div class="fl r r3"><b>F5</b><span class="to"></span><b>F6</b><span class="fr"></span></div>
+    <div class="bx erp"><b><svg class="mi" aria-hidden="true"><use href="#i-account_balance"/></svg>[[ERP เดิมของคุณ||Your existing ERP]]</b>[[สมุดบัญชี ข้อมูลหลัก ใบสั่งซื้อ และใบรับของ||Ledger, master data, purchase orders and goods receipts]]</div>
+  </div>
+  <h3>[[เส้นทางข้อมูล สำหรับทีมเครือข่ายและความปลอดภัย||Data flows, for network and security teams]]</h3>
+  <p>[[เป็นแบบที่เสนอ ทุกเส้นสร้างและทดสอบใน pilot||This is the proposed design. Every flow is built and tested in the pilot]]</p>
+  {{FLOWS}}
+  <h3>[[ส่วนประกอบ||Components]]</h3>
+  <div class="legend">{{LEGEND}}</div>
+  {{COMPONENTS}}
+</section>
+
+<section id="lifecycle">{{H_lifecycle}}
+  <p>[[สี่กรณีนี้รันจริงบนต้นแบบกับ ERP จำลอง ใบสั่งซื้อ 1,000 ชิ้น ราคา ฿100 ต่อชิ้น รับของครบ และตั้งเกณฑ์ราคาไว้ 2% ชื่อและตัวเลขเป็นข้อมูลสมมติ||These four cases were run on the prototype with a simulated ERP: an order for 1,000 units at ฿100 each, fully received, with a 2% price limit. Names and numbers are made up]]</p>
+  {{SCENARIOS}}
+  <h3>[[สถานะของคำขอ||Request statuses]]</h3>
+  {{STATES}}
+</section>
+
+<section id="api">{{H_api}}
+  <p>[[ไม่มี API ใดเขียนสมุดบัญชีโดยตรง รายการลงบัญชีเกิดจากคำขอที่ผ่านกติกาในโหมดประตูเท่านั้น||No API writes to the ledger directly. An entry is posted only when a request passes the rules in gate mode]]</p>
+  <ul class="pl">
+    <li>[[ยืนยันตัวตนด้วย OAuth 2.0: ระบบใช้ client credentials คนใช้ authorization code||OAuth 2.0: client credentials for systems, authorization code for people]]</li>
+    <li>[[การส่งคำขอต้องมี||Submitting a request needs an]] <code>Idempotency-Key</code> [[เลขเดิมเนื้อหาเดิมได้ผลเดิม เลขเดิมแต่เนื้อหาเปลี่ยนตอบ 409||The same key and body return the same result. The same key with a different body returns 409]]</li>
+    <li>[[การติดกติกาไม่ใช่ error ระบบตอบ 202 แล้วให้ดูผลที่สถานะ||Failing a rule is not an error. The API returns 202, and the outcome is in the status]]</li>
+    <li>[[error ใช้รูปแบบ RFC 9457 รหัส 400, 401, 403, 404, 409 และ 422||Errors follow RFC 9457, with codes 400, 401, 403, 404, 409 and 422]]</li>
+    <li>[[เงินส่งเป็นข้อความทศนิยม 2 ตำแหน่ง เช่น||Money is sent as text with 2 decimals, such as]] <code>"104000.00"</code> [[เพื่อกันการปัดเศษ||to avoid rounding errors]]</li>
+  </ul>
+  <div class="two"><div><h4>[[ส่งคำขอ||Submit a request]]</h4>{{REQ_JSON}}</div><div><h4>[[ผลที่ได้ (ย่อ)||Result (shortened)]]</h4>{{RES_JSON}}</div></div>
+  <h3>[[ทั้ง 22 รายการ||All 22 operations]]</h3>
+  {{API}}
+</section>
+
+<section id="rules">{{H_rules}}
+  <p>[[กติกาเขียนด้วย CEL ภาษานิพจน์ที่อ่านค่าและเปรียบเทียบได้ แต่เรียกระบบอื่นหรือแก้ข้อมูลไม่ได้ เกณฑ์แยกออกจากสูตร เจ้าของงานจึงปรับตัวเลขได้โดยไม่แก้โค้ด||Rules are written in CEL, an expression language that can read and compare values but cannot call other systems or change data. Limits are kept apart from formulas, so the owner can change a number without changing code]]</p>
+  <h3>[[ตัวอย่าง: เทียบเอกสาร 3 ทาง 8 ข้อ||Example: the 8 three-way matching rules]]</h3>
+  <p>[[กดแต่ละข้อเพื่อดูสูตร ถ้าติดข้อห้ามแม้ข้อเดียว ทั้งคำขอหยุด||Open a rule to see its formula. One failed blocking rule stops the whole request]]</p>
+  {{MATCH}}
+  <p class="src">[[หน่วยในสูตร: satang = บาท × 100, milli = จำนวน × 1,000, bps = ร้อยละ × 100 คำนวณด้วยจำนวนเต็มทั้งหมด||Units: satang = baht × 100, milli = quantity × 1,000, bps = percent × 100. All calculations use whole numbers]]</p>
+  <h3>[[กติกาหนึ่งเวอร์ชันเปิดใช้อย่างไร||How a rule version goes live]]</h3>
+  <ol class="modes">
+    <li><b>[[ร่าง||Draft]]</b>[[ผู้ร่างแก้ได้||The author can edit]]</li>
+    <li><b>[[อนุมัติ||Approve]]</b>[[คนที่สองอนุมัติ หลังจากนี้แก้ไม่ได้||A second person approves; no edits after this]]</li>
+    <li><b>[[เฝ้าดู||Watch]]</b>[[ตรวจทุกใบ แต่ไม่กันงานจริง||Checks everything, blocks nothing]]</li>
+    <li><b>[[เป็นประตู||Gate]]</b>[[ต้องผ่านจึงลงบัญชีได้||Must pass before posting]]</li>
+  </ol>
+  <p>[[ใบสั่งซื้อที่เริ่มไปแล้วใช้กติกาเวอร์ชันเดิมจนจบ เวอร์ชันใหม่ใช้กับใบใหม่เท่านั้น||An order already in progress keeps its rule version to the end. A new version applies only to new orders]]</p>
+  <h3>[[กติกาตั้งต้นทั้ง 10 ชุด||All 10 starter rule sets]]</h3>
+  {{CONTRACTS}}
+</section>
+
+<section id="data">{{H_data}}
+  <p>[[PostgreSQL 15 ขึ้นไป 36 ตาราง แบ่งเป็น 4 schema ตามหน้าที่||PostgreSQL 15 or later, 36 tables in 4 schemas by purpose]]</p>
+  {{SCHEMAS}}
+  <h3>[[ข้อห้ามที่ฐานข้อมูลบังคับเอง||Limits the database enforces itself]]</h3>
+  <p>[[ถ้าโค้ดด้านบนมีบั๊ก ข้อห้ามเหล่านี้ยังทำงาน เราลองฝ่าทุกข้อแล้ว ผู้ดูแลฐานข้อมูลที่มีสิทธิ์สูงสุดยังปิด trigger ได้ จึงต้องแยกสิทธิ์นี้และเก็บบันทึกการใช้||These still hold if the code above has a bug, and we tried to break each one. A database superuser can still disable triggers, so that right must be separated and its use logged]]</p>
+  {{GUARDS}}
+</section>
+
+<section id="erp">{{H_erp}}
+  <p>[[เริ่มจากสิทธิ์น้อยที่สุด แล้วเพิ่มเมื่อผ่านแต่ละจุดตัดสิน หยุดที่ระดับไหนก็ยังได้ผลของระดับนั้น||Start with the least access and add more after each gate. You keep the benefit of whichever level you stop at]]</p>
+  {{LEVELS}}
+  <h3>[[ตัวเชื่อมต้องมีสามคำสั่ง||A connector needs three commands]]</h3>
+  <p>[[พาร์ตเนอร์ ERP เขียนตัวเชื่อมเองได้ ถ้ารักษาเงื่อนไขในตารางนี้||An ERP partner can write the connector, as long as it keeps these guarantees]]</p>
+  {{ADAPTER}}
+  <h3>[[แนวทางของแต่ละ ERP||Approach by ERP]]</h3>
+  <p class="note">[[ตารางนี้มาจากเอกสารของผู้ผลิต ยังไม่ได้ทดสอบกับระบบจริง ต้องยืนยันกับรุ่นและสัญญาของคุณก่อนสร้าง||This table comes from vendor documentation and has not been tested on live systems. Confirm it against your version and licence before building]]</p>
+  {{ERPS}}
+  <h3>[[กระทบยอดทุกวัน||Daily reconciliation]]</h3>
+  <p>[[ระบบเทียบคำสั่งของ TH8 กับสมุดบัญชีใน ERP แล้วแจ้งสามแบบ||The system compares TH8’s commands with the ERP ledger and reports three kinds of mismatch]]: <code>missing_in_erp</code> [[ขาดใน ERP||missing from the ERP]], <code>amount_mismatch</code> [[ยอดไม่ตรง||amounts differ]], <code>bypassed_th8</code> [[ลงตรงโดยไม่ผ่านกติกา||posted without going through the rules]]</p>
+</section>
+
+<section id="events">{{H_events}}
+  <p>[[17 ชนิด ตามรูปแบบ CloudEvents 1.0 เริ่มด้วย webhook และการดึงย้อนหลัง ยังไม่ต้องมี message broker||17 types in CloudEvents 1.0 format. Delivery starts with webhooks and a pull API, so no message broker is needed]]</p>
+  {{EVENTS}}
+  <div class="two"><div><ul class="pl">
+    <li>[[ออกแบบให้ส่งอย่างน้อยหนึ่งครั้ง ผู้รับอาจได้ซ้ำ ให้กันซ้ำด้วย||Designed for at-least-once delivery, so duplicates can arrive. Remove them using]] <code>source</code> + <code>id</code></li>
+    <li>[[เรียงลำดับด้วย||Put events in order with]] <code>sequence</code></li>
+    <li>[[ร้อยเรื่องเดียวกันด้วย||Join one case together with]] <code>correlationid</code></li>
+    <li>[[ถ้าปลายทางล่ม ให้อ่านต่อจากเลขล่าสุดที่||If your endpoint was down, read on from the last number at]] <code>GET /v1/events</code></li>
+    <li>[[คำขอที่ถูกห้ามยังไม่มี event เฉพาะ วันนี้ต้องดูจากสถานะ จะเพิ่มก่อนใช้จริง||A blocked request has no event of its own yet and shows only in the status. We will add one before live use]]</li>
+  </ul></div><div>{{EVENT_JSON}}</div></div>
+</section>
+
+<section id="ai">{{H_ai}}
+  <p>[[AI อยู่ก่อนกติกาเสมอ และเปลี่ยนรุ่นได้โดยไม่กระทบกติกาหรือการต่อ ERP||The AI always sits before the rules. Its model can change without touching the rules or the ERP connection]]</p>
+  {{AI}}
+  <h3>[[วัดความแม่นอย่างไร||How accuracy is measured]]</h3>
+  <p>[[สร้างชุดเฉลยจากเอกสารเก่าของคุณที่คนตรวจคำตอบแล้ว แล้ววัดแยกสามชั้น||We build an answer set from your past documents, checked by people, and measure three things separately]]</p>
+  <ul class="pl">
+    <li>[[อ่านถูกไหม: ความถูกต้องรายช่อง โดยเฉพาะยอดเงิน เลขที่ใบ และวันที่||Reading: accuracy by field, above all amounts, invoice numbers and dates]]</li>
+    <li>[[จับคู่ถูกไหม: ใบสั่งซื้อและบรรทัดที่เลือก||Matching: the order and line it picked]]</li>
+    <li>[[เสนอถูกไหม: สัดส่วนที่ผ่านกติกาโดยคนไม่ต้องแก้ และที่ผ่านทั้งที่ไม่ควรผ่าน||Proposing: the share that passes unedited, and any that passed but should not have]]</li>
+  </ul>
+</section>
+
+<section id="security">{{H_security}}
+  <h3>[[สิทธิ์ตามบทบาท||Access by role]]</h3>
+  {{ROLES}}
+  <h3>[[ความเสี่ยงและตัวกัน||Risks and controls]]</h3>
+  {{THREATS}}
+  <h3>[[ข้อมูลส่วนบุคคลและที่เก็บข้อมูล||Personal data and where it is kept]]</h3>
+  {{PRIVACY}}
+  <p class="src">[[ส่วนนี้เป็นข้อเสนอทางเทคนิค ไม่ใช่คำแนะนำทางกฎหมาย TH8 ยังไม่ได้ทดสอบเจาะระบบ และยังไม่มีใบรับรองมาตรฐานความปลอดภัยที่อ้างอิงได้ในหน้านี้||This is a technical proposal, not legal advice. The system has not been penetration-tested, and this page claims no security certification]]</p>
+</section>
+
+<section id="operations">{{H_operations}}
+  {{DEPLOY}}
+  <h3>[[สิ่งที่ต้องมีเป็นอย่างน้อย||Minimum setup]]</h3>
+  <ul class="pl">
+    <li>[[สองสภาพแวดล้อมแยกกัน: ทดสอบกับใช้จริง ข้อมูลและกุญแจไม่ใช้ร่วมกัน||Two separate environments, test and live, sharing no data or keys]]</li>
+    <li>[[บริการ API และตัวทำงานเบื้องหลังในคอนเทนเนอร์ PostgreSQL และที่เก็บไฟล์||An API service and background worker in containers, PostgreSQL, and file storage]]</li>
+    <li>[[สำรองฐานข้อมูลทุกวัน และทดลองกู้คืนก่อนใช้จริง||Daily database backups, with a restore tried before going live]]</li>
+    <li>[[ขนาดเครื่องยังไม่ระบุ เพราะยังไม่ได้ทดสอบปริมาณงาน จะกำหนดจากยอดเอกสารจริงของคุณ||Server size is not stated because load has not been tested. It will be set from your real volumes]]</li>
+  </ul>
+  <h3>[[สิ่งที่เฝ้าดู||What is monitored]]</h3>
+  <p>[[คำขอที่ค้างนาน รายการที่ยังไม่รู้ผล คิวที่ใกล้เกินกำหนด ยอดที่ไม่ตรงกัน อัตราที่คนต้องแก้ข้อเสนอ และต้นทุน AI ต่อใบ||Stuck requests, postings with unknown results, queue items near their deadline, mismatches, how often people fix proposals, and AI cost per invoice]]</p>
+  <h3>[[เมื่อมีอะไรผิดพลาด||When something goes wrong]]</h3>
+  {{FAILURES}}
+</section>
+
+<section id="testing">{{H_testing}}
+  <p>[[รันล่าสุด 30 ธันวาคม 2569 บน PostgreSQL 16 กับ ERP จำลอง: ผ่าน 77 จาก 77 การตรวจ ครอบคลุมงานสั่งทำและงานผลิตเข้าสต็อกตั้งแต่ขายจนรับจ่ายเงิน||Last run on 30 December 2026, on PostgreSQL 16 with a simulated ERP: 77 of 77 checks passed, covering make-to-order and make-to-stock from sale to payment]]</p>
+  <div class="two"><div><h4>[[พิสูจน์แล้ว||Proven]]</h4><ul class="pl"><li>[[เดบิตเท่ากับเครดิตทั้งสมุด||Debits equal credits across the ledger]]</li><li>[[ส่งใบเดียวกันพร้อมกัน 8 ทาง ลงบัญชีครั้งเดียว||The same invoice sent 8 ways at once posts once]]</li><li>[[ERP ไม่ตอบ ถามผลก่อนส่งซ้ำ||A silent ERP is asked before anything is resent]]</li><li>[[ผู้อนุมัติที่วงเงินไม่พออนุมัติใบสั่งซื้อไม่ได้||An approver below the limit cannot approve an order]]</li><li>[[จับรายการที่ลงตรงใน ERP ได้||Entries posted directly in the ERP are caught]]</li></ul></div>
+  <div><h4>[[ยังไม่ได้พิสูจน์||Not yet proven]]</h4><ul class="pl"><li>[[การต่อกับ ERP จริงทุกยี่ห้อ||Connection to any live ERP]]</li><li>[[ปริมาณงานและความเร็ว||Volume and speed]]</li><li>[[ความแม่นของ AI กับเอกสารของคุณ||AI accuracy on your documents]]</li><li>[[ผลของกติกากับข้อมูลเก่าของคุณ||How the rules behave on your past data]]</li><li>[[ปุ่มขอข้อมูลเพิ่มในคิว มีในสเปก แต่ต้นแบบยังไม่รองรับ||The “ask for more information” action, which is specified but not in the prototype]]</li></ul></div></div>
+  <h3>[[เกณฑ์ผ่านแต่ละจุด||Passing each gate]]</h3>
+  <p>[[ตัวเลขเป็นจุดเริ่มต้นสำหรับคุยกัน ค่าจริงตกลงหลังเห็น baseline||The numbers are a starting point for discussion. Final values are agreed once the baseline is known]]</p>
+  {{GATES}}
+</section>
+
+<section id="plan">{{H_plan}}
+  <p>[[ขอบเขตเล็กทำได้ใน 8 สัปดาห์ โดยรวมช่วงตกลงกติกากับช่วงสร้าง และใช้กับงานจริง 2 สัปดาห์ ถ้าไม่มีพาร์ตเนอร์ ผู้ดูแล ERP ของคุณรับงานในช่องนั้น||A small scope can take 8 weeks, combining the rules and build stages with 2 weeks of real work. Without a partner, your ERP owner takes that column]]</p>
+  {{PLAN}}
+</section>
+
+<section id="checklist">{{H_checklist}}
+  <p>[[เราคาดว่าสิทธิ์เข้า ERP จะใช้เวลานานที่สุด จึงควรขอไว้ก่อนเริ่มงาน ระหว่างรอ ใช้ไฟล์ export ไปก่อนได้||We expect ERP access to be the slowest item, so request it before the project starts. Exported files are enough while you wait]]</p>
+  <div class="chk">{{CHECK}}</div>
+</section>
+
+<section id="gate">{{H_gate}}
+  <p>[[สำหรับสถาปนิกองค์กร: งานนี้ตอบมุมมองสถาปัตยกรรม 9 ด้านตามกรอบของ TH8 รายละเอียดที่ขึ้นกับองค์กรจะเติมในเอกสารออกแบบของคุณ||For enterprise architects: this pilot against the 9 architecture views in the TH8 framework. Details that depend on your organisation go into your own design document]]</p>
+  {{GATE9}}
+</section>
+
+<section id="faq">{{H_faq}}
+  <div class="faq">{{FAQ}}</div>
+  <h3>[[เอกสารอ้างอิงของผู้ผลิต||Vendor references]]</h3>
+  <p class="src"><a href="https://help.sap.com/doc/c3eb465862914a45adb2c0963287fe0d/1.0/en-US/modules/_sap_cloud_sdk_vdm_supplier_invoice_process_service.html" rel="noopener">SAP Supplier Invoice service</a> · <a href="https://docs.oracle.com/en/cloud/saas/financials/25a/farfa/op-payablesinterfaceinvoices-action-submitimportinvoices-post.html" rel="noopener">Oracle Import Payables Invoices</a> · <a href="https://www.odoo.com/documentation/19.0/developer/reference/external_api.html" rel="noopener">Odoo External JSON-2 API</a> · <a href="https://docs.frappe.io/framework/user/en/api/rest" rel="noopener">Frappe REST API</a> · <a href="https://platform.claude.com/docs/en/manage-claude/api-and-data-retention" rel="noopener">Claude API data retention</a></p>
+</section>
+</div></div>
+</main>
+
+{{FOOTER}}
+<script>
+(() => {
+  const root = document.documentElement;
+  const TITLES = { th: document.title, en: 'Pilot technical brief | TH8' };
+{{LANG_JS}}
+  const tabs = [...document.querySelectorAll('[data-sc]')];
+  tabs.forEach(b => b.addEventListener('click', () => {
+    tabs.forEach(x => x.setAttribute('aria-pressed', x === b));
+    document.querySelectorAll('[data-scp]').forEach(x => { x.hidden = x.dataset.scp !== b.dataset.sc; });
+  }));
+  const toc = document.querySelector('.toc details');
+  if (matchMedia('(max-width:1080px)').matches) toc.open = false;
+  document.getElementById('print').addEventListener('click', () => window.print());
+  let closed = [];
+  addEventListener('beforeprint', () => { closed = [...document.querySelectorAll('.doc details:not([open])')]; closed.forEach(d => { d.open = true; }); });
+  addEventListener('afterprint', () => closed.forEach(d => { d.open = false; }));
+})();
+</script>
+</body>
+</html>
